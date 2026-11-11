@@ -1,0 +1,153 @@
+[
+  {
+    "id": "WF-01",
+    "name": "Client Registration & Multi-step Onboarding",
+    "status": "PASS",
+    "tables": [
+      "users",
+      "client_profiles"
+    ]
+  },
+  {
+    "id": "WF-02",
+    "name": "Freelancer Registration & Multi-step Onboarding",
+    "status": "PASS",
+    "tables": [
+      "users",
+      "freelancer_profiles"
+    ]
+  },
+  {
+    "id": "WF-03",
+    "name": "Client Project Creation & Marketplace Publishing",
+    "status": "PASS",
+    "tables": [
+      "projects"
+    ]
+  },
+  {
+    "id": "WF-04",
+    "name": "Freelancer Marketplace Search & Project Bookmarking",
+    "status": "PASS",
+    "tables": [
+      "freelancer_saved_projects"
+    ]
+  },
+  {
+    "id": "WF-05",
+    "name": "Freelancer Proposal Bid Submission with Milestones",
+    "status": "PASS",
+    "tables": [
+      "proposals"
+    ]
+  },
+  {
+    "id": "WF-06",
+    "name": "Client Proposal Review & Acceptance into Contract",
+    "status": "PASS",
+    "tables": [
+      "proposals",
+      "contracts"
+    ]
+  },
+  {
+    "id": "WF-07",
+    "name": "Contract Agreement Terms & Deliverables Inspection",
+    "status": "PASS",
+    "tables": [
+      "contracts",
+      "milestones"
+    ]
+  },
+  {
+    "id": "WF-08",
+    "name": "Milestone Deliverable Submission by Freelancer",
+    "status": "PASS",
+    "tables": [
+      "milestones"
+    ]
+  },
+  {
+    "id": "WF-09",
+    "name": "Client Milestone Approval & Fund Release to Custody",
+    "status": "PASS",
+    "tables": [
+      "milestones"
+    ]
+  },
+  {
+    "id": "WF-10",
+    "name": "Sandbox Ledger Settlement & 5% Commission Accounting",
+    "status": "PASS",
+    "tables": [
+      "transactions"
+    ]
+  },
+  {
+    "id": "WF-11",
+    "name": "Freelancer Earnings Reconciliation ($1,330 Balance)",
+    "status": "PASS",
+    "tables": [
+      "freelancer_profiles"
+    ]
+  },
+  {
+    "id": "WF-12",
+    "name": "Withdrawal Request Ledger Queuing in Sandbox",
+    "status": "PASS",
+    "tables": [
+      "withdrawal_requests",
+      "transactions"
+    ]
+  },
+  {
+    "id": "WF-13",
+    "name": "Client & Freelancer Realtime In-App Messaging",
+    "status": "PASS",
+    "tables": [
+      "conversations",
+      "messages"
+    ]
+  },
+  {
+    "id": "WF-14",
+    "name": "Direct Talent Invitation Dispatch & Client Response",
+    "status": "PASS",
+    "tables": [
+      "invitations"
+    ]
+  },
+  {
+    "id": "WF-15",
+    "name": "Client Review Submission & Reputation Calculation",
+    "status": "PASS",
+    "tables": [
+      "reviews",
+      "freelancer_profiles"
+    ]
+  },
+  {
+    "id": "WF-16",
+    "name": "30-Question Assessment Lifecycle & Certificate Issuance",
+    "status": "PASS",
+    "tables": [
+      "assessment_attempts",
+      "certificates"
+    ]
+  },
+  {
+    "id": "WF-17",
+    "name": "Super Admin User Suspension & Immutable Audit Trail",
+    "status": "PASS",
+    "tables": [
+      "users",
+      "admin_audit_logs"
+    ]
+  },
+  {
+    "id": "WF-18",
+    "name": "Live Banking SWIFT / Stripe Connect Disbursal Rail",
+    "status": "BLOCKED_EXTERNAL_INTEGRATION",
+    "notes": "Gated by process.env.PAYMENT_PROVIDER_ENABLED===true; safely queues in immutable ledger pending production provider clearing."
+  }
+]

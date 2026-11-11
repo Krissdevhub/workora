@@ -1,0 +1,1860 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/server";
+import {
+  getAdminSession,
+  requireAdminPermission,
+  requireSuperAdmin,
+  AdminRole,
+  AdminSession,
+} from "@/lib/admin/auth";
+import { logAdminAction } from "@/lib/admin/audit";
+
+// ==========================================
+// 1. EXECUTIVE DASHBOARD & OVERVIEW
+// ==========================================
+
+export async function getSuperAdminDashboardMetrics() {
+  const session = await requireAdminPermission("audit:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  try {
+    const [
+      usersRes,
+      projectsRes,
+      contractsRes,
+      milestonesRes,
+      transactionsRes,
+      disputesRes,
+      verificationsFreelancerRes,
+      verificationsClientRes,
+      withdrawalsRes,
+      recentAuditRes,
+    ] = await Promise.all([
+      adminClient.from("users").select("id, role, profile_status, is_active, created_at"),
+      adminClient.from("projects").select("id, status, budget_max, created_at"),
+      adminClient.from("contracts").select("id, status, total_amount, platform_commission_amount, created_at"),
+      adminClient.from("milestones").select("id, amount, status"),
+      adminClient.from("transactions").select("id, amount, type, status, created_at"),
+      adminClient.from("disputes").select("id, status"),
+      adminClient.from("freelancer_profiles").select("id, identity_verification_status"),
+      adminClient.from("client_profiles").select("id, business_verification_status"),
+      adminClient.from("withdrawal_requests").select("id, amount, status"),
+      adminClient
+        .from("admin_audit_logs")
+        .select("*, admin:users!admin_audit_logs_admin_id_fkey(id, email)")
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ]);
+
+    const users = usersRes.data || [];
+    const projects = projectsRes.data || [];
+    const contracts = contractsRes.data || [];
+    const milestones = milestonesRes.data || [];
+    const transactions = transactionsRes.data || [];
+    const disputes = disputesRes.data || [];
+    const freelancerProfiles = verificationsFreelancerRes.data || [];
+    const clientProfiles = verificationsClientRes.data || [];
+    const withdrawals = withdrawalsRes.data || [];
+
+    // Financial aggregates
+    const completedTx = transactions.filter((t: any) => t.status === "completed");
+    const grossVolume = completedTx.reduce((sum: number, t: any) => sum + Number(t.amount || 0), 0);
+    
+    // Commission collected
+    const commissionContracts = contracts.filter((c: any) => c.status === "completed" || c.status === "active");
+    const totalCommission = commissionContracts.reduce(
+      (sum: number, c: any) => sum + Number(c.platform_commission_amount || 0),
+      0
+    );
+
+    // Active escrow held in funded / submitted milestones (actual custody)
+    const activeMilestones = milestones.filter(
+      (m: any) => m.status === "submitted" || m.status === "funded"
+    );
+    const activeEscrow = activeMilestones.reduce((sum: number, m: any) => sum + Number(m.amount || 0), 0);
+
+    // Pending payouts
+    const pendingWithdrawals = withdrawals.filter(
+      (w: any) => w.status === "pending" || w.status === "under_review"
+    );
+    const pendingWithdrawalAmount = pendingWithdrawals.reduce(
+      (sum: number, w: any) => sum + Number(w.amount || 0),
+      0
+    );
+
+    return {
+      session,
+      users: {
+        total: users.length,
+        clients: users.filter((u: any) => u.role === "client").length,
+        freelancers: users.filter((u: any) => u.role === "freelancer").length,
+        admins: users.filter((u: any) => u.role === "admin").length,
+        suspended: users.filter((u: any) => u.profile_status === "suspended" || u.profile_status === "banned").length,
+      },
+      projects: {
+        total: projects.length,
+        published: projects.filter((p: any) => p.status === "published" || p.status === "receiving_proposals").length,
+        inProgress: projects.filter((p: any) => p.status === "in_progress" || p.status === "awarded").length,
+        completed: projects.filter((p: any) => p.status === "completed").length,
+      },
+      contracts: {
+        total: contracts.length,
+        active: contracts.filter((c: any) => c.status === "active").length,
+        completed: contracts.filter((c: any) => c.status === "completed").length,
+        disputed: contracts.filter((c: any) => c.status === "disputed").length,
+      },
+      finance: {
+        grossVolume,
+        totalCommission,
+        activeEscrow,
+        pendingWithdrawalsCount: pendingWithdrawals.length,
+        pendingWithdrawalAmount,
+        isSandbox: true, // Sandbox mode active indicator
+      },
+      trustAndSafety: {
+        openDisputes: disputes.filter((d: any) => d.status === "open" || d.status === "under_review").length,
+        pendingIdentityVerifications: freelancerProfiles.filter(
+          (f: any) => f.identity_verification_status === "pending"
+        ).length,
+        pendingBusinessVerifications: clientProfiles.filter(
+          (c: any) => c.business_verification_status === "pending"
+        ).length,
+      },
+      recentActivity: recentAuditRes.data || [],
+    };
+  } catch (error: any) {
+    console.error("getSuperAdminDashboardMetrics error:", error);
+    throw new Error(error.message || "Failed to load dashboard metrics");
+  }
+}
+
+// ==========================================
+// 2. CLIENT MANAGEMENT
+// ==========================================
+
+export async function getAdminClientsDirectory(options?: {
+  search?: string;
+  status?: string;
+  verification?: string;
+  page?: number;
+  limit?: number;
+}) {
+  await requireAdminPermission("users:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("client_profiles")
+    .select(
+      `
+      id,
+      user_id,
+      full_name,
+      company_name,
+      company_website,
+      industry,
+      country,
+      timezone,
+      business_verification_status,
+      total_projects_posted,
+      total_spent,
+      rating,
+      created_at,
+      user:users!client_profiles_user_id_fkey(id, email, role, profile_status, is_active, last_seen_at)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.search) {
+    query = query.or(
+      `full_name.ilike.%${options.search}%,company_name.ilike.%${options.search}%,industry.ilike.%${options.search}%`
+    );
+  }
+
+  if (options?.verification && options.verification !== "all") {
+    query = query.eq("business_verification_status", options.verification);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminClientsDirectory error:", error);
+    return { clients: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  let filtered = data || [];
+  if (options?.status && options.status !== "all") {
+    filtered = filtered.filter((c: any) => c.user?.profile_status === options.status);
+  }
+
+  // Live reconciliation: Ensure directory counts exactly match actual database records
+  const [liveProjectsRes, liveTxsRes] = await Promise.all([
+    adminClient.from("projects").select("id, client_id"),
+    adminClient.from("transactions").select("id, from_user_id, amount, status").eq("status", "completed"),
+  ]);
+
+  const liveProjects = liveProjectsRes.data || [];
+  const liveTxs = liveTxsRes.data || [];
+
+  const reconciledClients = filtered.map((c: any) => {
+    const realProjects = liveProjects.filter(
+      (p: any) => p.client_id === c.id || p.client_id === c.user_id
+    ).length;
+    const realSpent = liveTxs
+      .filter((t: any) => t.from_user_id === c.user_id || t.from_user_id === c.id)
+      .reduce((sum: number, t: any) => sum + Number(t.amount || 0), 0);
+
+    return {
+      ...c,
+      total_projects_posted: realProjects,
+      total_spent: realSpent,
+    };
+  });
+
+  return {
+    clients: reconciledClients,
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function getAdminClientDetails(clientId: string) {
+  await requireAdminPermission("users:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: client, error: clientErr } = await adminClient
+    .from("client_profiles")
+    .select(
+      `
+      *,
+      user:users!client_profiles_user_id_fkey(id, email, role, profile_status, is_active, created_at, last_seen_at)
+    `
+    )
+    .eq("id", clientId)
+    .single();
+
+  if (clientErr || !client) {
+    throw new Error("Client record not found");
+  }
+
+  // Resilient ownership query: match client_profiles.id OR users.id
+  const [projectsRes, contractsRes, auditRes, clientTxsRes] = await Promise.all([
+    adminClient
+      .from("projects")
+      .select("id, title, status, budget_min, budget_max, currency, created_at, proposal_count")
+      .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("contracts")
+      .select(`
+        id,
+        title,
+        total_amount,
+        currency,
+        status,
+        created_at,
+        freelancer:freelancer_profiles(id, full_name)
+      `)
+      .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("admin_audit_logs")
+      .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
+      .eq("resource_id", client.user_id)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("transactions")
+      .select("*")
+      .or(`from_user_id.eq.${client.user_id},from_user_id.eq.${client.id}`)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const projects = projectsRes.data || [];
+  const contracts = contractsRes.data || [];
+  const auditLogs = auditRes.data || [];
+  const transactions = clientTxsRes.data || [];
+
+  // Fetch milestones for all contracts
+  const contractIds = contracts.map((c: any) => c.id);
+  const { data: milestonesData } =
+    contractIds.length > 0
+      ? await adminClient
+          .from("milestones")
+          .select("*")
+          .in("contract_id", contractIds)
+          .order("created_at", { ascending: false })
+      : { data: [] };
+
+  const milestones = milestonesData || [];
+
+  // Reconcile completed financial transactions
+  const completedTxs = transactions.filter((t: any) => t.status === "completed");
+  const completedSpend = completedTxs.reduce(
+    (sum: number, t: any) => sum + Number(t.amount || 0),
+    0
+  );
+
+  // Reconcile active escrow held in unfunded / submitted milestones
+  const activeEscrow = milestones
+    .filter((m: any) => m.status === "submitted" || m.status === "funded")
+    .reduce((sum: number, m: any) => sum + Number(m.amount || 0), 0);
+
+  // Group contracts by status
+  const activeContracts = contracts.filter((c: any) => c.status === "active");
+  const completedContracts = contracts.filter((c: any) => c.status === "completed");
+  const disputedContracts = contracts.filter((c: any) => c.status === "disputed");
+  const cancelledContracts = contracts.filter((c: any) => c.status === "cancelled");
+
+  return {
+    client,
+    projects,
+    contracts,
+    milestones,
+    transactions,
+    financialSummary: {
+      totalSpent: completedSpend,
+      activeEscrow,
+      totalContractsCount: contracts.length,
+      activeContractsCount: activeContracts.length,
+      completedContractsCount: completedContracts.length,
+      disputedContractsCount: disputedContracts.length,
+      cancelledContractsCount: cancelledContracts.length,
+    },
+    categorizedContracts: {
+      active: activeContracts,
+      completed: completedContracts,
+      disputed: disputedContracts,
+      cancelled: cancelledContracts,
+    },
+    auditLogs,
+  };
+}
+
+export async function updateClientAccountStatus(
+  userId: string,
+  newStatus: "active" | "suspended" | "banned",
+  reason: string
+) {
+  const session = await requireAdminPermission("users:suspend");
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!reason || reason.trim().length < 5) {
+    throw new Error("A detailed justification reason (minimum 5 characters) is required for audit compliance.");
+  }
+
+  const { data: userBefore } = await adminClient
+    .from("users")
+    .select("id, email, profile_status, is_active")
+    .eq("id", userId)
+    .single();
+
+  if (!userBefore) throw new Error("Target user account not found");
+
+  const { data: updated, error } = await adminClient
+    .from("users")
+    .update({
+      profile_status: newStatus,
+      is_active: newStatus === "active",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `USER_STATUS_CHANGE:${newStatus.toUpperCase()}`,
+    resourceType: "user",
+    resourceId: userId,
+    oldValues: { profile_status: userBefore.profile_status, is_active: userBefore.is_active },
+    newValues: { profile_status: newStatus, is_active: newStatus === "active" },
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/clients");
+  revalidatePath("/super-admin/accounts");
+  return { success: true, updated };
+}
+
+export async function verifyClientBusinessStatus(
+  profileId: string,
+  newStatus: "verified" | "rejected" | "pending" | "unverified",
+  notes: string
+) {
+  const session = await requireAdminPermission("verifications:decide");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("client_profiles")
+    .select("id, user_id, business_verification_status")
+    .eq("id", profileId)
+    .single();
+
+  if (!before) throw new Error("Client profile not found");
+
+  const updates: any = {
+    business_verification_status: newStatus,
+    business_verified_at: newStatus === "verified" ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data: updated, error } = await adminClient
+    .from("client_profiles")
+    .update(updates)
+    .eq("id", profileId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `VERIFY_CLIENT_BUSINESS:${newStatus.toUpperCase()}`,
+    resourceType: "client_profile",
+    resourceId: profileId,
+    oldValues: { business_verification_status: before.business_verification_status },
+    newValues: updates,
+    notes: notes || `Business verification updated to ${newStatus}`,
+  });
+
+  revalidatePath("/super-admin/clients");
+  revalidatePath("/super-admin/verifications");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 3. FREELANCER MANAGEMENT
+// ==========================================
+
+export async function getAdminFreelancersDirectory(options?: {
+  search?: string;
+  status?: string;
+  verification?: string;
+  page?: number;
+  limit?: number;
+}) {
+  await requireAdminPermission("users:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("freelancer_profiles")
+    .select(
+      `
+      id,
+      user_id,
+      full_name,
+      professional_headline,
+      hourly_rate,
+      preferred_currency,
+      country,
+      timezone,
+      identity_verification_status,
+      total_earned,
+      available_balance,
+      total_projects_completed,
+      rating,
+      created_at,
+      user:users!freelancer_profiles_user_id_fkey(id, email, role, profile_status, is_active, last_seen_at)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.search) {
+    query = query.or(
+      `full_name.ilike.%${options.search}%,professional_headline.ilike.%${options.search}%,country.ilike.%${options.search}%`
+    );
+  }
+
+  if (options?.verification && options.verification !== "all") {
+    query = query.eq("identity_verification_status", options.verification);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminFreelancersDirectory error:", error);
+    return { freelancers: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  let filtered = data || [];
+  if (options?.status && options.status !== "all") {
+    filtered = filtered.filter((f: any) => f.user?.profile_status === options.status);
+  }
+
+  // Live reconciliation: contracts count and financial balances
+  const { data: liveContracts } = await adminClient
+    .from("contracts")
+    .select("id, freelancer_id, status");
+
+  const contractIds = (liveContracts || []).map((c: any) => c.id);
+  const { data: liveMilestones } = contractIds.length > 0
+    ? await adminClient
+        .from("milestones")
+        .select("id, contract_id, amount, status")
+        .eq("status", "approved")
+    : { data: [] };
+
+  const { data: liveWithdrawals } = await adminClient
+    .from("withdrawal_requests")
+    .select("id, freelancer_id, amount, status");
+
+  const reconciledFreelancers = filtered.map((f: any) => {
+    const userContracts = (liveContracts || []).filter(
+      (c: any) => c.freelancer_id === f.id || c.freelancer_id === f.user_id
+    );
+    const contractsCount = userContracts.length;
+    const completedCount = userContracts.filter((c: any) => c.status === "completed").length;
+    const userContractIds = userContracts.map((c: any) => c.id);
+
+    const approvedForFreelancer = (liveMilestones || []).filter((m: any) =>
+      userContractIds.includes(m.contract_id)
+    );
+    const grossApproved = approvedForFreelancer.reduce((sum: number, m: any) => sum + Number(m.amount || 0), 0);
+    // Platform rule: 95% net take-home earnings after 5% platform commission
+    const liveNetEarned = grossApproved * 0.95;
+
+    const userWithdrawals = (liveWithdrawals || []).filter(
+      (w: any) => w.freelancer_id === f.id &&
+                  (w.status === "completed" || w.status === "approved" || w.status === "paid" || w.status === "pending")
+    );
+    const totalWithdrawnOrPending = userWithdrawals.reduce((sum: number, w: any) => sum + Number(w.amount || 0), 0);
+    const calculatedAvailable = Math.max(0, liveNetEarned - totalWithdrawnOrPending);
+
+    const totalEarned = Number(f.total_earned || 0) > 0 ? Number(f.total_earned) : liveNetEarned;
+    const availableBalance = Number(f.available_balance || 0) > 0 ? Number(f.available_balance) : calculatedAvailable;
+
+    return {
+      ...f,
+      contractsCount,
+      total_projects_completed: completedCount > 0 ? completedCount : Number(f.total_projects_completed || 0),
+      total_earned: totalEarned,
+      available_balance: availableBalance,
+    };
+  });
+
+  return {
+    freelancers: reconciledFreelancers,
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function getAdminFreelancerDetails(freelancerId: string) {
+  await requireAdminPermission("users:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: freelancer, error: fErr } = await adminClient
+    .from("freelancer_profiles")
+    .select(
+      `
+      *,
+      user:users!freelancer_profiles_user_id_fkey(id, email, role, profile_status, is_active, created_at, last_seen_at)
+    `
+    )
+    .eq("id", freelancerId)
+    .single();
+
+  if (fErr || !freelancer) {
+    throw new Error("Freelancer record not found");
+  }
+
+  const [skillsRes, certificatesRes, attemptsRes, contractsRes, auditRes, withdrawalsRes] = await Promise.all([
+    adminClient
+      .from("freelancer_skills")
+      .select("*, skill:skills(name, slug)")
+      .eq("freelancer_id", freelancer.id),
+    adminClient
+      .from("certificates")
+      .select("*, assessment:assessments(title, slug)")
+      .eq("user_id", freelancer.user_id)
+      .order("issued_at", { ascending: false }),
+    adminClient
+      .from("assessment_attempts")
+      .select("*, assessment:assessments(title, slug)")
+      .eq("user_id", freelancer.user_id)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("contracts")
+      .select(`
+        id,
+        title,
+        total_amount,
+        freelancer_amount,
+        currency,
+        status,
+        created_at,
+        client:client_profiles(id, full_name, company_name)
+      `)
+      .or(`freelancer_id.eq.${freelancer.id},freelancer_id.eq.${freelancer.user_id}`)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("admin_audit_logs")
+      .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
+      .eq("resource_id", freelancer.user_id)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("withdrawal_requests")
+      .select("*")
+      .eq("freelancer_id", freelancer.id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const contracts = contractsRes.data || [];
+  const contractIds = contracts.map((c: any) => c.id);
+  const withdrawals = withdrawalsRes.data || [];
+
+  // Fetch milestones and related financial transactions across freelancer contracts and account
+  let txQuery = adminClient
+    .from("transactions")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (contractIds.length > 0) {
+    txQuery = txQuery.or(
+      `to_user_id.eq.${freelancer.user_id},to_user_id.eq.${freelancer.id},from_user_id.eq.${freelancer.user_id},contract_id.in.(${contractIds.join(",")})`
+    );
+  } else {
+    txQuery = txQuery.or(
+      `to_user_id.eq.${freelancer.user_id},to_user_id.eq.${freelancer.id},from_user_id.eq.${freelancer.user_id}`
+    );
+  }
+
+  const [milestonesRes, transactionsRes] = await Promise.all([
+    contractIds.length > 0
+      ? adminClient
+          .from("milestones")
+          .select("*")
+          .in("contract_id", contractIds)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    txQuery,
+  ]);
+
+  const milestones = milestonesRes.data || [];
+  const transactions = transactionsRes.data || [];
+
+  // Financial reconciliation:
+  // Workora Platform Accounting Rules:
+  // - Client funds milestone settlement into platform custody.
+  // - Platform retains a 5% commission fee.
+  // - Freelancer earns 95% net take-home pay upon milestone approval.
+  // - Withdrawable funds = Net Take-Home Earnings less completed/pending withdrawals.
+  const approvedMilestones = milestones.filter((m: any) => m.status === "approved");
+  const submittedMilestones = milestones.filter((m: any) => m.status === "submitted");
+
+  const grossApproved = approvedMilestones.reduce(
+    (sum: number, m: any) => sum + Number(m.amount || 0),
+    0
+  );
+  const platformFee = grossApproved * 0.05;
+  const netSettledEarnings = grossApproved * 0.95;
+
+  const grossEscrowPending = submittedMilestones.reduce(
+    (sum: number, m: any) => sum + Number(m.amount || 0),
+    0
+  );
+  const netEscrowPending = grossEscrowPending * 0.95;
+
+  // Withdrawals reconciliation
+  const completedWithdrawals = withdrawals.filter(
+    (w: any) => w.status === "completed" || w.status === "approved" || w.status === "paid"
+  );
+  const totalWithdrawn = completedWithdrawals.reduce(
+    (sum: number, w: any) => sum + Number(w.amount || 0),
+    0
+  );
+
+  const pendingWithdrawals = withdrawals.filter(
+    (w: any) => w.status === "pending" || w.status === "processing"
+  );
+  const totalPendingWithdrawals = pendingWithdrawals.reduce(
+    (sum: number, w: any) => sum + Number(w.amount || 0),
+    0
+  );
+
+  const calculatedAvailableBalance = Math.max(0, netSettledEarnings - totalWithdrawn - totalPendingWithdrawals);
+
+  let totalEarned = Number(freelancer.total_earned || 0);
+  let availableBalance = Number(freelancer.available_balance || 0);
+
+  // If profile stored balance is zero or uninitialized but approved milestones exist, heal profile record
+  if (totalEarned === 0 && netSettledEarnings > 0) {
+    totalEarned = netSettledEarnings;
+    availableBalance = calculatedAvailableBalance;
+
+    await adminClient
+      .from("freelancer_profiles")
+      .update({
+        total_earned: netSettledEarnings,
+        available_balance: calculatedAvailableBalance,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", freelancer.id);
+
+    freelancer.total_earned = netSettledEarnings;
+    freelancer.available_balance = calculatedAvailableBalance;
+  } else if (totalEarned === 0) {
+    // If no approved milestones exist, verify available balance reflects genuine withdrawable funds
+    totalEarned = 0;
+    availableBalance = Math.max(0, Number(freelancer.available_balance || 0));
+  }
+
+  // Group contracts by status
+  const activeContracts = contracts.filter((c: any) => c.status === "active");
+  const completedContracts = contracts.filter((c: any) => c.status === "completed");
+  const disputedContracts = contracts.filter((c: any) => c.status === "disputed");
+  const cancelledContracts = contracts.filter((c: any) => c.status === "cancelled");
+  const totalContractValue = contracts.reduce((sum: number, c: any) => sum + Number(c.total_amount || 0), 0);
+
+  return {
+    freelancer,
+    skills: skillsRes.data || [],
+    certificates: certificatesRes.data || [],
+    assessmentAttempts: attemptsRes.data || [],
+    contracts,
+    milestones,
+    transactions,
+    withdrawals,
+    financialSummary: {
+      totalEarned,
+      grossApproved,
+      platformFee,
+      netSettledEarnings,
+      availableBalance,
+      totalWithdrawn,
+      totalPendingWithdrawals,
+      grossEscrowPending,
+      netEscrowPending,
+      totalContractsCount: contracts.length,
+      activeContractsCount: activeContracts.length,
+      completedContractsCount: completedContracts.length,
+      disputedContractsCount: disputedContracts.length,
+      cancelledContractsCount: cancelledContracts.length,
+      totalContractValue,
+    },
+    categorizedContracts: {
+      active: activeContracts,
+      completed: completedContracts,
+      disputed: disputedContracts,
+      cancelled: cancelledContracts,
+    },
+    auditLogs: auditRes.data || [],
+  };
+}
+
+export async function updateFreelancerAccountStatus(
+  userId: string,
+  newStatus: "active" | "suspended" | "banned",
+  reason: string
+) {
+  const session = await requireAdminPermission("users:suspend");
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!reason || reason.trim().length < 5) {
+    throw new Error("Audit compliance requires a reason of at least 5 characters.");
+  }
+
+  const { data: userBefore } = await adminClient
+    .from("users")
+    .select("id, email, profile_status, is_active")
+    .eq("id", userId)
+    .single();
+
+  if (!userBefore) throw new Error("Target user account not found");
+
+  const { data: updated, error } = await adminClient
+    .from("users")
+    .update({
+      profile_status: newStatus,
+      is_active: newStatus === "active",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `FREELANCER_STATUS_CHANGE:${newStatus.toUpperCase()}`,
+    resourceType: "user",
+    resourceId: userId,
+    oldValues: { profile_status: userBefore.profile_status, is_active: userBefore.is_active },
+    newValues: { profile_status: newStatus, is_active: newStatus === "active" },
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/freelancers");
+  revalidatePath("/super-admin/accounts");
+  return { success: true, updated };
+}
+
+export async function verifyFreelancerIdentityStatus(
+  profileId: string,
+  newStatus: "verified" | "rejected" | "pending" | "unverified",
+  notes: string
+) {
+  const session = await requireAdminPermission("verifications:decide");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("freelancer_profiles")
+    .select("id, user_id, identity_verification_status")
+    .eq("id", profileId)
+    .single();
+
+  if (!before) throw new Error("Freelancer profile not found");
+
+  const updates: any = {
+    identity_verification_status: newStatus,
+    identity_verified_at: newStatus === "verified" ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data: updated, error } = await adminClient
+    .from("freelancer_profiles")
+    .update(updates)
+    .eq("id", profileId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `VERIFY_FREELANCER_IDENTITY:${newStatus.toUpperCase()}`,
+    resourceType: "freelancer_profile",
+    resourceId: profileId,
+    oldValues: { identity_verification_status: before.identity_verification_status },
+    newValues: updates,
+    notes: notes || `Identity verification updated to ${newStatus}`,
+  });
+
+  revalidatePath("/super-admin/freelancers");
+  revalidatePath("/super-admin/verifications");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 4. ACCOUNT CONTROL CENTER
+// ==========================================
+
+export async function applyAccountControlAction(
+  userId: string,
+  action: "suspend" | "ban" | "reactivate" | "freeze_payouts" | "unfreeze_payouts",
+  reason: string
+) {
+  const session = await requireAdminPermission("users:suspend");
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!reason || reason.trim().length < 5) {
+    throw new Error("Audit compliance requires a reason of at least 5 characters.");
+  }
+
+  const { data: userBefore } = await adminClient
+    .from("users")
+    .select("id, email, role, profile_status, is_active")
+    .eq("id", userId)
+    .single();
+
+  if (!userBefore) throw new Error("Target user account not found");
+
+  let updatePayload: any = {};
+  if (action === "suspend") {
+    updatePayload = { profile_status: "suspended", is_active: false };
+  } else if (action === "ban") {
+    updatePayload = { profile_status: "banned", is_active: false };
+  } else if (action === "reactivate") {
+    updatePayload = { profile_status: "active", is_active: true };
+  } else if (action === "freeze_payouts" || action === "unfreeze_payouts") {
+    // Record payout freeze flag in platform_settings
+    const settingKey = `restriction:payout_freeze:${userId}`;
+    const freezePayload = {
+      isFrozen: action === "freeze_payouts",
+      reason,
+      appliedBy: session.userId,
+      appliedAt: new Date().toISOString(),
+    };
+
+    await adminClient
+      .from("platform_settings")
+      .upsert({
+        key: settingKey,
+        value: action === "freeze_payouts" ? "frozen" : "unfrozen",
+        value_json: freezePayload,
+        description: `Payout freeze restriction for user ${userId}`,
+        updated_by: session.userId,
+        updated_at: new Date().toISOString(),
+      });
+  }
+
+  if (Object.keys(updatePayload).length > 0) {
+    updatePayload.updated_at = new Date().toISOString();
+    const { error: updateErr } = await adminClient
+      .from("users")
+      .update(updatePayload)
+      .eq("id", userId);
+
+    if (updateErr) throw new Error(updateErr.message);
+  }
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `ACCOUNT_CONTROL:${action.toUpperCase()}`,
+    resourceType: "user",
+    resourceId: userId,
+    oldValues: userBefore,
+    newValues: { action, updatePayload },
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/accounts");
+  revalidatePath("/super-admin/clients");
+  revalidatePath("/super-admin/freelancers");
+  return { success: true };
+}
+
+// ==========================================
+// 5. PROJECTS & SERVICES MODERATION
+// ==========================================
+
+export async function getAdminProjectsList(options?: {
+  search?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}) {
+  await requireAdminPermission("projects:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("projects")
+    .select(
+      `
+      id,
+      client_id,
+      title,
+      description,
+      project_type,
+      budget_min,
+      budget_max,
+      currency,
+      status,
+      visibility,
+      is_featured,
+      proposal_count,
+      created_at,
+      client:client_profiles!projects_client_id_fkey(id, full_name, company_name)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.search) {
+    query = query.or(`title.ilike.%${options.search}%,description.ilike.%${options.search}%`);
+  }
+
+  if (options?.status && options.status !== "all") {
+    query = query.eq("status", options.status);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminProjectsList error:", error);
+    return { projects: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    projects: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function moderateAdminProject(
+  projectId: string,
+  updates: { status?: string; is_featured?: boolean; visibility?: string },
+  reason: string
+) {
+  const session = await requireAdminPermission("projects:moderate");
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!reason || reason.trim().length < 5) {
+    throw new Error("Audit compliance requires a reason of at least 5 characters.");
+  }
+
+  const { data: before } = await adminClient
+    .from("projects")
+    .select("id, status, is_featured, visibility")
+    .eq("id", projectId)
+    .single();
+
+  if (!before) throw new Error("Project not found");
+
+  const payload: any = { ...updates, updated_at: new Date().toISOString() };
+  const { data: updated, error } = await adminClient
+    .from("projects")
+    .update(payload)
+    .eq("id", projectId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "MODERATE_PROJECT",
+    resourceType: "project",
+    resourceId: projectId,
+    oldValues: before,
+    newValues: updates,
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/projects");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 6. CONTRACTS & MILESTONES
+// ==========================================
+
+export async function getAdminContractsList(options?: {
+  search?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}) {
+  await requireAdminPermission("contracts:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("contracts")
+    .select(
+      `
+      id,
+      project_id,
+      client_id,
+      freelancer_id,
+      title,
+      project_type,
+      total_amount,
+      currency,
+      platform_commission_amount,
+      platform_commission_rate,
+      freelancer_amount,
+      status,
+      start_date,
+      end_date,
+      created_at,
+      client:client_profiles(id, full_name, company_name),
+      freelancer:freelancer_profiles(id, full_name)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.search) {
+    query = query.ilike("title", `%${options.search}%`);
+  }
+
+  if (options?.status && options.status !== "all") {
+    query = query.eq("status", options.status);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminContractsList error:", error);
+    return { contracts: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    contracts: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function getAdminContractDetails(contractId: string) {
+  await requireAdminPermission("contracts:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: contract, error: cErr } = await adminClient
+    .from("contracts")
+    .select(
+      `
+      *,
+      project:projects(id, title, status, description, budget_min, budget_max, currency),
+      client:client_profiles(id, user_id, full_name, company_name, avatar_url, country, industry, is_verified, business_verification_status, user:users!client_profiles_user_id_fkey(email, profile_status)),
+      freelancer:freelancer_profiles(id, user_id, full_name, avatar_url, country, professional_headline, hourly_rate, is_featured, identity_verification_status, user:users!freelancer_profiles_user_id_fkey(email, profile_status))
+    `
+    )
+    .eq("id", contractId)
+    .single();
+
+  if (cErr || !contract) throw new Error("Contract record not found");
+
+  const [milestonesRes, transactionsRes, auditLogsRes] = await Promise.all([
+    adminClient
+      .from("milestones")
+      .select("*")
+      .eq("contract_id", contractId)
+      .order("display_order", { ascending: true }),
+    adminClient
+      .from("transactions")
+      .select("*")
+      .eq("contract_id", contractId)
+      .order("created_at", { ascending: false }),
+    adminClient
+      .from("admin_audit_logs")
+      .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
+      .eq("resource_id", contractId)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const milestones = milestonesRes.data || [];
+  const transactions = transactionsRes.data || [];
+
+  const completedMilestones = milestones.filter(
+    (m: any) => m.status === "approved" || m.status === "released"
+  );
+  const activeEscrowMilestones = milestones.filter(
+    (m: any) => m.status === "funded" || m.status === "submitted"
+  );
+
+  const completedPayouts = completedMilestones.reduce(
+    (acc: number, m: any) => acc + Number(m.amount || 0),
+    0
+  );
+  const activeEscrow = activeEscrowMilestones.reduce(
+    (acc: number, m: any) => acc + Number(m.amount || 0),
+    0
+  );
+
+  return {
+    contract,
+    milestones,
+    transactions,
+    auditLogs: auditLogsRes.data || [],
+    financialBreakdown: {
+      totalAmount: Number(contract.total_amount || 0),
+      platformCommission: Number(contract.platform_commission_amount || 0),
+      commissionRate: Number(contract.platform_commission_rate || 0.05),
+      freelancerAmount: Number(contract.freelancer_amount || (Number(contract.total_amount || 0) - Number(contract.platform_commission_amount || 0))),
+      completedPayouts,
+      activeEscrow,
+      currency: contract.currency || "USD",
+    },
+  };
+}
+
+// ==========================================
+// 7. FINANCIAL CONTROL CENTER
+// ==========================================
+
+export async function getAdminFinanceOverview() {
+  await requireAdminPermission("finance:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const [txRes, contractsRes, milestonesRes, withdrawalsRes, ledgerRes] = await Promise.all([
+    adminClient.from("transactions").select("id, amount, type, status, created_at"),
+    adminClient.from("contracts").select("id, status, total_amount, platform_commission_amount"),
+    adminClient.from("milestones").select("id, amount, status"),
+    adminClient.from("withdrawal_requests").select("id, amount, status, created_at"),
+    adminClient.from("ledger_entries").select("id, entry_type, amount, balance_after"),
+  ]);
+
+  const txs = txRes.data || [];
+  const contracts = contractsRes.data || [];
+  const milestones = milestonesRes.data || [];
+  const withdrawals = withdrawalsRes.data || [];
+  const ledger = ledgerRes.data || [];
+
+  const completedTxs = txs.filter((t: any) => t.status === "completed");
+  const grossVolume = completedTxs.reduce((sum: number, t: any) => sum + Number(t.amount || 0), 0);
+
+  const totalCommission = contracts.reduce(
+    (sum: number, c: any) => sum + Number(c.platform_commission_amount || 0),
+    0
+  );
+
+  // Escrow reflects actual funded/submitted milestone commitments
+  const activeMilestones = milestones.filter(
+    (m: any) => m.status === "submitted" || m.status === "funded"
+  );
+  const activeEscrow = activeMilestones.reduce((sum: number, m: any) => sum + Number(m.amount || 0), 0);
+
+  const pendingWithdrawals = withdrawals.filter((w: any) => w.status === "pending" || w.status === "under_review");
+  const pendingWithdrawalAmount = pendingWithdrawals.reduce(
+    (sum: number, w: any) => sum + Number(w.amount || 0),
+    0
+  );
+
+  return {
+    grossVolume,
+    totalCommission,
+    activeEscrow,
+    totalTransactions: txs.length,
+    completedTransactions: completedTxs.length,
+    pendingWithdrawalsCount: pendingWithdrawals.length,
+    pendingWithdrawalAmount,
+    totalLedgerEntries: ledger.length,
+    isSandbox: true,
+  };
+}
+
+export async function getAdminTransactionsList(options?: {
+  page?: number;
+  limit?: number;
+  type?: string;
+  status?: string;
+  search?: string;
+}) {
+  await requireAdminPermission("finance:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("transactions")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false });
+
+  if (options?.type && options.type !== "all") {
+    query = query.eq("type", options.type);
+  }
+
+  if (options?.status && options.status !== "all") {
+    query = query.eq("status", options.status);
+  }
+
+  if (options?.search) {
+    query = query.or(`reference_id.ilike.%${options.search}%,description.ilike.%${options.search}%`);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminTransactionsList error:", error);
+    return { transactions: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    transactions: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function getAdminWithdrawalRequests(options?: {
+  page?: number;
+  limit?: number;
+  status?: string;
+}) {
+  await requireAdminPermission("finance:withdrawals");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("withdrawal_requests")
+    .select(
+      `
+      *,
+      freelancer:freelancer_profiles!withdrawal_requests_freelancer_id_fkey(id, full_name, user_id)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.status && options.status !== "all") {
+    query = query.eq("status", options.status);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminWithdrawalRequests error:", error);
+    return { withdrawals: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    withdrawals: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function processAdminWithdrawal(
+  withdrawalId: string,
+  action: "approved" | "rejected" | "under_review" | "completed",
+  notes: string
+) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("withdrawal_requests")
+    .select("*, freelancer:freelancer_profiles(id, user_id, available_balance)")
+    .eq("id", withdrawalId)
+    .single();
+
+  if (!before) throw new Error("Withdrawal request not found");
+
+  const updates: any = {
+    status: action,
+    admin_notes: notes || null,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (action === "completed" || action === "approved") {
+    updates.processed_at = new Date().toISOString();
+  }
+
+  const { data: updated, error } = await adminClient
+    .from("withdrawal_requests")
+    .update(updates)
+    .eq("id", withdrawalId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  // If rejected, refund the available_balance back to freelancer
+  if (action === "rejected" && before.freelancer?.id) {
+    await adminClient
+      .from("freelancer_profiles")
+      .update({
+        available_balance: Number(before.freelancer.available_balance || 0) + Number(before.amount || 0),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", before.freelancer.id);
+  }
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `PROCESS_WITHDRAWAL:${action.toUpperCase()}`,
+    resourceType: "withdrawal_request",
+    resourceId: withdrawalId,
+    oldValues: { status: before.status, admin_notes: before.admin_notes },
+    newValues: updates,
+    notes,
+  });
+
+  revalidatePath("/super-admin/finance");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 8. REVIEWS & REPUTATION PROTECTION
+// STRICT: REVIEWS CAN NEVER BE DELETED BY ANY CLIENT/FREELANCER.
+// ONLY SUPER_ADMIN CAN MODERATE VISIBILITY WITH FULL AUDIT HISTORY PRESERVED.
+// ==========================================
+
+export async function getAdminReviewsList(options?: {
+  page?: number;
+  limit?: number;
+  rating?: number;
+  isPublic?: boolean;
+  search?: string;
+}) {
+  await requireAdminPermission("reviews:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("reviews")
+    .select(
+      `
+      id,
+      contract_id,
+      reviewer_id,
+      reviewee_id,
+      rating,
+      title,
+      comment,
+      is_public,
+      created_at,
+      reviewer:users!reviews_reviewer_id_fkey(id, email, role),
+      reviewee:users!reviews_reviewee_id_fkey(id, email, role),
+      contract:contracts!reviews_contract_id_fkey(id, title)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (typeof options?.isPublic === "boolean") {
+    query = query.eq("is_public", options.isPublic);
+  }
+
+  if (options?.rating) {
+    query = query.eq("rating", options.rating);
+  }
+
+  if (options?.search) {
+    query = query.or(`title.ilike.%${options.search}%,comment.ilike.%${options.search}%`);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminReviewsList error:", error);
+    return { reviews: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    reviews: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function moderateAdminReview(
+  reviewId: string,
+  action: "hide" | "restore",
+  reason: string
+) {
+  // STRICT: ONLY Super Admin can moderate reviews
+  const session = await requireSuperAdmin();
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!reason || reason.trim().length < 10) {
+    throw new Error(
+      "Reputation Integrity Policy Violation: A formal justification reason (minimum 10 characters) is legally required to alter public review visibility."
+    );
+  }
+
+  const { data: before } = await adminClient
+    .from("reviews")
+    .select("*")
+    .eq("id", reviewId)
+    .single();
+
+  if (!before) throw new Error("Review not found in database");
+
+  const newIsPublic = action === "restore";
+
+  // UPDATE ONLY is_public — THE REVIEW RECORD IS PERMANENTLY PRESERVED AND CANNOT BE ERASED
+  const { data: updated, error } = await adminClient
+    .from("reviews")
+    .update({
+      is_public: newIsPublic,
+    })
+    .eq("id", reviewId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  // Record moderation metadata in platform_settings for compliance history
+  const historyKey = `review_moderation_log:${reviewId}:${Date.now()}`;
+  await adminClient.from("platform_settings").insert({
+    key: historyKey,
+    value: action,
+    value_json: {
+      reviewId,
+      action,
+      reason,
+      moderatedBy: session.userId,
+      moderatorEmail: session.email,
+      timestamp: new Date().toISOString(),
+      previousIsPublic: before.is_public,
+      newIsPublic,
+    },
+    description: `Audit history for review moderation ${reviewId}`,
+    updated_by: session.userId,
+  });
+
+  // Immutable audit log
+  await logAdminAction({
+    adminId: session.userId,
+    action: `REVIEW_MODERATION:${action.toUpperCase()}`,
+    resourceType: "review",
+    resourceId: reviewId,
+    oldValues: { is_public: before.is_public, rating: before.rating, comment: before.comment },
+    newValues: { is_public: newIsPublic },
+    notes: `[SUPER ADMIN MODERATION] Action: ${action}. Reason: ${reason}`,
+  });
+
+  revalidatePath("/super-admin/reviews");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 9. DISPUTE MEDIATION
+// ==========================================
+
+export async function getAdminDisputesList(options?: {
+  page?: number;
+  limit?: number;
+  status?: string;
+}) {
+  await requireAdminPermission("disputes:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const page = Math.max(1, options?.page || 1);
+  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const offset = (page - 1) * limit;
+
+  let query = adminClient
+    .from("disputes")
+    .select(
+      `
+      id,
+      contract_id,
+      milestone_id,
+      raised_by,
+      against_user,
+      reason,
+      description,
+      status,
+      resolution,
+      created_at,
+      raised_by_user:users!disputes_raised_by_fkey(id, email, role),
+      against_user_record:users!disputes_against_user_fkey(id, email, role),
+      contract:contracts!disputes_contract_id_fkey(id, title, total_amount, currency)
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (options?.status && options.status !== "all") {
+    query = query.eq("status", options.status);
+  }
+
+  const { data, count, error } = await query.range(offset, offset + limit - 1);
+
+  if (error) {
+    console.error("getAdminDisputesList error:", error);
+    return { disputes: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  return {
+    disputes: data || [],
+    total: count || 0,
+    page,
+    limit,
+    totalPages: Math.ceil((count || 0) / limit),
+  };
+}
+
+export async function resolveAdminDispute(
+  disputeId: string,
+  resolution: { status: "resolved" | "closed" | "under_review"; resolutionNotes: string },
+  notes: string
+) {
+  const session = await requireAdminPermission("disputes:resolve");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("disputes")
+    .select("*")
+    .eq("id", disputeId)
+    .single();
+
+  if (!before) throw new Error("Dispute case not found");
+
+  const updates: any = {
+    status: resolution.status,
+    resolution: resolution.resolutionNotes,
+    admin_id: session.userId,
+    resolved_at: resolution.status === "resolved" ? new Date().toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data: updated, error } = await adminClient
+    .from("disputes")
+    .update(updates)
+    .eq("id", disputeId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `RESOLVE_DISPUTE:${resolution.status.toUpperCase()}`,
+    resourceType: "dispute",
+    resourceId: disputeId,
+    oldValues: { status: before.status, resolution: before.resolution },
+    newValues: updates,
+    notes: `${notes} | Resolution: ${resolution.resolutionNotes}`,
+  });
+
+  revalidatePath("/super-admin/disputes");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 10. VERIFICATIONS QUEUE
+// ==========================================
+
+export async function getAdminVerificationQueue() {
+  await requireAdminPermission("verifications:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const [freelancersRes, clientsRes] = await Promise.all([
+    adminClient
+      .from("freelancer_profiles")
+      .select("id, user_id, full_name, professional_headline, identity_verification_status, created_at, user:users!freelancer_profiles_user_id_fkey(email)")
+      .eq("identity_verification_status", "pending")
+      .order("created_at", { ascending: true }),
+    adminClient
+      .from("client_profiles")
+      .select("id, user_id, full_name, company_name, company_website, business_verification_status, created_at, user:users!client_profiles_user_id_fkey(email)")
+      .eq("business_verification_status", "pending")
+      .order("created_at", { ascending: true }),
+  ]);
+
+  return {
+    freelancers: freelancersRes.data || [],
+    clients: clientsRes.data || [],
+  };
+}
+
+// ==========================================
+// 11. NOTIFICATIONS CENTER
+// ==========================================
+
+export async function sendAdminBroadcastNotification(params: {
+  title: string;
+  message: string;
+  target: "all" | "clients" | "freelancers";
+  type?: string;
+}) {
+  const session = await requireAdminPermission("notifications:broadcast");
+  const adminClient = (await createAdminClient()) as any;
+
+  if (!params.title || !params.message) {
+    throw new Error("Title and message content are required.");
+  }
+
+  let query = adminClient.from("users").select("id, role");
+  if (params.target === "clients") {
+    query = query.eq("role", "client");
+  } else if (params.target === "freelancers") {
+    query = query.eq("role", "freelancer");
+  }
+
+  const { data: targetUsers, error: usersErr } = await query;
+  if (usersErr || !targetUsers || targetUsers.length === 0) {
+    throw new Error("No target users found for announcement.");
+  }
+
+  const notificationPayloads = targetUsers.map((u: any) => ({
+    user_id: u.id,
+    type: "system",
+    title: params.title,
+    message: params.message,
+    read: false,
+    created_at: new Date().toISOString(),
+  }));
+
+  const { error: insertErr } = await adminClient
+    .from("notifications")
+    .insert(notificationPayloads);
+
+  if (insertErr) throw new Error(insertErr.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `BROADCAST_NOTIFICATION:${params.target.toUpperCase()}`,
+    resourceType: "notifications",
+    notes: `Broadcast to ${targetUsers.length} users. Title: ${params.title}`,
+    newValues: { target: params.target, title: params.title, recipientCount: targetUsers.length },
+  });
+
+  return { success: true, count: targetUsers.length };
+}
+
+// ==========================================
+// 12. PLATFORM SETTINGS
+// ==========================================
+
+export async function getAdminPlatformSettings() {
+  await requireAdminPermission("settings:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data, error } = await adminClient
+    .from("platform_settings")
+    .select("*")
+    .order("key", { ascending: true });
+
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function updateAdminPlatformSetting(
+  key: string,
+  value: string,
+  valueJson: any = null,
+  description?: string
+) {
+  const session = await requireAdminPermission("settings:manage");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("platform_settings")
+    .select("*")
+    .eq("key", key)
+    .maybeSingle();
+
+  const payload: any = {
+    key,
+    value,
+    value_json: valueJson,
+    description: description || before?.description || null,
+    updated_by: session.userId,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data: updated, error } = await adminClient
+    .from("platform_settings")
+    .upsert(payload, { onConflict: "key" })
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "UPDATE_PLATFORM_SETTING",
+    resourceType: "platform_settings",
+    resourceId: updated.id,
+    oldValues: before || null,
+    newValues: payload,
+    notes: `Updated platform configuration key: ${key}`,
+  });
+
+  revalidatePath("/super-admin/settings");
+  return { success: true, updated };
+}
+
+// ==========================================
+// 13. ADMIN MANAGEMENT & ROLES
+// ==========================================
+
+export async function getAdminUsersList() {
+  await requireAdminPermission("admins:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const [adminsRes, rolesSettingRes] = await Promise.all([
+    adminClient
+      .from("users")
+      .select("id, email, role, profile_status, is_active, created_at, last_seen_at")
+      .eq("role", "admin"),
+    adminClient
+      .from("platform_settings")
+      .select("value_json")
+      .eq("key", "admin_role_assignments")
+      .maybeSingle(),
+  ]);
+
+  const assignments = rolesSettingRes.data?.value_json || {};
+
+  const admins = (adminsRes.data || []).map((admin: any) => ({
+    ...admin,
+    assignedRole: assignments[admin.id] || assignments[admin.email] || "SUPER_ADMIN",
+  }));
+
+  return admins;
+}
+
+export async function updateAdminUserRole(
+  targetUserId: string,
+  newRole: AdminRole,
+  notes: string
+) {
+  const session = await requireSuperAdmin();
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: targetUser } = await adminClient
+    .from("users")
+    .select("id, email, role")
+    .eq("id", targetUserId)
+    .single();
+
+  if (!targetUser) throw new Error("Target administrator user not found");
+
+  // Load existing assignments
+  const { data: roleSetting } = await adminClient
+    .from("platform_settings")
+    .select("value_json")
+    .eq("key", "admin_role_assignments")
+    .maybeSingle();
+
+  const currentAssignments = roleSetting?.value_json || {};
+  const previousRole = currentAssignments[targetUserId] || "ADMIN";
+
+  const updatedAssignments = {
+    ...currentAssignments,
+    [targetUserId]: newRole,
+  };
+
+  await adminClient.from("platform_settings").upsert({
+    key: "admin_role_assignments",
+    value: "configured",
+    value_json: updatedAssignments,
+    description: "Granular administrative RBAC role assignments",
+    updated_by: session.userId,
+    updated_at: new Date().toISOString(),
+  });
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `UPDATE_ADMIN_ROLE:${newRole}`,
+    resourceType: "user",
+    resourceId: targetUserId,
+    oldValues: { assignedRole: previousRole },
+    newValues: { assignedRole: newRole },
+    notes: notes || `Admin role updated to ${newRole}`,
+  });
+
+  revalidatePath("/super-admin/admins");
+  return { success: true };
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "file": "src\\app\\dashboard\\client\\contracts\\[id]\\ContractDetailView.tsx",
+    "line": 166,
+    "type": "ALERT_CALL",
+    "code": "alert(\"Please enter a review headline and comment.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\reviews\\ClientReviewsView.tsx",
+    "line": 86,
+    "type": "ALERT_CALL",
+    "code": "alert(\"Please enter a review headline and comment.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\settings\\ClientSettingsForm.tsx",
+    "line": 489,
+    "type": "ALERT_CALL",
+    "code": "alert(\"Account deactivation request logged under enterprise retention policy. You have been signed out.\");"
+  }
+]

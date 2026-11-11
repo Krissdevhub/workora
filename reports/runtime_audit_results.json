@@ -1,0 +1,1888 @@
+[
+  {
+    "portal": "Shared / Public",
+    "pageName": "Landing Homepage",
+    "route": "/",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:03.800Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 54,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: CTA Hero Button"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Browse Projects Marketplace",
+    "route": "/browse-projects",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:09.533Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/login?redirectTo=%2Fdashboard%2Ffreelancer%2Fprojects",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 10,
+    "interactiveElementsTested": [
+      {
+        "name": "Search Query Input",
+        "selector": "input",
+        "action": "type \"Developer\"",
+        "result": "Input typed",
+        "status": "PASS"
+      }
+    ],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=sW2A7HEmFQnSVIMx (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=sW2A7HEmFQnSVIMx (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=sW2A7HEmFQnSVIMx (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=sW2A7HEmFQnSVIMx (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Search Input"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Freelancers Directory",
+    "route": "/freelancers",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:10.632Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/freelancers",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 89,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/pricing?_rsc=cMgkloPle0KDqCPq (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Freelancers Catalog"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Categories Index",
+    "route": "/categories",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:11.509Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/categories",
+    "title": "Categories & Disciplines | Workora | Workora",
+    "elementsFound": 89,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/freelancers?q=Next.js%20Developers&_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/freelancers?q=React%20Specialists&_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/freelancers?q=Full%20Stack%20Engineers&_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/freelancers?q=API%20Developers&_rsc=tzCSiEiJItzpO0SC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=b_6lnPdKfliJZfOR (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Category Cards"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Pricing Page",
+    "route": "/pricing",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:12.364Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/pricing",
+    "title": "Pricing & Fees | Workora | Workora",
+    "elementsFound": 31,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=bME4Q4px3YJ1rAzL (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=4uavnN5mX1q-K87W (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Pricing Tiers"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "How It Works",
+    "route": "/how-it-works",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:13.246Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/how-it-works",
+    "title": "How It Works | Workora | Workora",
+    "elementsFound": 31,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=_wLTFHm11JgBfW7H (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=_wLTFHm11JgBfW7H (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=Fx0W6LBBUZ1h_XYe (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Process Steps"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "FAQ Page",
+    "route": "/faq",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:14.143Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/faq",
+    "title": "Frequently Asked Questions | Workora | Workora",
+    "elementsFound": 30,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=QgfnF85fYcrwyI4V (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=QgfnF85fYcrwyI4V (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=wKPz8cjhDlzQ_BQw (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: FAQ Accordions"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "About Page",
+    "route": "/about",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:14.984Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/about",
+    "title": "About | Workora — A Product of KrissDevHub Technologies | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=Sdev7PUlRw12F58X (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=Sdev7PUlRw12F58X (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=yMFZbW3py_RmPDJX (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=yMFZbW3py_RmPDJX (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: About Mission"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Contact Page",
+    "route": "/contact",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:15.851Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/contact",
+    "title": "Contact Us | Workora | Workora",
+    "elementsFound": 35,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=h2vb-LAkAGynSY5z (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=h2vb-LAkAGynSY5z (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=mTa8tpfUvA8h8GpF (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=mTa8tpfUvA8h8GpF (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contact Form"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Help & Knowledge Base",
+    "route": "/help",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:16.840Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/help",
+    "title": "Help Center | Workora | Workora",
+    "elementsFound": 47,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=CV-sKXZaKE2C9VB_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=CV-sKXZaKE2C9VB_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/faq?_rsc=CV-sKXZaKE2C9VB_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/contact?_rsc=CV-sKXZaKE2C9VB_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=ZdTarfbw62RIkTQ3 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=ZdTarfbw62RIkTQ3 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/contact?_rsc=ZdTarfbw62RIkTQ3 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/faq?_rsc=ZdTarfbw62RIkTQ3 (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Help Articles"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Marketplace Guidelines",
+    "route": "/guidelines",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:17.745Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/guidelines",
+    "title": "Community Guidelines | Workora | Workora",
+    "elementsFound": 30,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=szEAYiTymUso7R5O (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=szEAYiTymUso7R5O (net::ERR_ABORTED)",
+      "GET http://localhost:3000/anti-circumvention?_rsc=szEAYiTymUso7R5O (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=0QZXRRf7Su5NIvmo (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=0QZXRRf7Su5NIvmo (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Guidelines Document"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Anti-Circumvention Policy",
+    "route": "/anti-circumvention",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:18.629Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/anti-circumvention",
+    "title": "Anti-Circumvention & Safe Communication Policy | Workora | Workora",
+    "elementsFound": 31,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=9RJm2ahYVRrBKYyO (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=9RJm2ahYVRrBKYyO (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Policy Content"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Terms of Service",
+    "route": "/terms",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:19.490Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/terms",
+    "title": "Terms of Service | Workora Legal | Workora",
+    "elementsFound": 30,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=pfWg1qw4uMxqj7N2 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=pfWg1qw4uMxqj7N2 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/anti-circumvention?_rsc=pfWg1qw4uMxqj7N2 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=Jm_KudBfn_F9em99 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=Jm_KudBfn_F9em99 (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Terms Content"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Privacy Policy",
+    "route": "/privacy",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:20.327Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/privacy",
+    "title": "Privacy Policy | Workora Legal | Workora",
+    "elementsFound": 29,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=WzUDN3am5ctH078F (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=WzUDN3am5ctH078F (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=UnGutxUMZihRxjHi (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=UnGutxUMZihRxjHi (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Privacy Content"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Cookie Policy",
+    "route": "/cookies",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:21.177Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/cookies",
+    "title": "Cookie Policy | Workora | Workora",
+    "elementsFound": 29,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=d53AoBOaAxe6NBqt (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=d53AoBOaAxe6NBqt (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=39K5ufO5zBFxytut (net::ERR_ABORTED)",
+      "GET http://localhost:3000/pricing?_rsc=39K5ufO5zBFxytut (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Cookie Content"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Login Page",
+    "route": "/login",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:22.061Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/login",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 10,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=_H_fFy2_Q06N8BA7 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=sW2A7HEmFQnSVIMx (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Email Input",
+      "Verified element: Password Input"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Signup Page",
+    "route": "/signup",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:22.940Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/signup",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 15,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=CnS1fQ4cBrkKy5Lu (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=CnS1fQ4cBrkKy5Lu (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=CnS1fQ4cBrkKy5Lu (net::ERR_ABORTED)",
+      "GET http://localhost:3000/guidelines?_rsc=CnS1fQ4cBrkKy5Lu (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=CnS1fQ4cBrkKy5Lu (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=x75wzsg_NPcEQdn1 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=x75wzsg_NPcEQdn1 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/guidelines?_rsc=x75wzsg_NPcEQdn1 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=x75wzsg_NPcEQdn1 (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Signup Form"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Forgot Password Page",
+    "route": "/forgot-password",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:23.797Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/forgot-password",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 7,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=8szJqCRmgzwYfm7k (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=8szJqCRmgzwYfm7k (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=8szJqCRmgzwYfm7k (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=8szJqCRmgzwYfm7k (net::ERR_ABORTED)",
+      "GET http://localhost:3000/terms?_rsc=Ar1uUxX_XzU5_dSI (net::ERR_ABORTED)",
+      "GET http://localhost:3000/privacy?_rsc=Ar1uUxX_XzU5_dSI (net::ERR_ABORTED)",
+      "GET http://localhost:3000/help?_rsc=Ar1uUxX_XzU5_dSI (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Reset Form"
+    ]
+  },
+  {
+    "portal": "Shared / Public",
+    "pageName": "Certificate Verification",
+    "route": "/verify/certificate/CERT-2026-TEST",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:53:24.617Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/verify/certificate/CERT-2026-TEST",
+    "title": "Certificate Verification | Workora Credential Registry | Workora",
+    "elementsFound": 3,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=SCUtnt5DcUyhZyd_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/assessments?_rsc=SCUtnt5DcUyhZyd_ (net::ERR_ABORTED)",
+      "GET http://localhost:3000/?_rsc=eH1Zvs-81XB7dAkh (net::ERR_ABORTED)",
+      "GET http://localhost:3000/assessments?_rsc=eH1Zvs-81XB7dAkh (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Verification View"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Executive Cockpit Dashboard",
+    "route": "/super-admin",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:29.058Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 37,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Command Header",
+      "Verified element: Quick Links"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Clients Directory",
+    "route": "/super-admin/clients",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:32.523Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/clients",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 44,
+    "interactiveElementsTested": [
+      {
+        "name": "Filter Status Select",
+        "selector": "select",
+        "action": "click",
+        "result": "Clicked successfully",
+        "status": "PASS"
+      }
+    ],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Clients Table",
+      "Verified element: Inspect Action"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Client Details View",
+    "route": "/super-admin/clients/3ff3b6bc-d299-446f-abb6-b90b4b083d09",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:36.459Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/clients/3ff3b6bc-d299-446f-abb6-b90b4b083d09",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 21,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Client Profile Identity",
+      "Verified element: Client Projects Section"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Freelancers Directory",
+    "route": "/super-admin/freelancers",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:40.791Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/freelancers",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 38,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Freelancers Table",
+      "Verified element: Inspect Freelancer Action"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Freelancer Details View (Marcus Vance)",
+    "route": "/super-admin/freelancers/ebf37446-3ad0-4cbd-b634-69c61ac2b436",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:44.749Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/freelancers/ebf37446-3ad0-4cbd-b634-69c61ac2b436",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 22,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Freelancer Header",
+      "Verified element: Milestones & Settlement Ledger"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Contracts Ledger",
+    "route": "/super-admin/contracts",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:48.318Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/contracts",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 24,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [
+      "GET http://localhost:3000/super-admin/freelancers?_rsc=1hc5Wo9FQW4LiXMl (net::ERR_ABORTED)",
+      "GET http://localhost:3000/super-admin?_rsc=1hc5Wo9FQW4LiXMl (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contracts Table",
+      "Verified element: Inspect Contract Action"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Contract Details View",
+    "route": "/super-admin/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:51.430Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 25,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contract Overview",
+      "Verified element: Milestones Table"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Milestones Ledger",
+    "route": "/super-admin/milestones",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:54.863Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/milestones",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 20,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Milestones Table"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Financial Hub",
+    "route": "/super-admin/finance",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:53:57.321Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/finance",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 22,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Financial Metrics Grid"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Reviews Moderation",
+    "route": "/super-admin/reviews",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:00.463Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/reviews",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 22,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Reviews Table / List"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Disputes Resolution",
+    "route": "/super-admin/disputes",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:03.249Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/disputes",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 20,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Disputes Console"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Verifications Center",
+    "route": "/super-admin/verifications",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:06.326Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/verifications",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 22,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Verifications Queue"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Projects Directory",
+    "route": "/super-admin/projects",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:09.548Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/projects",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 63,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Projects Table"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Services Catalog",
+    "route": "/super-admin/services",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:13.032Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/services",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 20,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Services List"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Accounts Control Center",
+    "route": "/super-admin/accounts",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:15.877Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/accounts",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 78,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Accounts Table"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Admins & RBAC Roles",
+    "route": "/super-admin/admins",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:18.658Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/admins",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 22,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Admins Table"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Immutable Audit Logs",
+    "route": "/super-admin/audit-logs",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:21.728Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/audit-logs",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 23,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Audit Logs Feed"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Broadcast Notifications",
+    "route": "/super-admin/notifications",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:24.167Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/notifications",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 26,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Broadcast Composer"
+    ]
+  },
+  {
+    "portal": "Super Admin",
+    "pageName": "Platform Settings & Guardrails",
+    "route": "/super-admin/settings",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:54:26.301Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin/settings",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 27,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Settings Form"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Dashboard Overview",
+    "route": "/dashboard/client",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:29.651Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client",
+    "title": "Client Workspace Overview | Workora | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Dashboard Title",
+      "Verified element: Post Project CTA"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Projects List",
+    "route": "/dashboard/client/projects",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:32.603Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/projects",
+    "title": "My Projects | Workora Client | Workora",
+    "elementsFound": 28,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Projects Table / List",
+      "Verified element: Create Project Button"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Post New Project Form",
+    "route": "/dashboard/client/projects/new",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:34.766Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/projects/new",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 44,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Project Title Input",
+      "Verified element: Project Description"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Contracts",
+    "route": "/dashboard/client/contracts",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:37.179Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/contracts",
+    "title": "Contracts & Engagements | Workora Client Portal | Workora",
+    "elementsFound": 31,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contracts View"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Contract Detail View",
+    "route": "/dashboard/client/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:40.060Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "title": "Contract Details | Workora Client Portal | Workora",
+    "elementsFound": 25,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": "reports/screenshots/Client_Portal_Client_Contract_Detail_View.png",
+    "notes": [
+      "Required element missing: Contract Details (h1)"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Milestones",
+    "route": "/dashboard/client/milestones",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:44.077Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/milestones",
+    "title": "Milestone Management | Workora Client Portal | Workora",
+    "elementsFound": 30,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Milestones Tracker"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Billing Overview",
+    "route": "/dashboard/client/billing",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:47.992Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/billing",
+    "title": "Billing & Escrow | Workora Client Portal | Workora",
+    "elementsFound": 28,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Billing Balances"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Billing History",
+    "route": "/dashboard/client/billing/history",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:51.361Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/billing/history",
+    "title": "Transaction Ledger | Workora Client Portal | Workora",
+    "elementsFound": 31,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Billing History Ledger"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Invoices",
+    "route": "/dashboard/client/billing/invoices",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:54.055Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/billing/invoices",
+    "title": "Invoices & Receipts | Workora Client Portal | Workora",
+    "elementsFound": 27,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Invoices Table"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Messages Hub",
+    "route": "/dashboard/client/messages",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:54:57.103Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/messages",
+    "title": "Client Messages | Workora | Workora",
+    "elementsFound": 26,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Messaging Workspace"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Notifications Center",
+    "route": "/dashboard/client/notifications",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:01.813Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/notifications",
+    "title": "Notification Center | Client Portal | Workora | Workora",
+    "elementsFound": 29,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Notifications Feed"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Saved Talent",
+    "route": "/dashboard/client/saved-talent",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:04.350Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/saved-talent",
+    "title": "Saved Talent Bookmarks | Client Portal | Workora | Workora",
+    "elementsFound": 27,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Saved Talent Grid"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Invitations",
+    "route": "/dashboard/client/invitations",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:06.804Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/invitations",
+    "title": "Freelancer Invitations | Client Portal | Workora | Workora",
+    "elementsFound": 30,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=j-aC0j_8IJtjHDZm (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client?_rsc=j-aC0j_8IJtjHDZm (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Invitations List"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Reviews",
+    "route": "/dashboard/client/reviews",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:09.392Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/reviews",
+    "title": "Client Reviews & Ratings | Workora Client Portal | Workora",
+    "elementsFound": 26,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Reviews Center"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Profile",
+    "route": "/dashboard/client/profile",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:13.661Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/profile",
+    "title": "Company Profile & Identity | Client Portal | Workora | Workora",
+    "elementsFound": 43,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/dashboard/client?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/projects/new?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/projects?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/freelancers?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/messages?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/saved-talent?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/invitations?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/client/contracts?_rsc=mT9RKA7ktBuiKRCC (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Profile Card"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Settings",
+    "route": "/dashboard/client/settings",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:17.581Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/settings",
+    "title": "Account Settings & Security | Client Portal | Workora | Workora",
+    "elementsFound": 40,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Settings Tabs / Form"
+    ]
+  },
+  {
+    "portal": "Client Portal",
+    "pageName": "Client Activity Log",
+    "route": "/dashboard/client/activity",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:55:19.928Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client/activity",
+    "title": "Client Activity History | Workora Client Portal | Workora",
+    "elementsFound": 32,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Activity Stream"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Dashboard Overview",
+    "route": "/dashboard/freelancer",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:24.987Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer",
+    "title": "Freelancer Dashboard | Workora | Workora",
+    "elementsFound": 48,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Welcome Banner",
+      "Verified element: Earnings Card"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Profile View",
+    "route": "/dashboard/freelancer/profile",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:32.132Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/profile",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 14,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=zraQQxBIQpxE5f3M (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/freelancer?_rsc=zraQQxBIQpxE5f3M (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": "reports/screenshots/Freelancer_Portal_Freelancer_Profile_View.png",
+    "notes": [
+      "Required element missing: Profile Identity (h1)",
+      "Required element missing: Edit Profile Button (a[href*=\"/profile/edit\"])"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Edit Profile Page",
+    "route": "/dashboard/freelancer/profile/edit",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:34.281Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/profile/edit",
+    "title": "Edit Freelancer Profile | Workora | Workora",
+    "elementsFound": 43,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Profile Edit Form"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Contracts",
+    "route": "/dashboard/freelancer/contracts",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:37.338Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/contracts",
+    "title": "My Contracts & Engagements | Workora | Workora",
+    "elementsFound": 19,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contracts Grid"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Contract Detail View",
+    "route": "/dashboard/freelancer/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:39.306Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "title": "Contract Details & Work Delivery | Workora | Workora",
+    "elementsFound": 20,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contract Deliverables"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Earnings & Withdrawals",
+    "route": "/dashboard/freelancer/earnings",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:41.341Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/earnings",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 14,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Available Balance Header",
+      "Verified element: Withdraw Funds Button"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Invoices",
+    "route": "/dashboard/freelancer/earnings/invoices",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:44.588Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/earnings/invoices",
+    "title": "Earnings Invoices & Tax Receipts | Workora | Workora",
+    "elementsFound": 16,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Invoices Table"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Proposals",
+    "route": "/dashboard/freelancer/proposals",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:46.940Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/proposals",
+    "title": "My Submitted Proposals | Workora | Workora",
+    "elementsFound": 21,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Proposals List"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Bids Ledger",
+    "route": "/dashboard/freelancer/bids",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:49.200Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/bids",
+    "title": "Membership & Bids | Workora Freelancer | Workora",
+    "elementsFound": 21,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Bids Tracker"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Saved Projects",
+    "route": "/dashboard/freelancer/saved-projects",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:51.558Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/saved-projects",
+    "title": "Saved Projects | Workora Freelancer | Workora",
+    "elementsFound": 18,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Saved Projects Section"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Skill Assessments",
+    "route": "/dashboard/freelancer/assessments",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:53.890Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/assessments",
+    "title": "Skill Assessment Center | Workora Freelancer | Workora",
+    "elementsFound": 26,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Assessment Catalog"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Assessment Detail",
+    "route": "/dashboard/freelancer/assessments/395610ec-c4ec-4ca6-a5db-2eb3111005a7",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:55:56.554Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/assessments/395610ec-c4ec-4ca6-a5db-2eb3111005a7",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 14,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/?_rsc=OduEEhkJKNoxGPA5 (net::ERR_ABORTED)",
+      "GET http://localhost:3000/dashboard/freelancer?_rsc=OduEEhkJKNoxGPA5 (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": "reports/screenshots/Freelancer_Portal_Freelancer_Assessment_Detail.png",
+    "notes": [
+      "Required element missing: Assessment Title (h1)"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Reputation & Reviews",
+    "route": "/dashboard/freelancer/reputation",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:00.220Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/reputation",
+    "title": "Reputation & Career Growth | Workora | Workora",
+    "elementsFound": 13,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Reputation Score"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Services Catalog",
+    "route": "/dashboard/freelancer/services",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:03.322Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/services",
+    "title": "Services Marketplace | Workora | Workora",
+    "elementsFound": 16,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Services Grid"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Calendar",
+    "route": "/dashboard/freelancer/calendar",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:05.904Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/calendar",
+    "title": "Workload Calendar & Deadlines | Workora | Workora",
+    "elementsFound": 21,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Calendar Widget"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Invitations",
+    "route": "/dashboard/freelancer/invitations",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:08.142Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/invitations",
+    "title": "Client Invitations | Workora | Workora",
+    "elementsFound": 20,
+    "interactiveElementsTested": [],
+    "consoleErrors": [
+      "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    ],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Invitations Queue"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Messages Hub",
+    "route": "/dashboard/freelancer/messages",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:12.237Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/messages",
+    "title": "Specialist Messages | Workora | Workora",
+    "elementsFound": 16,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Messaging Workspace"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Notifications",
+    "route": "/dashboard/freelancer/notifications",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:14.433Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/notifications",
+    "title": "Notifications & Activity | Workora | Workora",
+    "elementsFound": 14,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Notifications Feed"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Settings",
+    "route": "/dashboard/freelancer/settings",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:17.088Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/settings",
+    "title": "Account Settings & Security | Workora Freelancer | Workora",
+    "elementsFound": 32,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Settings Tabs"
+    ]
+  },
+  {
+    "portal": "Freelancer Portal",
+    "pageName": "Freelancer Support",
+    "route": "/dashboard/freelancer/support",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:19.605Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer/support",
+    "title": "Support & Safety | Workora | Workora",
+    "elementsFound": 18,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Support Form"
+    ]
+  },
+  {
+    "portal": "Legacy Admin",
+    "pageName": "Legacy Admin Dashboard",
+    "route": "/admin",
+    "authEmail": "krishnapandey19062004@gmail.com",
+    "timestamp": "2026-11-10T04:56:23.376Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin",
+    "title": "Admin Console | Workora | Workora",
+    "elementsFound": 12,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Admin Dashboard Content"
+    ]
+  },
+  {
+    "portal": "Legacy Admin",
+    "pageName": "Legacy Admin Projects",
+    "route": "/admin/projects",
+    "authEmail": "krishnapandey19062004@gmail.com",
+    "timestamp": "2026-11-10T04:56:25.238Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin/projects",
+    "title": "Project Moderation & Early Access Samples | Workora Admin | Workora",
+    "elementsFound": 36,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Projects Administration"
+    ]
+  },
+  {
+    "portal": "Legacy Admin",
+    "pageName": "Legacy Admin Bids",
+    "route": "/admin/bids",
+    "authEmail": "krishnapandey19062004@gmail.com",
+    "timestamp": "2026-11-10T04:56:27.117Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin/bids",
+    "title": "Bid Allowances & Ledger Audit | Workora Admin | Workora",
+    "elementsFound": 10,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/admin/contact-logs?_rsc=YdmVgZT3rdBpCiIJ (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Bids Administration"
+    ]
+  },
+  {
+    "portal": "Legacy Admin",
+    "pageName": "Legacy Admin Contact Logs",
+    "route": "/admin/contact-logs",
+    "authEmail": "krishnapandey19062004@gmail.com",
+    "timestamp": "2026-11-10T04:56:29.566Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin/contact-logs",
+    "title": "Contact Masking & Safe Communication Logs | Workora Admin | Workora",
+    "elementsFound": 10,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/admin?_rsc=KwhmNcOEQHKuavft (net::ERR_ABORTED)",
+      "GET http://localhost:3000/admin/bids?_rsc=KwhmNcOEQHKuavft (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Contact Inquiries Log"
+    ]
+  },
+  {
+    "portal": "Legacy Admin",
+    "pageName": "Legacy Admin Integrity",
+    "route": "/admin/integrity",
+    "authEmail": "krishnapandey19062004@gmail.com",
+    "timestamp": "2026-11-10T04:56:31.688Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin/integrity",
+    "title": "Workora — Work. Prove. Grow.",
+    "elementsFound": 16,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Integrity Monitor"
+    ]
+  },
+  {
+    "portal": "Onboarding",
+    "pageName": "Onboarding Role Selection",
+    "route": "/onboarding",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:56:32.928Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin",
+    "title": "Admin Console | Workora | Workora",
+    "elementsFound": 12,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Role Selection Card"
+    ]
+  },
+  {
+    "portal": "Onboarding",
+    "pageName": "Client Onboarding Form",
+    "route": "/onboarding/client",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:56:35.664Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin",
+    "title": "Admin Console | Workora | Workora",
+    "elementsFound": 12,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [
+      "GET http://localhost:3000/admin/bids?_rsc=xFVjKFL12UrVWmwy (net::ERR_ABORTED)"
+    ],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Client Setup Form"
+    ]
+  },
+  {
+    "portal": "Onboarding",
+    "pageName": "Freelancer Onboarding Form",
+    "route": "/onboarding/freelancer",
+    "authEmail": "partnerships@krissdevhub.dev",
+    "timestamp": "2026-11-10T04:56:38.370Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/admin",
+    "title": "Admin Console | Workora | Workora",
+    "elementsFound": 12,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Verified element: Freelancer Setup Form"
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Unauthenticated Access to Super Admin",
+    "route": "/super-admin",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:56:41.766Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/super-admin",
+    "title": "Workora Super Admin Operations | Workora",
+    "elementsFound": 37,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Boundary breached: Expected redirect to contain \"/login\", but remained at \"http://localhost:3000/super-admin\""
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Freelancer Accessing Super Admin (RBAC Boundary)",
+    "route": "/super-admin",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:44.907Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer",
+    "title": "Freelancer Dashboard | Workora | Workora",
+    "elementsFound": 48,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Boundary breached: Expected redirect to contain \"/login\", but remained at \"http://localhost:3000/dashboard/freelancer\""
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Client Accessing Super Admin (RBAC Boundary)",
+    "route": "/super-admin",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:56:53.313Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client",
+    "title": "Client Workspace Overview | Workora | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Boundary breached: Expected redirect to contain \"/login\", but remained at \"http://localhost:3000/dashboard/client\""
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Freelancer Accessing Client Dashboard (Role Boundary)",
+    "route": "/dashboard/client",
+    "authEmail": "marcus.vance@workora.dev",
+    "timestamp": "2026-11-10T04:56:59.752Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/freelancer",
+    "title": "Freelancer Dashboard | Workora | Workora",
+    "elementsFound": 48,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Security boundary verified: Redirected properly to http://localhost:3000/dashboard/freelancer"
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Client Accessing Freelancer Dashboard (Role Boundary)",
+    "route": "/dashboard/freelancer",
+    "authEmail": "krishna.test.944841@gmail.com",
+    "timestamp": "2026-11-10T04:57:06.194Z",
+    "status": "PASS",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client",
+    "title": "Client Workspace Overview | Workora | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Security boundary verified: Redirected properly to http://localhost:3000/dashboard/client"
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Unauthenticated Access to Client Dashboard",
+    "route": "/dashboard/client",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:57:10.323Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client",
+    "title": "Client Workspace Overview | Workora | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Boundary breached: Expected redirect to contain \"/login\", but remained at \"http://localhost:3000/dashboard/client\""
+    ]
+  },
+  {
+    "portal": "Security Boundary",
+    "pageName": "Unauthenticated Access to Freelancer Dashboard",
+    "route": "/dashboard/freelancer",
+    "authEmail": "Anonymous Guest",
+    "timestamp": "2026-11-10T04:57:13.986Z",
+    "status": "FAIL",
+    "httpStatus": 200,
+    "finalUrl": "http://localhost:3000/dashboard/client",
+    "title": "Client Workspace Overview | Workora | Workora",
+    "elementsFound": 34,
+    "interactiveElementsTested": [],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "screenshotPath": null,
+    "notes": [
+      "Boundary breached: Expected redirect to contain \"/login\", but remained at \"http://localhost:3000/dashboard/client\""
+    ]
+  }
+]

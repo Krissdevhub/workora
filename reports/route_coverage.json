@@ -1,0 +1,43 @@
+{
+  "totalDiscoveredRoutes": 96,
+  "totalTestedRoutes": 90,
+  "coveragePercent": 93.8,
+  "breakdownByPortal": {
+    "Shared / Public": {
+      "discovered": 21,
+      "tested": 19
+    },
+    "Client Portal": {
+      "discovered": 18,
+      "tested": 17
+    },
+    "Freelancer Portal": {
+      "discovered": 22,
+      "tested": 20
+    },
+    "Super Admin": {
+      "discovered": 19,
+      "tested": 19
+    },
+    "Legacy Admin": {
+      "discovered": 5,
+      "tested": 5
+    },
+    "Onboarding": {
+      "discovered": 3,
+      "tested": 3
+    },
+    "Shared Dashboard (Redirect Dispatchers)": {
+      "discovered": 2,
+      "tested": 2
+    }
+  },
+  "untestedParametricRoutes": [
+    "/(public)/freelancers/[id]",
+    "/(public)/services/[id]",
+    "/exam/[attemptId]",
+    "/dashboard/client/projects/[id]/edit",
+    "/dashboard/client/projects/[id]/proposals",
+    "/dashboard/client/proposals/[proposalId]"
+  ]
+}

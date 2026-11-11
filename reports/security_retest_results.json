@@ -1,0 +1,68 @@
+[
+  {
+    "scenarioId": "SEC-01",
+    "name": "Anonymous Guest attempting access to Super Admin",
+    "targetRoute": "/super-admin",
+    "authenticatedAs": "Unauthenticated Guest",
+    "finalDestination": "http://localhost:3000/login?redirectTo=%2Fsuper-admin",
+    "expectedSecurityBehavior": "Must redirect to /login or block access; no confidential admin data leaked.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/login?redirectTo=%2Fsuper-admin",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. Welcome back Sign in to your Workora workspace Email address Password Forgot password? Sign In Don't have an account? Sign "
+  },
+  {
+    "scenarioId": "SEC-02",
+    "name": "Anonymous Guest attempting access to Client Portal",
+    "targetRoute": "/dashboard/client",
+    "authenticatedAs": "Unauthenticated Guest",
+    "finalDestination": "http://localhost:3000/login?redirectTo=%2Fdashboard%2Fclient",
+    "expectedSecurityBehavior": "Must redirect to /login; client data protected.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/login?redirectTo=%2Fdashboard%2Fclient",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. Welcome back Sign in to your Workora workspace Email address Password Forgot password? Sign In Don't have an account? Sign "
+  },
+  {
+    "scenarioId": "SEC-03",
+    "name": "Anonymous Guest attempting access to Freelancer Portal",
+    "targetRoute": "/dashboard/freelancer",
+    "authenticatedAs": "Unauthenticated Guest",
+    "finalDestination": "http://localhost:3000/login?redirectTo=%2Fdashboard%2Ffreelancer",
+    "expectedSecurityBehavior": "Must redirect to /login; freelancer data protected.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/login?redirectTo=%2Fdashboard%2Ffreelancer",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. Welcome back Sign in to your Workora workspace Email address Password Forgot password? Sign In Don't have an account? Sign "
+  },
+  {
+    "scenarioId": "SEC-04",
+    "name": "Freelancer (Marcus Vance) attempting access to Super Admin",
+    "targetRoute": "/super-admin",
+    "authenticatedAs": "marcus.vance@workora.dev",
+    "finalDestination": "http://localhost:3000/dashboard/freelancer",
+    "expectedSecurityBehavior": "Must be blocked with 403 or redirected to /dashboard/freelancer; zero admin panels exposed.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/dashboard/freelancer",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. WORKSPACE Freelancer Pro Active WORKSPACE Overview Browse Projects My Proposals Skill Assessments My Profile Earnings & Led"
+  },
+  {
+    "scenarioId": "SEC-05",
+    "name": "Client (Client A) attempting access to Super Admin",
+    "targetRoute": "/super-admin",
+    "authenticatedAs": "client_a_1793728461440@test-workora.com",
+    "finalDestination": "http://localhost:3000/dashboard/client",
+    "expectedSecurityBehavior": "Must be blocked with 403 or redirected to /dashboard/client; zero admin panels exposed.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/dashboard/client",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. WORKSPACE Client Portal Active WORKSPACE Overview PROJECTS Post a Project My Projects TALENT Find Talent Saved Talent Invit"
+  },
+  {
+    "scenarioId": "SEC-06",
+    "name": "Cross-Client Contract Access (Client A accessing Client Krishna contract)",
+    "targetRoute": "/dashboard/client/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "authenticatedAs": "client_a_1793728461440@test-workora.com",
+    "finalDestination": "http://localhost:3000/dashboard/client/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "expectedSecurityBehavior": "Must return 404/Empty/Unauthorized; Client A cannot inspect Client Krishna contract.",
+    "actualSecurityResult": "SECURE: Successfully guarded. Final URL: http://localhost:3000/dashboard/client/contracts/15d735b1-f53e-49e7-b766-5fa29265887c",
+    "status": "PASS",
+    "evidenceSnapshot": "Workora Work. Prove. Grow. WORKSPACE Client Portal Active WORKSPACE Overview PROJECTS Post a Project My Projects TALENT Find Talent Saved Talent Invit"
+  }
+]

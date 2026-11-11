@@ -1,0 +1,482 @@
+[
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(auth)\\forgot-password\\page.tsx",
+    "routePath": "/(auth)/forgot-password",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(auth)\\login\\page.tsx",
+    "routePath": "/(auth)/login",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(auth)\\signup\\page.tsx",
+    "routePath": "/(auth)/signup",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\page.tsx",
+    "routePath": "/(public)",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\about\\page.tsx",
+    "routePath": "/(public)/about",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\anti-circumvention\\page.tsx",
+    "routePath": "/(public)/anti-circumvention",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\assessments\\page.tsx",
+    "routePath": "/(public)/assessments",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\browse-projects\\page.tsx",
+    "routePath": "/(public)/browse-projects",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\categories\\page.tsx",
+    "routePath": "/(public)/categories",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\contact\\page.tsx",
+    "routePath": "/(public)/contact",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\cookies\\page.tsx",
+    "routePath": "/(public)/cookies",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\faq\\page.tsx",
+    "routePath": "/(public)/faq",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\freelancers\\page.tsx",
+    "routePath": "/(public)/freelancers",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\freelancers\\[id]\\page.tsx",
+    "routePath": "/(public)/freelancers/[id]",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\guidelines\\page.tsx",
+    "routePath": "/(public)/guidelines",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\help\\page.tsx",
+    "routePath": "/(public)/help",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\how-it-works\\page.tsx",
+    "routePath": "/(public)/how-it-works",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\pricing\\page.tsx",
+    "routePath": "/(public)/pricing",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\privacy\\page.tsx",
+    "routePath": "/(public)/privacy",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\services\\[id]\\page.tsx",
+    "routePath": "/(public)/services/[id]",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\(public)\\terms\\page.tsx",
+    "routePath": "/(public)/terms",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\admin\\page.tsx",
+    "routePath": "/admin",
+    "portal": "Legacy Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\admin\\bids\\page.tsx",
+    "routePath": "/admin/bids",
+    "portal": "Legacy Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\admin\\contact-logs\\page.tsx",
+    "routePath": "/admin/contact-logs",
+    "portal": "Legacy Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\admin\\integrity\\page.tsx",
+    "routePath": "/admin/integrity",
+    "portal": "Legacy Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\admin\\projects\\page.tsx",
+    "routePath": "/admin/projects",
+    "portal": "Legacy Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\page.tsx",
+    "routePath": "/dashboard",
+    "portal": "Shared Dashboard"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\page.tsx",
+    "routePath": "/dashboard/client",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\activity\\page.tsx",
+    "routePath": "/dashboard/client/activity",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\billing\\page.tsx",
+    "routePath": "/dashboard/client/billing",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\billing\\history\\page.tsx",
+    "routePath": "/dashboard/client/billing/history",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\billing\\invoices\\page.tsx",
+    "routePath": "/dashboard/client/billing/invoices",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\contracts\\page.tsx",
+    "routePath": "/dashboard/client/contracts",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\contracts\\[id]\\page.tsx",
+    "routePath": "/dashboard/client/contracts/[id]",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\invitations\\page.tsx",
+    "routePath": "/dashboard/client/invitations",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\messages\\page.tsx",
+    "routePath": "/dashboard/client/messages",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\milestones\\page.tsx",
+    "routePath": "/dashboard/client/milestones",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\notifications\\page.tsx",
+    "routePath": "/dashboard/client/notifications",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\profile\\page.tsx",
+    "routePath": "/dashboard/client/profile",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\projects\\page.tsx",
+    "routePath": "/dashboard/client/projects",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\projects\\[id]\\page.tsx",
+    "routePath": "/dashboard/client/projects/[id]",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\projects\\[id]\\edit\\page.tsx",
+    "routePath": "/dashboard/client/projects/[id]/edit",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\projects\\[id]\\proposals\\page.tsx",
+    "routePath": "/dashboard/client/projects/[id]/proposals",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "routePath": "/dashboard/client/projects/new",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\proposals\\[proposalId]\\page.tsx",
+    "routePath": "/dashboard/client/proposals/[proposalId]",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\reviews\\page.tsx",
+    "routePath": "/dashboard/client/reviews",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\saved-talent\\page.tsx",
+    "routePath": "/dashboard/client/saved-talent",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\client\\settings\\page.tsx",
+    "routePath": "/dashboard/client/settings",
+    "portal": "Client Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\page.tsx",
+    "routePath": "/dashboard/freelancer",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\assessments\\page.tsx",
+    "routePath": "/dashboard/freelancer/assessments",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "routePath": "/dashboard/freelancer/assessments/[id]",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\bids\\page.tsx",
+    "routePath": "/dashboard/freelancer/bids",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\calendar\\page.tsx",
+    "routePath": "/dashboard/freelancer/calendar",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\contracts\\page.tsx",
+    "routePath": "/dashboard/freelancer/contracts",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\contracts\\[id]\\page.tsx",
+    "routePath": "/dashboard/freelancer/contracts/[id]",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "routePath": "/dashboard/freelancer/earnings",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\earnings\\invoices\\page.tsx",
+    "routePath": "/dashboard/freelancer/earnings/invoices",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\invitations\\page.tsx",
+    "routePath": "/dashboard/freelancer/invitations",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\messages\\page.tsx",
+    "routePath": "/dashboard/freelancer/messages",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\notifications\\page.tsx",
+    "routePath": "/dashboard/freelancer/notifications",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\profile\\page.tsx",
+    "routePath": "/dashboard/freelancer/profile",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\profile\\edit\\page.tsx",
+    "routePath": "/dashboard/freelancer/profile/edit",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\projects\\page.tsx",
+    "routePath": "/dashboard/freelancer/projects",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\projects\\[id]\\page.tsx",
+    "routePath": "/dashboard/freelancer/projects/[id]",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\proposals\\page.tsx",
+    "routePath": "/dashboard/freelancer/proposals",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "routePath": "/dashboard/freelancer/proposals/new",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\reputation\\page.tsx",
+    "routePath": "/dashboard/freelancer/reputation",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\saved-projects\\page.tsx",
+    "routePath": "/dashboard/freelancer/saved-projects",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\services\\page.tsx",
+    "routePath": "/dashboard/freelancer/services",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\settings\\page.tsx",
+    "routePath": "/dashboard/freelancer/settings",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\freelancer\\support\\page.tsx",
+    "routePath": "/dashboard/freelancer/support",
+    "portal": "Freelancer Portal"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\dashboard\\messages\\page.tsx",
+    "routePath": "/dashboard/messages",
+    "portal": "Shared Dashboard"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\exam\\[attemptId]\\page.tsx",
+    "routePath": "/exam/[attemptId]",
+    "portal": "Shared / Public"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\onboarding\\page.tsx",
+    "routePath": "/onboarding",
+    "portal": "Onboarding"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\onboarding\\client\\page.tsx",
+    "routePath": "/onboarding/client",
+    "portal": "Onboarding"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\onboarding\\freelancer\\page.tsx",
+    "routePath": "/onboarding/freelancer",
+    "portal": "Onboarding"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\page.tsx",
+    "routePath": "/super-admin",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\accounts\\page.tsx",
+    "routePath": "/super-admin/accounts",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\admins\\page.tsx",
+    "routePath": "/super-admin/admins",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\audit-logs\\page.tsx",
+    "routePath": "/super-admin/audit-logs",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\clients\\page.tsx",
+    "routePath": "/super-admin/clients",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\clients\\[id]\\page.tsx",
+    "routePath": "/super-admin/clients/[id]",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\contracts\\page.tsx",
+    "routePath": "/super-admin/contracts",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\contracts\\[id]\\page.tsx",
+    "routePath": "/super-admin/contracts/[id]",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\disputes\\page.tsx",
+    "routePath": "/super-admin/disputes",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\finance\\page.tsx",
+    "routePath": "/super-admin/finance",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\freelancers\\page.tsx",
+    "routePath": "/super-admin/freelancers",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\freelancers\\[id]\\page.tsx",
+    "routePath": "/super-admin/freelancers/[id]",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\milestones\\page.tsx",
+    "routePath": "/super-admin/milestones",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\notifications\\page.tsx",
+    "routePath": "/super-admin/notifications",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\projects\\page.tsx",
+    "routePath": "/super-admin/projects",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\reviews\\page.tsx",
+    "routePath": "/super-admin/reviews",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\services\\page.tsx",
+    "routePath": "/super-admin/services",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\settings\\page.tsx",
+    "routePath": "/super-admin/settings",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\super-admin\\verifications\\page.tsx",
+    "routePath": "/super-admin/verifications",
+    "portal": "Super Admin"
+  },
+  {
+    "file": "D:\\My project\\Workora\\src\\app\\verify\\certificate\\[certificateId]\\page.tsx",
+    "routePath": "/verify/certificate/[certificateId]",
+    "portal": "Shared / Public"
+  }
+]

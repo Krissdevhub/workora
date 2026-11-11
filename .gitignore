@@ -1,0 +1,59 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing & coverage
+/coverage
+
+# next.js build and outputs
+/.next/
+/out/
+/build
+/dist
+
+# environment files (strictly exclude all secret files)
+.env*
+!.env.example
+!.env.local.example
+
+# scratch scripts & temporary artifacts
+/scratch/
+*.log
+*.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# credentials, certificates, keys
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+
+# local databases, dumps, cookies, sessions
+*.sqlite
+*.sqlite3
+*.db
+*.session
+*.cookie
+
+# vercel
+.vercel
+
+# typescript & caches
+*.tsbuildinfo
+next-env.d.ts
+.turbo
+
+# OS misc
+.DS_Store
+Thumbs.db

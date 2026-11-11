@@ -1,0 +1,1047 @@
+[
+  {
+    "file": "src\\app\\(auth)\\forgot-password\\page.tsx",
+    "line": 24,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\(auth)\\forgot-password\\page.tsx",
+    "line": 27,
+    "code": "toast.success(\"Recovery link dispatched to your inbox.\");"
+  },
+  {
+    "file": "src\\app\\(auth)\\login\\page.tsx",
+    "line": 26,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\(auth)\\login\\page.tsx",
+    "line": 28,
+    "code": "toast.success(\"Welcome back! Loading workspace...\");"
+  },
+  {
+    "file": "src\\app\\(auth)\\login\\page.tsx",
+    "line": 33,
+    "code": "toast.error(\"Sign in failed\");"
+  },
+  {
+    "file": "src\\app\\(auth)\\signup\\page.tsx",
+    "line": 32,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\(auth)\\signup\\page.tsx",
+    "line": 34,
+    "code": "toast.success(\"Account created! Please choose your role.\");"
+  },
+  {
+    "file": "src\\app\\(auth)\\signup\\page.tsx",
+    "line": 39,
+    "code": "toast.error(\"Registration failed\");"
+  },
+  {
+    "file": "src\\app\\(public)\\services\\[id]\\ServiceDetailView.tsx",
+    "line": 72,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\admin\\integrity\\page.tsx",
+    "line": 67,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\admin\\integrity\\page.tsx",
+    "line": 77,
+    "code": "toast.error(err?.message || \"Failed to load integrity review queue.\");"
+  },
+  {
+    "file": "src\\app\\admin\\integrity\\page.tsx",
+    "line": 102,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\admin\\integrity\\page.tsx",
+    "line": 104,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\admin\\integrity\\page.tsx",
+    "line": 116,
+    "code": "toast.error(err?.message || \"Error saving resolution.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 206,
+    "code": "toast.error(\"Please select a project to invite the freelancer to.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 210,
+    "code": "toast.error(\"No freelancer selected.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 225,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 227,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 234,
+    "code": "toast.error(\"Network error while sending invitation.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 243,
+    "code": "toast.error(\"Please enter a project title first\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 270,
+    "code": "toast.success(\"Structured project description generated based on your inputs!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 278,
+    "code": "toast.error(\"Title must be at least 10 characters\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 282,
+    "code": "toast.error(\"Please provide a detailed project description (min 50 characters)\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 309,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 312,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 316,
+    "code": "toast.success(\"Project created and published to marketplace!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\client\\projects\\new\\page.tsx",
+    "line": 323,
+    "code": "toast.error(\"Failed to publish project. Please try again.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 100,
+    "code": "toast.error("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 107,
+    "code": "toast.error(\"Please review and agree to the Proctoring Consent Policy before proceeding.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 124,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 130,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 139,
+    "code": "toast.error(err?.message || \"Failed to start examination.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 148,
+    "code": "toast.error(\"Please provide a detailed explanation for your appeal.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 156,
+    "code": "toast.success(\"Your appeal has been submitted for administrator review. We will evaluate your timeline within 24-48 hours.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 161,
+    "code": "toast.error(\"Failed to submit appeal. Please try again.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\assessments\\[id]\\page.tsx",
+    "line": 164,
+    "code": "toast.error(err?.message || \"Error submitting appeal.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 125,
+    "code": "toast.error(\"Please track at least 1 minute of work before logging.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 129,
+    "code": "toast.error(\"Please enter a brief description of the work performed.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 145,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 147,
+    "code": "toast.success(`Logged ${minutes} minutes of work successfully!`);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 154,
+    "code": "toast.error(err?.message || \"Failed to log timer session.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 167,
+    "code": "toast.error(\"Please enter a valid duration greater than zero.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 171,
+    "code": "toast.error(\"Please provide a description of the work performed.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 186,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 188,
+    "code": "toast.success(`Logged ${hrs}h ${mins}m to contract timesheet!`);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 196,
+    "code": "toast.error(err?.message || \"Failed to log manual time.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 223,
+    "code": "toast.error(\"Please provide deliverable links or submission text.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 235,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 239,
+    "code": "toast.success(\"Deliverable submitted! Client notified for review & approval.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 243,
+    "code": "toast.error(err?.message || \"Failed to submit deliverable.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 252,
+    "code": "toast.error(\"Please explain your dispute clearly (at least 20 characters).\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 264,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 268,
+    "code": "toast.success(\"Dispute filed. Workora Mediation team notified.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\contracts\\[id]\\FreelancerContractView.tsx",
+    "line": 272,
+    "code": "toast.error(err?.message || \"Failed to raise dispute.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "line": 82,
+    "code": "toast.error(`Minimum withdrawal amount is $${MIN_WITHDRAWAL_THRESHOLD}.00 USD.`);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "line": 86,
+    "code": "toast.error("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "line": 100,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "line": 122,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\earnings\\page.tsx",
+    "line": 126,
+    "code": "toast.error(err?.message || \"Failed to process withdrawal.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 73,
+    "code": "toast.error(\"Please select a valid date and time for the interview.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 87,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 89,
+    "code": "toast.success(\"Interview scheduled! Meeting agenda posted to client conversation thread.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 106,
+    "code": "toast.error(err?.message || \"Failed to schedule interview.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 117,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 119,
+    "code": "toast.success("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\invitations\\InvitationsView.tsx",
+    "line": 129,
+    "code": "toast.error(err.message || \"Failed to update invitation.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\notifications\\NotificationsView.tsx",
+    "line": 45,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\notifications\\NotificationsView.tsx",
+    "line": 49,
+    "code": "toast.success(\"All notifications marked as read.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\notifications\\NotificationsView.tsx",
+    "line": 52,
+    "code": "toast.error(err?.message || \"Failed to mark all as read.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 142,
+    "code": "toast.error(\"Avatar image must be under 5MB\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 150,
+    "code": "toast.success(\"Profile photo updated. Save to apply.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 160,
+    "code": "toast.error(\"Skill already added\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 176,
+    "code": "toast.error(\"Language already added\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 190,
+    "code": "toast.error(\"Company name and job title are required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 205,
+    "code": "toast.error(\"Institution name and degree are required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 220,
+    "code": "toast.error(\"Project title and valid URL are required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 237,
+    "code": "toast.error(\"Full Name is required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 241,
+    "code": "toast.error(\"Professional headline is required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 245,
+    "code": "toast.error(\"Country of residence is required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 249,
+    "code": "toast.error(\"Timezone is required\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 274,
+    "code": "toast.error(result.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 276,
+    "code": "toast.success(\"Freelancer profile updated and published successfully!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\edit\\FreelancerProfileEditForm.tsx",
+    "line": 281,
+    "code": "toast.error(err.message || \"Failed to update profile. Please try again.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\profile\\page.tsx",
+    "line": 74,
+    "code": "toast.success(\"Public profile link copied to clipboard!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 175,
+    "code": "toast.success(`Loaded saved template: \"${t.title}\"`);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 182,
+    "code": "toast.error(\"Please enter a name for this template.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 186,
+    "code": "toast.error(\"Cover letter must be at least 20 characters to save as a template.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 198,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 200,
+    "code": "toast.success(\"Template saved to your account! Available for all future proposals.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 207,
+    "code": "toast.error(err?.message || \"Failed to save template.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 247,
+    "code": "toast.error(\"No project selected.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 252,
+    "code": "toast.error(\"Please enter a valid bid amount greater than zero.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 257,
+    "code": "toast.error("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 265,
+    "code": "toast.error("
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 281,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 283,
+    "code": "toast.success(\"Proposal successfully submitted to client!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\proposals\\new\\page.tsx",
+    "line": 288,
+    "code": "toast.error(\"Failed to submit proposal. Please try again.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 93,
+    "code": "toast.error(\"Please enter a service title.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 132,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 134,
+    "code": "toast.success(editingServiceId ? \"Service listing updated!\" : \"New service listing published!\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 140,
+    "code": "toast.error(err.message || \"Failed to save service.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 152,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 154,
+    "code": "toast.success(\"Service listing removed.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\services\\ServicesView.tsx",
+    "line": 158,
+    "code": "toast.error(err.message || \"Failed to delete service.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 113,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 118,
+    "code": "toast.success(\"Settings updated successfully.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 121,
+    "code": "toast.error(err?.message || \"Failed to update settings.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 130,
+    "code": "toast.error(\"Please enter your document ID number.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 138,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 140,
+    "code": "toast.success(res.message);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 144,
+    "code": "toast.error(err?.message || \"Failed to submit verification.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 156,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 158,
+    "code": "toast.success(\"Notification preferences saved.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 161,
+    "code": "toast.error(err?.message || \"Failed to update notification preferences.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 170,
+    "code": "toast.error(\"Password must be at least 8 characters.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 174,
+    "code": "toast.error(\"Passwords do not match.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 182,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 185,
+    "code": "toast.success(\"Password updated successfully.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 189,
+    "code": "toast.error(err?.message || \"Failed to update password.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 197,
+    "code": "toast.error(\"Please type DEACTIVATE to confirm.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 205,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 209,
+    "code": "toast.success(\"Account deactivated.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\settings\\FreelancerSettingsForm.tsx",
+    "line": 212,
+    "code": "toast.error(err?.message || \"Failed to deactivate account.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 49,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 51,
+    "code": "toast.success(`Support ticket ${res.ticket?.ticket_number} created successfully.`);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 58,
+    "code": "toast.error(err.message || \"Failed to create support ticket.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 72,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 74,
+    "code": "toast.success(\"Reply submitted to support team.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 89,
+    "code": "toast.error(err.message || \"Failed to send message.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 98,
+    "code": "toast.error(\"Please enter the user ID or project ID being reported.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 106,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 108,
+    "code": "toast.success(\"Report submitted. Trust & Safety team is investigating.\");"
+  },
+  {
+    "file": "src\\app\\dashboard\\freelancer\\support\\SupportView.tsx",
+    "line": 114,
+    "code": "toast.error(err.message || \"Failed to submit report.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 127,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 144,
+    "code": "toast.error(\"Failed to load exam session.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 174,
+    "code": "toast.error(err?.message || \"Failed to load examination.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 263,
+    "code": "toast.error(\"Copying content is disabled during verified assessments.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 270,
+    "code": "toast.error(\"Cut operations are disabled during verified assessments.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 277,
+    "code": "toast.error(\"Pasting content is prohibited during verified assessments.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 293,
+    "code": "toast.warning(\"Screenshot shortcuts are logged during Verified Assessments.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 337,
+    "code": "toast.success(\"Exam session resumed.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 350,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 378,
+    "code": "toast.warning(\"Time limit reached. Finalizing examination with your saved answers...\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 408,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 415,
+    "code": "toast.info(\"Exam submitted automatically upon time expiration.\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 417,
+    "code": "toast.success(\"Examination submitted and scored successfully!\");"
+  },
+  {
+    "file": "src\\app\\exam\\[attemptId]\\page.tsx",
+    "line": 420,
+    "code": "toast.error(err?.message || \"Failed to finalize examination.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 121,
+    "code": "toast.error(\"Avatar size exceeds 5MB limit. Please choose a smaller image.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 129,
+    "code": "toast.success(\"Profile photo loaded successfully!\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 140,
+    "code": "toast.error(\"File size exceeds 15MB limit. Please choose a smaller file.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 155,
+    "code": "toast.success(`Attached from local disk: ${file.name} (${formattedSize})`);"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 164,
+    "code": "toast.error(\"File size exceeds 15MB limit.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 179,
+    "code": "toast.success(`Attached from local disk: ${file.name} (${formattedSize})`);"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 193,
+    "code": "toast.success(\"Workspace unlocked! Redirecting to client dashboard...\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 205,
+    "code": "toast.error(\"Please enter your legal name\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 209,
+    "code": "toast.error(\"Please enter your company or brand name\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 214,
+    "code": "toast.error(\"Please select your country of operation\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 218,
+    "code": "toast.error(\"Please select your primary timezone\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 251,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 253,
+    "code": "toast.success(\"Client profile completed! Marketplace unlocked.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\client\\page.tsx",
+    "line": 783,
+    "code": "toast.info(\"Document cleared\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 188,
+    "code": "toast.error(\"Avatar image must be under 5MB\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 199,
+    "code": "toast.success(\"Profile photo uploaded from disk!\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 210,
+    "code": "toast.error(\"File size exceeds 15MB limit.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 225,
+    "code": "toast.success(`ID Document attached: ${file.name} (${formattedSize})`);"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 232,
+    "code": "toast.success(\"Freelancer workspace unlocked!\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 246,
+    "code": "toast.error(\"Skill already added\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 265,
+    "code": "toast.error(\"Language already added\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 282,
+    "code": "toast.error(\"Company name and job title are required\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 291,
+    "code": "toast.success(\"Position added\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 304,
+    "code": "toast.error(\"Institution name and degree/credential are required\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 313,
+    "code": "toast.success(\"Education entry added\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 326,
+    "code": "toast.error(\"Project title and URL are required\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 335,
+    "code": "toast.success(\"Portfolio item added\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 348,
+    "code": "toast.error(\"Please enter your legal name\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 352,
+    "code": "toast.error(\"Please provide a professional headline\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 356,
+    "code": "toast.error(\"Please add at least one core skill\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 362,
+    "code": "toast.error(\"Please enter a valid hourly rate (minimum $5/hr)\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 368,
+    "code": "toast.error(\"Please select your country of residence\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 372,
+    "code": "toast.error(\"Please select your preferred timezone\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 376,
+    "code": "toast.error(\"Please add at least one language you communicate in\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 412,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\onboarding\\freelancer\\page.tsx",
+    "line": 414,
+    "code": "toast.success(\"Freelancer profile published! Marketplace unlocked.\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\page.tsx",
+    "line": 21,
+    "code": "toast.error(\"Please choose a primary role to continue\");"
+  },
+  {
+    "file": "src\\app\\onboarding\\page.tsx",
+    "line": 29,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\app\\onboarding\\page.tsx",
+    "line": 32,
+    "code": "toast.success(`Role selected: ${selectedRole === \"client\" ? \"Hiring Client\" : \"Verified Freelancer\"}`);"
+  },
+  {
+    "file": "src\\components\\auth\\InactivityGuard.tsx",
+    "line": 43,
+    "code": "toast.info(\"Session expired due to 3 minutes of inactivity. Logging out...\", {"
+  },
+  {
+    "file": "src\\components\\certificates\\PremiumCertificateDocument.tsx",
+    "line": 68,
+    "code": "toast.info(\"Downloading official certificate PDF...\");"
+  },
+  {
+    "file": "src\\components\\certificates\\PremiumCertificateDocument.tsx",
+    "line": 86,
+    "code": "toast.success(\"Certificate PDF downloaded successfully!\");"
+  },
+  {
+    "file": "src\\components\\certificates\\PremiumCertificateDocument.tsx",
+    "line": 105,
+    "code": "toast.success(\"Public verification URL copied to clipboard!\");"
+  },
+  {
+    "file": "src\\components\\certificates\\PremiumCertificateDocument.tsx",
+    "line": 113,
+    "code": "toast.success(\"Professional achievement description copied to clipboard!\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 114,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 118,
+    "code": "if (isMounted) toast.error(\"Failed to load conversations.\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 149,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 154,
+    "code": "if (isMounted) toast.error(\"Failed to load message history.\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 189,
+    "code": "toast.error(\"File size exceeds 20MB limit.\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 204,
+    "code": "toast.success(`Attached \"${file.name}\" (${formattedSize})`);"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 230,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 233,
+    "code": "toast.warning(res.warning, { duration: 8000 });"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 256,
+    "code": "toast.error(\"Failed to send message. Please retry.\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 271,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 273,
+    "code": "toast.success(\"Abuse report submitted. Workora Trust & Safety team notified.\");"
+  },
+  {
+    "file": "src\\components\\dashboard\\MessagingWorkspace.tsx",
+    "line": 278,
+    "code": "toast.error(\"Failed to submit report. Please try again.\");"
+  },
+  {
+    "file": "src\\components\\freelancer\\SaveProjectButton.tsx",
+    "line": 32,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\freelancer\\SaveProjectButton.tsx",
+    "line": 36,
+    "code": "toast.success(res.isSaved ? \"Project bookmarked!\" : \"Project removed from saved list.\");"
+  },
+  {
+    "file": "src\\components\\freelancer\\SaveProjectButton.tsx",
+    "line": 38,
+    "code": "toast.error(err?.message || \"Failed to update saved project.\");"
+  },
+  {
+    "file": "src\\components\\freelancer\\WithdrawProposalButton.tsx",
+    "line": 28,
+    "code": "toast.error(res.error);"
+  },
+  {
+    "file": "src\\components\\freelancer\\WithdrawProposalButton.tsx",
+    "line": 32,
+    "code": "toast.success(\"Proposal withdrawn successfully.\");"
+  },
+  {
+    "file": "src\\components\\freelancer\\WithdrawProposalButton.tsx",
+    "line": 36,
+    "code": "toast.error(err?.message || \"Failed to withdraw proposal.\");"
+  }
+]

@@ -1,0 +1,2895 @@
+{
+  "portfolios": {
+    "required": [
+      "id",
+      "freelancer_id",
+      "title"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "project_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "cover_image_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "images": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "skills": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "is_featured": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "display_order": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "achievement_types": {
+    "required": [
+      "id",
+      "key",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "key": {
+        "format": "text",
+        "type": "string"
+      },
+      "name": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "icon": {
+        "format": "text",
+        "type": "string"
+      },
+      "badge_color": {
+        "format": "text",
+        "type": "string"
+      },
+      "criteria": {
+        "format": "jsonb"
+      },
+      "is_active": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "users": {
+    "required": [
+      "id",
+      "email"
+    ],
+    "properties": {
+      "id": {
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "email": {
+        "format": "text",
+        "type": "string"
+      },
+      "role": {
+        "enum": [
+          "client",
+          "freelancer",
+          "admin"
+        ],
+        "format": "public.user_role",
+        "type": "string"
+      },
+      "profile_status": {
+        "default": "incomplete",
+        "enum": [
+          "incomplete",
+          "pending_verification",
+          "active",
+          "suspended",
+          "banned"
+        ],
+        "format": "public.profile_status",
+        "type": "string"
+      },
+      "onboarding_step": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "onboarding_completed": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "referral_code": {
+        "default": "encode(extensions.gen_random_bytes(6), 'hex'::text)",
+        "format": "text",
+        "type": "string"
+      },
+      "referred_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "is_verified": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "is_active": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "last_seen_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "user_consents": {
+    "required": [
+      "id",
+      "user_id",
+      "consent_type",
+      "version"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "consent_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "version": {
+        "format": "text",
+        "type": "string"
+      },
+      "consented_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "ip_address": {
+        "format": "inet",
+        "type": "string"
+      },
+      "user_agent": {
+        "format": "text",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "commission_records": {
+    "required": [
+      "id",
+      "transaction_id",
+      "contract_id",
+      "gross_amount",
+      "commission_rate",
+      "commission_amount",
+      "freelancer_amount",
+      "currency"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "transaction_id": {
+        "description": "Note:\nThis is a Foreign Key to `transactions.id`.<fk table='transactions' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "gross_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "commission_rate": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "commission_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "freelancer_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "freelancer_profiles": {
+    "required": [
+      "id",
+      "user_id",
+      "full_name"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "full_name": {
+        "default": "",
+        "format": "text",
+        "type": "string"
+      },
+      "avatar_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "professional_headline": {
+        "format": "text",
+        "type": "string"
+      },
+      "bio": {
+        "format": "text",
+        "type": "string"
+      },
+      "hourly_rate": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "preferred_currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "country": {
+        "format": "text",
+        "type": "string"
+      },
+      "timezone": {
+        "format": "text",
+        "type": "string"
+      },
+      "languages": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "profile_completion": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "identity_verification_status": {
+        "default": "unverified",
+        "enum": [
+          "unverified",
+          "pending",
+          "verified",
+          "rejected"
+        ],
+        "format": "public.verification_status",
+        "type": "string"
+      },
+      "identity_verified_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "total_earned": {
+        "default": 0,
+        "format": "numeric",
+        "type": "number"
+      },
+      "available_balance": {
+        "default": 0,
+        "format": "numeric",
+        "type": "number"
+      },
+      "total_projects_completed": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "rating": {
+        "default": 0,
+        "format": "numeric",
+        "type": "number"
+      },
+      "review_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_featured": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "profile_url_slug": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "leaderboard_snapshots": {
+    "required": [
+      "id",
+      "period",
+      "period_start",
+      "period_end",
+      "freelancer_id",
+      "rank",
+      "score"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "period": {
+        "format": "text",
+        "type": "string"
+      },
+      "period_start": {
+        "format": "date",
+        "type": "string"
+      },
+      "period_end": {
+        "format": "date",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_id": {
+        "description": "Note:\nThis is a Foreign Key to `skills.id`.<fk table='skills' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "rank": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "score": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "metrics": {
+        "format": "jsonb"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "reports": {
+    "required": [
+      "id",
+      "reporter_id",
+      "reported_type",
+      "reported_id",
+      "reason"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reporter_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reported_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "reported_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "reason": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "format": "text",
+        "type": "string"
+      },
+      "reviewed_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reviewed_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "action_taken": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "notifications": {
+    "required": [
+      "id",
+      "user_id",
+      "type",
+      "title",
+      "message"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "new_proposal",
+          "proposal_accepted",
+          "proposal_rejected",
+          "project_awarded",
+          "milestone_submitted",
+          "milestone_approved",
+          "milestone_revision",
+          "new_message",
+          "assessment_complete",
+          "certificate_issued",
+          "referral_reward",
+          "invitation",
+          "review_received"
+        ],
+        "format": "public.notification_type",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "message": {
+        "format": "text",
+        "type": "string"
+      },
+      "action_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "metadata": {
+        "format": "jsonb"
+      },
+      "is_read": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "read_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "ticket_messages": {
+    "required": [
+      "id",
+      "ticket_id",
+      "sender_id",
+      "message"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "ticket_id": {
+        "description": "Note:\nThis is a Foreign Key to `support_tickets.id`.<fk table='support_tickets' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "sender_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "message": {
+        "format": "text",
+        "type": "string"
+      },
+      "attachments": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "is_internal": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "ledger_entries": {
+    "required": [
+      "id",
+      "transaction_id",
+      "account_type",
+      "account_id",
+      "entry_type",
+      "amount",
+      "currency"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "transaction_id": {
+        "description": "Note:\nThis is a Foreign Key to `transactions.id`.<fk table='transactions' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "account_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "account_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "entry_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "balance_after": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "user_achievements": {
+    "required": [
+      "id",
+      "user_id",
+      "achievement_type_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "achievement_type_id": {
+        "description": "Note:\nThis is a Foreign Key to `achievement_types.id`.<fk table='achievement_types' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "earned_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "metadata": {
+        "format": "jsonb"
+      }
+    },
+    "type": "object"
+  },
+  "skills": {
+    "required": [
+      "id",
+      "name",
+      "slug",
+      "category"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "name": {
+        "format": "text",
+        "type": "string"
+      },
+      "slug": {
+        "format": "text",
+        "type": "string"
+      },
+      "category": {
+        "format": "text",
+        "type": "string"
+      },
+      "icon": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "is_featured": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "usage_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "assessments": {
+    "required": [
+      "id",
+      "skill_id",
+      "title",
+      "duration_minutes",
+      "total_questions",
+      "passing_score"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_id": {
+        "description": "Note:\nThis is a Foreign Key to `skills.id`.<fk table='skills' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "instructions": {
+        "format": "text",
+        "type": "string"
+      },
+      "duration_minutes": {
+        "default": 30,
+        "format": "int32",
+        "type": "integer"
+      },
+      "total_questions": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "passing_score": {
+        "default": 70,
+        "format": "int32",
+        "type": "integer"
+      },
+      "max_attempts": {
+        "default": 3,
+        "format": "int32",
+        "type": "integer"
+      },
+      "retake_after_days": {
+        "default": 30,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_active": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "support_tickets": {
+    "required": [
+      "id",
+      "ticket_number",
+      "user_id",
+      "subject",
+      "description"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "ticket_number": {
+        "default": "('WRK-'::text || lpad((nextval('public.ticket_seq'::regclass))::text, 6, '0'::text))",
+        "format": "text",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "subject": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "category": {
+        "format": "text",
+        "type": "string"
+      },
+      "priority": {
+        "default": "medium",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ],
+        "format": "public.ticket_priority",
+        "type": "string"
+      },
+      "status": {
+        "default": "open",
+        "enum": [
+          "open",
+          "in_progress",
+          "waiting_user",
+          "resolved",
+          "closed"
+        ],
+        "format": "public.ticket_status",
+        "type": "string"
+      },
+      "assigned_to": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "resolved_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "admin_audit_logs": {
+    "required": [
+      "id",
+      "admin_id",
+      "action",
+      "resource_type"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "admin_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "action": {
+        "format": "text",
+        "type": "string"
+      },
+      "resource_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "resource_id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "old_values": {
+        "format": "jsonb"
+      },
+      "new_values": {
+        "format": "jsonb"
+      },
+      "ip_address": {
+        "format": "inet",
+        "type": "string"
+      },
+      "user_agent": {
+        "format": "text",
+        "type": "string"
+      },
+      "notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "reviews": {
+    "required": [
+      "id",
+      "contract_id",
+      "reviewer_id",
+      "reviewee_id",
+      "rating"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reviewer_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reviewee_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "rating": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "comment": {
+        "format": "text",
+        "type": "string"
+      },
+      "is_public": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "certificates": {
+    "required": [
+      "id",
+      "certificate_id",
+      "user_id",
+      "attempt_id",
+      "skill_id",
+      "skill_name",
+      "candidate_name",
+      "score",
+      "percentage",
+      "achievement_level"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "certificate_id": {
+        "default": "encode(extensions.gen_random_bytes(12), 'hex'::text)",
+        "format": "text",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "attempt_id": {
+        "description": "Note:\nThis is a Foreign Key to `assessment_attempts.id`.<fk table='assessment_attempts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_id": {
+        "description": "Note:\nThis is a Foreign Key to `skills.id`.<fk table='skills' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "candidate_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "score": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "percentage": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "achievement_level": {
+        "format": "text",
+        "type": "string"
+      },
+      "issued_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "status": {
+        "default": "active",
+        "enum": [
+          "active",
+          "revoked",
+          "expired"
+        ],
+        "format": "public.certificate_status",
+        "type": "string"
+      },
+      "verification_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "pdf_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "revoked_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "revoked_reason": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "withdrawal_requests": {
+    "required": [
+      "id",
+      "freelancer_id",
+      "amount",
+      "currency",
+      "payment_method"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "payment_method": {
+        "format": "text",
+        "type": "string"
+      },
+      "payment_details": {
+        "format": "jsonb"
+      },
+      "status": {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "under_review",
+          "approved",
+          "processing",
+          "completed",
+          "rejected",
+          "cancelled"
+        ],
+        "format": "public.withdrawal_status",
+        "type": "string"
+      },
+      "admin_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "processed_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "conversations": {
+    "required": [
+      "id",
+      "participant_1",
+      "participant_2"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "participant_1": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "participant_2": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "last_message_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "last_message_preview": {
+        "format": "text",
+        "type": "string"
+      },
+      "unread_count_1": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "unread_count_2": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_blocked": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "blocked_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "assessment_answers": {
+    "required": [
+      "id",
+      "attempt_id",
+      "question_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "attempt_id": {
+        "description": "Note:\nThis is a Foreign Key to `assessment_attempts.id`.<fk table='assessment_attempts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "question_id": {
+        "description": "Note:\nThis is a Foreign Key to `assessment_questions.id`.<fk table='assessment_questions' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "selected_answer": {
+        "format": "text",
+        "type": "string"
+      },
+      "is_correct": {
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "points_earned": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "answered_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "milestones": {
+    "required": [
+      "id",
+      "contract_id",
+      "title",
+      "amount"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "due_date": {
+        "format": "date",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "funded",
+          "in_progress",
+          "submitted",
+          "revision_requested",
+          "approved",
+          "disputed",
+          "cancelled"
+        ],
+        "format": "public.milestone_status",
+        "type": "string"
+      },
+      "deliverables": {
+        "format": "text",
+        "type": "string"
+      },
+      "submission_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "submitted_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "approved_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "revision_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "display_order": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "transactions": {
+    "required": [
+      "id",
+      "reference_id",
+      "type",
+      "amount",
+      "currency"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reference_id": {
+        "default": "encode(extensions.gen_random_bytes(8), 'hex'::text)",
+        "format": "text",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "project_payment",
+          "commission",
+          "freelancer_earning",
+          "refund",
+          "withdrawal",
+          "adjustment",
+          "reversal"
+        ],
+        "format": "public.transaction_type",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "reversed",
+          "disputed"
+        ],
+        "format": "public.transaction_status",
+        "type": "string"
+      },
+      "amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "from_user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "to_user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "milestone_id": {
+        "description": "Note:\nThis is a Foreign Key to `milestones.id`.<fk table='milestones' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "metadata": {
+        "format": "jsonb"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "assessment_questions": {
+    "required": [
+      "id",
+      "assessment_id",
+      "question_text",
+      "correct_answer"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "assessment_id": {
+        "description": "Note:\nThis is a Foreign Key to `assessments.id`.<fk table='assessments' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "question_text": {
+        "format": "text",
+        "type": "string"
+      },
+      "question_type": {
+        "default": "multiple_choice",
+        "format": "text",
+        "type": "string"
+      },
+      "options": {
+        "format": "jsonb"
+      },
+      "correct_answer": {
+        "format": "text",
+        "type": "string"
+      },
+      "explanation": {
+        "format": "text",
+        "type": "string"
+      },
+      "points": {
+        "default": 1,
+        "format": "int32",
+        "type": "integer"
+      },
+      "display_order": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "difficulty": {
+        "default": "medium",
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "freelancer_skills": {
+    "required": [
+      "id",
+      "freelancer_id",
+      "skill_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_id": {
+        "description": "Note:\nThis is a Foreign Key to `skills.id`.<fk table='skills' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "level": {
+        "default": "intermediate",
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced",
+          "expert"
+        ],
+        "format": "public.skill_level",
+        "type": "string"
+      },
+      "years_of_experience": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_verified": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "messages": {
+    "required": [
+      "id",
+      "conversation_id",
+      "sender_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "conversation_id": {
+        "description": "Note:\nThis is a Foreign Key to `conversations.id`.<fk table='conversations' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "sender_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "message_type": {
+        "default": "text",
+        "enum": [
+          "text",
+          "file",
+          "system"
+        ],
+        "format": "public.message_type",
+        "type": "string"
+      },
+      "content": {
+        "format": "text",
+        "type": "string"
+      },
+      "file_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "file_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "file_size": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_read": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "read_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "is_deleted": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "disputes": {
+    "required": [
+      "id",
+      "contract_id",
+      "raised_by",
+      "against_user",
+      "reason",
+      "description"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "contract_id": {
+        "description": "Note:\nThis is a Foreign Key to `contracts.id`.<fk table='contracts' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "milestone_id": {
+        "description": "Note:\nThis is a Foreign Key to `milestones.id`.<fk table='milestones' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "raised_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "against_user": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "reason": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "evidence_urls": {
+        "format": "text[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "status": {
+        "default": "open",
+        "enum": [
+          "open",
+          "under_review",
+          "awaiting_response",
+          "resolved",
+          "escalated",
+          "closed"
+        ],
+        "format": "public.dispute_status",
+        "type": "string"
+      },
+      "admin_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "resolution": {
+        "format": "text",
+        "type": "string"
+      },
+      "resolved_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "client_profiles": {
+    "required": [
+      "id",
+      "user_id",
+      "full_name"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "full_name": {
+        "default": "",
+        "format": "text",
+        "type": "string"
+      },
+      "avatar_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "company_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "company_website": {
+        "format": "text",
+        "type": "string"
+      },
+      "company_description": {
+        "format": "text",
+        "type": "string"
+      },
+      "industry": {
+        "format": "text",
+        "type": "string"
+      },
+      "company_size": {
+        "format": "text",
+        "type": "string"
+      },
+      "hiring_requirements": {
+        "format": "text",
+        "type": "string"
+      },
+      "country": {
+        "format": "text",
+        "type": "string"
+      },
+      "timezone": {
+        "format": "text",
+        "type": "string"
+      },
+      "profile_completion": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "business_verification_status": {
+        "default": "unverified",
+        "enum": [
+          "unverified",
+          "pending",
+          "verified",
+          "rejected"
+        ],
+        "format": "public.verification_status",
+        "type": "string"
+      },
+      "business_verified_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "total_projects_posted": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "total_spent": {
+        "default": 0,
+        "format": "numeric",
+        "type": "number"
+      },
+      "rating": {
+        "default": 0,
+        "format": "numeric",
+        "type": "number"
+      },
+      "review_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_verified": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "saved_projects": {
+    "required": [
+      "id",
+      "user_id",
+      "project_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "notification_preferences": {
+    "required": [
+      "id",
+      "user_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "email_new_proposal": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "email_proposal_accepted": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "email_new_message": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "email_milestone_update": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "email_assessment_complete": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "email_certificate_issued": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "push_new_proposal": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "push_new_message": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "push_milestone_update": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "assessment_attempts": {
+    "required": [
+      "id",
+      "assessment_id",
+      "user_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "assessment_id": {
+        "description": "Note:\nThis is a Foreign Key to `assessments.id`.<fk table='assessments' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "user_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "started_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "submitted_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "expires_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "status": {
+        "default": "in_progress",
+        "enum": [
+          "not_started",
+          "in_progress",
+          "completed",
+          "failed",
+          "expired"
+        ],
+        "format": "public.assessment_status",
+        "type": "string"
+      },
+      "score": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "percentage": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "passed": {
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "time_taken_seconds": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "ip_address": {
+        "format": "inet",
+        "type": "string"
+      },
+      "user_agent": {
+        "format": "text",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "contracts": {
+    "required": [
+      "id",
+      "project_id",
+      "client_id",
+      "freelancer_id",
+      "title",
+      "project_type",
+      "total_amount"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "proposal_id": {
+        "description": "Note:\nThis is a Foreign Key to `proposals.id`.<fk table='proposals' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `client_profiles.id`.<fk table='client_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "project_type": {
+        "enum": [
+          "fixed",
+          "hourly"
+        ],
+        "format": "public.project_type",
+        "type": "string"
+      },
+      "total_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "platform_commission_rate": {
+        "default": 0.05,
+        "format": "numeric",
+        "type": "number"
+      },
+      "platform_commission_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "freelancer_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "status": {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "active",
+          "paused",
+          "completed",
+          "cancelled",
+          "disputed"
+        ],
+        "format": "public.contract_status",
+        "type": "string"
+      },
+      "start_date": {
+        "format": "date",
+        "type": "string"
+      },
+      "end_date": {
+        "format": "date",
+        "type": "string"
+      },
+      "completed_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "cancelled_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "project_attachments": {
+    "required": [
+      "id",
+      "project_id",
+      "file_name",
+      "file_url",
+      "uploaded_by"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "file_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "file_url": {
+        "format": "text",
+        "type": "string"
+      },
+      "file_size": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "file_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "uploaded_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "proposals": {
+    "required": [
+      "id",
+      "project_id",
+      "freelancer_id",
+      "bid_amount",
+      "delivery_days",
+      "cover_letter"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "bid_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "delivery_days": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "cover_letter": {
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "shortlisted",
+          "rejected",
+          "withdrawn",
+          "awarded"
+        ],
+        "format": "public.proposal_status",
+        "type": "string"
+      },
+      "portfolio_items": {
+        "format": "uuid[]",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "client_notes": {
+        "format": "text",
+        "type": "string"
+      },
+      "submitted_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "referrals": {
+    "required": [
+      "id",
+      "referrer_id",
+      "referred_id",
+      "referral_code"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "referrer_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "referred_id": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "referral_code": {
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "format": "text",
+        "type": "string"
+      },
+      "reward_type": {
+        "format": "text",
+        "type": "string"
+      },
+      "reward_amount": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "reward_currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "reward_paid_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "conversion_event": {
+        "format": "text",
+        "type": "string"
+      },
+      "converted_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "project_skills": {
+    "required": [
+      "id",
+      "project_id",
+      "skill_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "skill_id": {
+        "description": "Note:\nThis is a Foreign Key to `skills.id`.<fk table='skills' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "categories": {
+    "required": [
+      "id",
+      "name",
+      "slug"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "name": {
+        "format": "text",
+        "type": "string"
+      },
+      "slug": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "icon": {
+        "format": "text",
+        "type": "string"
+      },
+      "parent_id": {
+        "description": "Note:\nThis is a Foreign Key to `categories.id`.<fk table='categories' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "seo_title": {
+        "format": "text",
+        "type": "string"
+      },
+      "seo_description": {
+        "format": "text",
+        "type": "string"
+      },
+      "is_active": {
+        "default": true,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "display_order": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "project_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "freelancer_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "platform_settings": {
+    "required": [
+      "id",
+      "key"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "key": {
+        "format": "text",
+        "type": "string"
+      },
+      "value": {
+        "format": "text",
+        "type": "string"
+      },
+      "value_json": {
+        "format": "jsonb"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "updated_by": {
+        "description": "Note:\nThis is a Foreign Key to `users.id`.<fk table='users' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "projects": {
+    "required": [
+      "id",
+      "client_id",
+      "title",
+      "description",
+      "project_type"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `client_profiles.id`.<fk table='client_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "category_id": {
+        "description": "Note:\nThis is a Foreign Key to `categories.id`.<fk table='categories' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_type": {
+        "default": "fixed",
+        "enum": [
+          "fixed",
+          "hourly"
+        ],
+        "format": "public.project_type",
+        "type": "string"
+      },
+      "budget_min": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "budget_max": {
+        "format": "numeric",
+        "type": "number"
+      },
+      "currency": {
+        "default": "'USD'::bpchar",
+        "format": "character",
+        "maxLength": 3,
+        "type": "string"
+      },
+      "experience_level": {
+        "default": "intermediate",
+        "enum": [
+          "entry",
+          "intermediate",
+          "expert"
+        ],
+        "format": "public.experience_level",
+        "type": "string"
+      },
+      "deadline": {
+        "format": "date",
+        "type": "string"
+      },
+      "status": {
+        "default": "draft",
+        "enum": [
+          "draft",
+          "published",
+          "receiving_proposals",
+          "reviewing",
+          "awarded",
+          "in_progress",
+          "completed",
+          "cancelled",
+          "disputed",
+          "closed"
+        ],
+        "format": "public.project_status",
+        "type": "string"
+      },
+      "visibility": {
+        "default": "public",
+        "format": "text",
+        "type": "string"
+      },
+      "freelancers_required": {
+        "default": 1,
+        "format": "int32",
+        "type": "integer"
+      },
+      "proposal_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "view_count": {
+        "default": 0,
+        "format": "int32",
+        "type": "integer"
+      },
+      "is_featured": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "featured_until": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "slug": {
+        "format": "text",
+        "type": "string"
+      },
+      "published_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "awarded_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "completed_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "updated_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "invitations": {
+    "required": [
+      "id",
+      "project_id",
+      "client_id",
+      "freelancer_id"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "project_id": {
+        "description": "Note:\nThis is a Foreign Key to `projects.id`.<fk table='projects' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "client_id": {
+        "description": "Note:\nThis is a Foreign Key to `client_profiles.id`.<fk table='client_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "message": {
+        "format": "text",
+        "type": "string"
+      },
+      "status": {
+        "default": "pending",
+        "format": "text",
+        "type": "string"
+      },
+      "responded_at": {
+        "format": "timestamp with time zone",
+        "type": "string"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "work_experience": {
+    "required": [
+      "id",
+      "freelancer_id",
+      "company_name",
+      "job_title",
+      "start_date"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "company_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "job_title": {
+        "format": "text",
+        "type": "string"
+      },
+      "description": {
+        "format": "text",
+        "type": "string"
+      },
+      "start_date": {
+        "format": "date",
+        "type": "string"
+      },
+      "end_date": {
+        "format": "date",
+        "type": "string"
+      },
+      "is_current": {
+        "default": false,
+        "format": "boolean",
+        "type": "boolean"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "education": {
+    "required": [
+      "id",
+      "freelancer_id",
+      "institution_name",
+      "degree"
+    ],
+    "properties": {
+      "id": {
+        "default": "extensions.uuid_generate_v4()",
+        "description": "Note:\nThis is a Primary Key.<pk/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "freelancer_id": {
+        "description": "Note:\nThis is a Foreign Key to `freelancer_profiles.id`.<fk table='freelancer_profiles' column='id'/>",
+        "format": "uuid",
+        "type": "string"
+      },
+      "institution_name": {
+        "format": "text",
+        "type": "string"
+      },
+      "degree": {
+        "format": "text",
+        "type": "string"
+      },
+      "field_of_study": {
+        "format": "text",
+        "type": "string"
+      },
+      "start_year": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "end_year": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "created_at": {
+        "default": "now()",
+        "format": "timestamp with time zone",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

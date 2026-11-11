@@ -1,0 +1,36 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getFreelancerBidSummary } from "@/app/actions/bids";
+import FreelancerBidsClientView from "./FreelancerBidsClientView";
+
+export const metadata = {
+  title: "Membership & Bids | Workora Freelancer",
+  description: "Manage your Workora bidding allowance, early access bonus, and membership tier.",
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function FreelancerBidsPage() {
+  const supabase = (await createClient()) as any;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login?redirectTo=/dashboard/freelancer/bids");
+  }
+
+  const { error, summary } = await getFreelancerBidSummary();
+
+  if (error || !summary) {
+    return (
+      <div className="p-8 text-center bg-white rounded-xl border border-gray-200">
+        <h2 className="text-sm font-bold text-red-600 mb-1">Unable to Load Bids</h2>
+        <p className="text-xs text-gray-500">{error || "Freelancer profile not initialized."}</p>
+      </div>
+    );
+  }
+
+  return <FreelancerBidsClientView initialSummary={summary} />;
+}
+

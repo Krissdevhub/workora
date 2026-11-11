@@ -1,0 +1,18 @@
+{
+  "contractId": "15d735b1-f53e-49e7-b766-5fa29265887c",
+  "freelancerId": "ebf37446-3ad0-4cbd-b634-69c61ac2b436",
+  "milestone1Gross": "$1,400.00",
+  "platformCommissionFee": "$70.00 (5%)",
+  "netEarnedTakeHome": "$1,330.00 (95%)",
+  "totalWithdrawn": "$0.00",
+  "expectedAvailableBalance": "$1,330.00",
+  "browserRenderedNetBalance": "$1330.00",
+  "browserRenderedGrossSettlement": "$1400.00",
+  "browserRenderedPlatformFee": "$70.00",
+  "withdrawButtonState": {
+    "text": "Withdraw Funds",
+    "disabled": false
+  },
+  "status": "PASS",
+  "evidence": "Hydrated DOM confirmed: Net Available Ledger Balance $1330.00, Gross $1400.00, Fee $70.00, Withdraw Funds enabled"
+}
