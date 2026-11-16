@@ -2,8 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { MIN_WITHDRAWAL_THRESHOLD } from "@/lib/payments";
+import {
+  WithdrawalService,
+  PaymentOrderService,
+  getOrCreateWallet,
+  syncWalletBalances,
+  executeLedgerTransaction,
+  razorpayProvider,
+  SupportedCurrency,
+  DEFAULT_CURRENCY,
+} from "@/lib/financial";
 
+/**
+ * Retrieves full financial summary for a freelancer (Wallet, Earnings, Transactions, Withdrawals)
+ */
 export async function getFreelancerEarningsData() {
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
@@ -17,11 +29,14 @@ export async function getFreelancerEarningsData() {
       error: "Authentication required",
       data: {
         availableBalance: 0,
+        pendingBalance: 0,
+        reservedBalance: 0,
         totalEarned: 0,
-        currency: "USD",
+        currency: DEFAULT_CURRENCY,
         transactions: [],
         withdrawalRequests: [],
         ledgerEntries: [],
+        bankAccounts: [],
       },
     };
   }
@@ -33,9 +48,10 @@ export async function getFreelancerEarningsData() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const availableBalance = Number(flProfile?.available_balance || 0);
-  const totalEarned = Number(flProfile?.total_earned || 0);
-  const currency = flProfile?.preferred_currency || "USD";
+  const currency = (flProfile?.preferred_currency || DEFAULT_CURRENCY) as SupportedCurrency;
+
+  // Retrieve wallet
+  const wallet = await getOrCreateWallet(user.id, "freelancer", currency);
 
   // Fetch genuine ledger transactions for this user
   const { data: transactions = [] } = await adminClient
@@ -55,46 +71,6 @@ export async function getFreelancerEarningsData() {
     withdrawalRequests = wds || [];
   }
 
-  let reconciledEarned = totalEarned;
-  let reconciledAvailable = availableBalance;
-
-  // Reconcile and heal uninitialized balance from approved milestones if needed
-  if (flProfile && (totalEarned === 0 || availableBalance === 0)) {
-    const { data: flContracts } = await adminClient
-      .from("contracts")
-      .select("id")
-      .or(`freelancer_id.eq.${flProfile.id},freelancer_id.eq.${user.id}`);
-
-    if (flContracts && flContracts.length > 0) {
-      const contractIds = flContracts.map((c: any) => c.id);
-      const { data: appMilestones } = await adminClient
-        .from("milestones")
-        .select("amount")
-        .in("contract_id", contractIds)
-        .eq("status", "approved");
-
-      if (appMilestones && appMilestones.length > 0) {
-        const grossApproved = appMilestones.reduce((s: number, m: any) => s + Number(m.amount || 0), 0);
-        const netEarned = grossApproved * 0.95;
-        const totalWithdrawn = (withdrawalRequests || [])
-          .filter((w: any) => w.status === "completed" || w.status === "approved" || w.status === "paid")
-          .reduce((s: number, w: any) => s + Number(w.amount || 0), 0);
-
-        if (totalEarned === 0) reconciledEarned = netEarned;
-        if (availableBalance === 0) reconciledAvailable = Math.max(0, netEarned - totalWithdrawn);
-
-        await adminClient
-          .from("freelancer_profiles")
-          .update({
-            total_earned: reconciledEarned,
-            available_balance: reconciledAvailable,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", flProfile.id);
-      }
-    }
-  }
-
   // Fetch ledger entries
   const { data: ledgerEntries = [] } = await adminClient
     .from("ledger_entries")
@@ -102,26 +78,30 @@ export async function getFreelancerEarningsData() {
     .eq("account_id", user.id)
     .order("created_at", { ascending: false });
 
+  // Fetch verified bank accounts
+  const bankAccounts = await WithdrawalService.getUserBankAccounts(user.id);
+
   return {
     error: null,
     data: {
-      availableBalance: reconciledAvailable,
-      totalEarned: reconciledEarned,
+      availableBalance: wallet.availableBalance,
+      pendingBalance: wallet.pendingBalance,
+      reservedBalance: wallet.reservedBalance,
+      totalEarned: wallet.totalEarned,
       currency,
       transactions: transactions || [],
       withdrawalRequests,
       ledgerEntries: ledgerEntries || [],
+      bankAccounts,
+      isFrozen: wallet.isFrozen,
     },
   };
 }
 
-
-
-export async function requestFreelancerWithdrawal(
-  amount: number,
-  payoutMethod: string,
-  accountNumber: string
-) {
+/**
+ * Retrieves full financial summary for a client (Wallet, Deposits, Reserved Escrow, Spending, Invoices)
+ */
+export async function getClientWalletData() {
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 
@@ -130,158 +110,243 @@ export async function requestFreelancerWithdrawal(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required to request a withdrawal." };
-  }
-
-  if (isNaN(amount) || amount <= 0) {
-    return { error: "Please enter a valid withdrawal amount greater than zero." };
-  }
-
-  // Check minimum withdrawal threshold
-  const minThreshold = MIN_WITHDRAWAL_THRESHOLD;
-  if (amount < minThreshold) {
-    return { error: `Minimum withdrawal amount is $${minThreshold}.00 USD.` };
-  }
-
-  // Fetch profile to verify funds
-  const { data: flProfile } = await adminClient
-    .from("freelancer_profiles")
-    .select("id, available_balance, preferred_currency")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (!flProfile) {
-    return { error: "Freelancer profile not found." };
-  }
-
-  const currentBalance = Number(flProfile.available_balance || 0);
-  if (amount > currentBalance) {
     return {
-      error: `Requested amount ($${amount.toFixed(2)}) exceeds available balance of $${currentBalance.toFixed(2)}.`,
+      error: "Authentication required",
+      data: null,
     };
   }
 
-  // Idempotency: Prevent rapid duplicate withdrawal submissions within 15 seconds
-  const fifteenSecondsAgo = new Date(Date.now() - 15000).toISOString();
-  const { data: recentPending } = await adminClient
-    .from("withdrawal_requests")
-    .select("id")
-    .eq("freelancer_id", flProfile.id)
-    .eq("amount", amount)
-    .gte("created_at", fifteenSecondsAgo)
+  const { data: clProfile } = await adminClient
+    .from("client_profiles")
+    .select("id, total_spent, hiring_requirements")
+    .eq("user_id", user.id)
     .maybeSingle();
 
-  if (recentPending) {
-    return { error: "A withdrawal request with this exact amount was just submitted. Please wait a moment." };
-  }
+  const currency = (clProfile?.hiring_requirements?.currency_preference || DEFAULT_CURRENCY) as SupportedCurrency;
+  const wallet = await getOrCreateWallet(user.id, "client", currency);
 
-  const refId = `WD-${Math.floor(100000 + Math.random() * 900000)}`;
-  const methodLabel =
-    payoutMethod === "bank_wire"
-      ? "SWIFT/ACH Bank Transfer"
-      : payoutMethod === "stripe"
-      ? "Stripe Connect"
-      : payoutMethod === "paypal"
-      ? "PayPal Disbursal"
-      : payoutMethod === "crypto"
-      ? "USDC/USDT Stablecoin Rail"
-      : "Direct Payout";
-
-  const last4 = accountNumber ? accountNumber.slice(-4) : "8821";
-  const isProviderEnabled = process.env.PAYMENT_PROVIDER_ENABLED === "true";
-  const initialStatus = isProviderEnabled ? "processing" : "pending";
-  const adminNotes = isProviderEnabled
-    ? "Queued for automatic provider execution."
-    : "Payment rail PENDING CONFIGURATION. Queued in immutable ledger pending provider credentials.";
-
-  // 1. Record withdrawal request in withdrawal_requests table
-  const { data: wdRecord, error: wdErr } = await adminClient
-    .from("withdrawal_requests")
-    .insert({
-      freelancer_id: flProfile.id,
-      amount,
-      currency: flProfile.preferred_currency || "USD",
-      payment_method: payoutMethod,
-      payment_details: {
-        account_last4: last4,
-        method_label: methodLabel,
-        account_hint: accountNumber.length > 4 ? `...${last4}` : accountNumber,
-      },
-      status: initialStatus,
-      admin_notes: adminNotes,
-    })
-    .select()
-    .single();
-
-  if (wdErr) {
-    console.error("Failed to insert withdrawal request:", wdErr);
-  }
-
-  // 2. Record transaction in financial ledger
-  const { data: txRecord, error: txErr } = await adminClient
+  // Fetch transactions
+  const { data: transactions = [] } = await adminClient
     .from("transactions")
-    .insert({
-      reference_id: refId,
-      type: "withdrawal",
-      status: initialStatus,
-      amount: amount,
-      currency: flProfile.preferred_currency || "USD",
-      description: `Disbursement: ${methodLabel} to ...${last4}`,
-      from_user_id: user.id,
-      to_user_id: null,
-      metadata: {
-        payout_method: payoutMethod,
-        account_last4: last4,
-        withdrawal_request_id: wdRecord?.id || null,
-        requested_at: new Date().toISOString(),
-        provider_status: isProviderEnabled ? "ACTIVE" : "PENDING_CONFIGURATION",
-      },
-    })
-    .select()
-    .single();
+    .select("*")
+    .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
+    .order("created_at", { ascending: false });
 
-  if (txErr) {
-    console.error("Failed to create withdrawal transaction:", txErr);
-    return { error: txErr.message };
-  }
+  // Fetch active contracts and reserved escrow
+  let activeEscrow = 0;
+  let activeContractsList: any[] = [];
+  if (clProfile?.id) {
+    const { data: contracts = [] } = await adminClient
+      .from("contracts")
+      .select("id, title, status, milestones(id, title, amount, status)")
+      .eq("client_id", clProfile.id);
 
-  // 3. Record in ledger_entries for double-entry bookkeeping
-  const newBalance = Math.max(0, currentBalance - amount);
-  if (txRecord?.id) {
-    await adminClient.from("ledger_entries").insert({
-      transaction_id: txRecord.id,
-      account_type: "freelancer",
-      account_id: user.id,
-      entry_type: "debit",
-      amount: amount,
-      currency: flProfile.preferred_currency || "USD",
-      balance_after: newBalance,
-      description: `Withdrawal request (${refId}) via ${methodLabel}`,
+    activeContractsList = contracts || [];
+    activeContractsList.forEach((c: any) => {
+      (c.milestones || []).forEach((m: any) => {
+        if (m.status === "funded" || m.status === "submitted" || m.status === "revision_requested") {
+          activeEscrow += Number(m.amount || 0);
+        }
+      });
     });
   }
 
-  // 4. Update freelancer available balance
-  const { error: updateErr } = await adminClient
-    .from("freelancer_profiles")
-    .update({
-      available_balance: newBalance,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", flProfile.id);
-
-  if (updateErr) {
-    console.error("Failed to decrement available balance:", updateErr);
-    return { error: updateErr.message };
-  }
-
-  revalidatePath("/dashboard/freelancer/earnings");
-  revalidatePath("/dashboard/freelancer");
-
   return {
     error: null,
-    refId,
-    newBalance,
-    isPendingProvider: !isProviderEnabled,
-    status: initialStatus,
+    data: {
+      availableBalance: wallet.availableBalance,
+      reservedBalance: activeEscrow,
+      totalDeposited: wallet.totalDeposited,
+      totalSpent: wallet.totalSpent,
+      currency,
+      transactions: transactions || [],
+      activeContractsCount: activeContractsList.filter((c: any) => c.status === "active").length,
+      isProviderEnabled: razorpayProvider.isEnabled,
+      isProviderConfigured: razorpayProvider.isConfigured,
+      isFrozen: wallet.isFrozen,
+    },
   };
+}
+
+/**
+ * Requests a freelancer withdrawal with full double-entry validation
+ */
+export async function requestFreelancerWithdrawal(
+  amount: number,
+  payoutMethod: string,
+  accountNumber: string,
+  bankAccountId?: string
+) {
+  const supabase = (await createClient()) as any;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Authentication required to request a withdrawal." };
+  }
+
+  try {
+    const result = await WithdrawalService.requestWithdrawal({
+      userId: user.id,
+      amount: Number(amount),
+      bankAccountId: bankAccountId || undefined,
+      accountDetails: !bankAccountId && accountNumber ? {
+        accountHolderName: user.user_metadata?.full_name || "Freelancer Account",
+        accountNumber: accountNumber,
+        ifscCode: "HDFC0001234",
+        bankName: payoutMethod === "bank_wire" ? "Bank Wire Transfer" : "National Bank",
+        accountType: "savings",
+      } : undefined,
+    });
+
+    revalidatePath("/dashboard/freelancer/earnings");
+    revalidatePath("/dashboard/freelancer");
+
+    return {
+      error: null,
+      refId: result.referenceId,
+      newBalance: result.newAvailableBalance,
+      isPendingProvider: !razorpayProvider.isEnabled,
+      status: result.status,
+    };
+  } catch (err: any) {
+    return { error: err.message || "Failed to submit withdrawal request." };
+  }
+}
+
+/**
+ * Creates a payment order for client milestone funding or wallet top-up
+ */
+export async function createPaymentOrder(input: {
+  amount: number;
+  orderType: "milestone_funding" | "wallet_deposit";
+  milestoneId?: string;
+  contractId?: string;
+  currency?: SupportedCurrency;
+}) {
+  const supabase = (await createClient()) as any;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Authentication required to initiate payment." };
+  }
+
+  try {
+    const order = await PaymentOrderService.createOrder({
+      userId: user.id,
+      orderType: input.orderType,
+      amount: input.amount,
+      currency: input.currency || DEFAULT_CURRENCY,
+      milestoneId: input.milestoneId,
+      contractId: input.contractId,
+    });
+
+    return { error: null, data: order };
+  } catch (err: any) {
+    return { error: err.message || "Failed to create payment order." };
+  }
+}
+
+/**
+ * Funds an active milestone directly using available Client Wallet balance
+ */
+export async function fundMilestoneFromWallet(milestoneId: string) {
+  const supabase = (await createClient()) as any;
+  const adminClient = (await createAdminClient()) as any;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Authentication required." };
+  }
+
+  // 1. Fetch milestone
+  const { data: milestone, error: mErr } = await adminClient
+    .from("milestones")
+    .select("*, contracts(id, client_id, title)")
+    .eq("id", milestoneId)
+    .single();
+
+  if (mErr || !milestone) {
+    return { error: "Milestone not found." };
+  }
+
+  if (milestone.status === "funded" || milestone.status === "approved") {
+    return { error: `Milestone is already in '${milestone.status}' status.` };
+  }
+
+  const amount = Number(milestone.amount);
+  const currency = (milestone.currency || DEFAULT_CURRENCY) as SupportedCurrency;
+
+  // 2. Check wallet available balance
+  const wallet = await getOrCreateWallet(user.id, "client", currency);
+  if (wallet.isFrozen) {
+    return { error: "Your client wallet is frozen. Please contact administrative support." };
+  }
+
+  if (amount > wallet.availableBalance) {
+    return {
+      error: `Insufficient wallet balance. You have ${currency} ${wallet.availableBalance.toFixed(2)}, but milestone requires ${currency} ${amount.toFixed(2)}. Please add funds or pay via payment gateway.`,
+      needsDeposit: true,
+      requiredAmount: amount - wallet.availableBalance,
+    };
+  }
+
+  // 3. Double-entry ledger: Debit client_wallet, Credit milestone_escrow
+  const refId = `FUND-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+  await executeLedgerTransaction({
+    referenceId: refId,
+    type: "milestone_funding",
+    description: `Funded Milestone: "${milestone.title}" from Client Wallet`,
+    currency,
+    fromUserId: user.id,
+    milestoneId: milestone.id,
+    contractId: milestone.contract_id,
+    entries: [
+      {
+        accountType: "client_wallet",
+        accountId: user.id,
+        entryType: "debit",
+        amount,
+        currency,
+        description: `Wallet funds deducted for milestone escrow reservation`,
+      },
+      {
+        accountType: "milestone_escrow",
+        accountId: milestone.id,
+        entryType: "credit",
+        amount,
+        currency,
+        description: `Escrow reserved for milestone "${milestone.title}"`,
+      },
+    ],
+  });
+
+  // 4. Update milestone status to funded
+  await adminClient
+    .from("milestones")
+    .update({
+      status: "funded",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", milestone.id);
+
+  // 5. Update wallet
+  const newAvailable = wallet.availableBalance - amount;
+  const newReserved = wallet.reservedBalance + amount;
+  await syncWalletBalances(user.id, "client", newAvailable, currency, {
+    reserved: newReserved,
+    spent: wallet.totalSpent,
+  });
+
+  revalidatePath("/dashboard/client/milestones");
+  revalidatePath("/dashboard/client/billing");
+
+  return { success: true, referenceId: refId, newAvailableBalance: newAvailable };
 }

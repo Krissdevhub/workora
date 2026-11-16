@@ -77,3 +77,4 @@ if (detected.length > 0) {
 } else {
   console.log(`\n✅ SECRET SCAN PASSED: All ${stagedFiles.length} staged files are completely clean.`);
 }
+

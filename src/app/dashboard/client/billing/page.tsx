@@ -2,8 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
+import { getClientWalletData } from "@/app/actions/payments";
 import { parseHiringMetadata } from "@/lib/client-utils";
 import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
+import { ClientWalletCard } from "./ClientWalletCard";
 import {
   CreditCard,
   DollarSign,
@@ -81,6 +83,17 @@ export default async function ClientBillingPage() {
     .order("created_at", { ascending: false })
     .limit(6);
 
+  // 3. Fetch client wallet data
+  const walletRes = await getClientWalletData();
+  const wallet = walletRes.data || {
+    availableBalance: 0,
+    reservedBalance: activeEscrowAmount,
+    totalDeposited: 0,
+    totalSpent: Number(clientProfile.total_spent || 0),
+    currency: preferredCurrency,
+    isFrozen: false,
+  };
+
   const totalSpent = Number(clientProfile.total_spent || 0);
 
   return (
@@ -118,6 +131,16 @@ export default async function ClientBillingPage() {
           </span>
         </div>
       </div>
+
+      {/* Client Double-Entry Wallet Card */}
+      <ClientWalletCard
+        availableBalance={wallet.availableBalance}
+        reservedEscrow={wallet.reservedBalance || activeEscrowAmount}
+        totalDeposited={wallet.totalDeposited}
+        totalSpent={wallet.totalSpent || totalSpent}
+        currency={wallet.currency || preferredCurrency}
+        isFrozen={wallet.isFrozen}
+      />
 
       {/* Top 4 Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

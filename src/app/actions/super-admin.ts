@@ -1331,9 +1331,9 @@ export async function processAdminWithdrawal(
   notes: string
 ) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const adminClient = (await createAdminClient()) as any;
+  const { WithdrawalService } = await import("@/lib/financial");
 
-  const { data: before } = await adminClient
+  const { data: before } = await ((await createAdminClient()) as any)
     .from("withdrawal_requests")
     .select("*, freelancer:freelancer_profiles(id, user_id, available_balance)")
     .eq("id", withdrawalId)
@@ -1341,35 +1341,12 @@ export async function processAdminWithdrawal(
 
   if (!before) throw new Error("Withdrawal request not found");
 
-  const updates: any = {
-    status: action,
-    admin_notes: notes || null,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (action === "completed" || action === "approved") {
-    updates.processed_at = new Date().toISOString();
-  }
-
-  const { data: updated, error } = await adminClient
-    .from("withdrawal_requests")
-    .update(updates)
-    .eq("id", withdrawalId)
-    .select()
-    .single();
-
-  if (error) throw new Error(error.message);
-
-  // If rejected, refund the available_balance back to freelancer
-  if (action === "rejected" && before.freelancer?.id) {
-    await adminClient
-      .from("freelancer_profiles")
-      .update({
-        available_balance: Number(before.freelancer.available_balance || 0) + Number(before.amount || 0),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", before.freelancer.id);
-  }
+  const result = await WithdrawalService.processWithdrawalDecision(
+    withdrawalId,
+    action,
+    notes,
+    session.userId
+  );
 
   await logAdminAction({
     adminId: session.userId,
@@ -1377,12 +1354,118 @@ export async function processAdminWithdrawal(
     resourceType: "withdrawal_request",
     resourceId: withdrawalId,
     oldValues: { status: before.status, admin_notes: before.admin_notes },
-    newValues: updates,
+    newValues: { status: action, notes },
     notes,
   });
 
   revalidatePath("/super-admin/finance");
-  return { success: true, updated };
+  return { success: true, updated: result };
+}
+
+export async function getAdminReconciliationReport(currency: string = "INR") {
+  await requireAdminPermission("finance:read");
+  const { ReconciliationService, validateCurrency } = await import("@/lib/financial");
+  const validatedCurrency = validateCurrency(currency);
+  const report = await ReconciliationService.generateReconciliationReport(validatedCurrency);
+  return { success: true, report };
+}
+
+export async function getAdminWalletsDirectory(page: number = 1, limit: number = 25) {
+  await requireAdminPermission("finance:read");
+  const adminClient = (await createAdminClient()) as any;
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
+
+  let wallets: any[] = [];
+  let total = 0;
+
+  try {
+    const { data, count, error } = await adminClient
+      .from("wallets")
+      .select("*, user:users(id, email, role)", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (!error && data) {
+      wallets = data;
+      total = count || 0;
+    }
+  } catch {
+    // ignore
+  }
+
+  // If wallets table is empty, synthesize directory from users and profiles
+  if (wallets.length === 0) {
+    const { data: users = [], count: uCount } = await adminClient
+      .from("users")
+      .select("id, email, role, freelancer_profiles(available_balance, total_earned), client_profiles(total_spent)")
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    total = uCount || 0;
+    wallets = (users || []).map((u: any) => {
+      const fl = Array.isArray(u.freelancer_profiles) ? u.freelancer_profiles[0] : u.freelancer_profiles;
+      const cl = Array.isArray(u.client_profiles) ? u.client_profiles[0] : u.client_profiles;
+      return {
+        id: `synth-${u.id.slice(0, 8)}`,
+        user_id: u.id,
+        user: { id: u.id, email: u.email, role: u.role },
+        wallet_type: u.role === "freelancer" ? "freelancer" : "client",
+        currency: "INR",
+        available_balance: fl ? Number(fl.available_balance || 0) : 0,
+        total_earned: fl ? Number(fl.total_earned || 0) : 0,
+        total_spent: cl ? Number(cl.total_spent || 0) : 0,
+        is_frozen: false,
+      };
+    });
+  }
+
+  return {
+    wallets,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  };
+}
+
+export async function freezeUserWallet(userId: string, reason: string) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const { setWalletFreezeState } = await import("@/lib/financial");
+  await setWalletFreezeState(userId, true, reason, session.userId);
+  revalidatePath("/super-admin/finance");
+  return { success: true };
+}
+
+export async function unfreezeUserWallet(userId: string) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const { setWalletFreezeState } = await import("@/lib/financial");
+  await setWalletFreezeState(userId, false, "Administrative unfreeze", session.userId);
+  revalidatePath("/super-admin/finance");
+  return { success: true };
+}
+
+export async function processAdminRefund(milestoneId: string, clientId: string, reason: string) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const { RefundService } = await import("@/lib/financial");
+  const refund = await RefundService.refundMilestoneFunds({
+    milestoneId,
+    clientId,
+    reason,
+    adminId: session.userId,
+  });
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "PROCESS_REFUND",
+    resourceType: "milestone",
+    resourceId: milestoneId,
+    newValues: refund,
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/finance");
+  return { success: true, refund };
 }
 
 // ==========================================

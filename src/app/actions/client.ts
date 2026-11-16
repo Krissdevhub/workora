@@ -763,23 +763,85 @@ export async function approveMilestone(milestoneId: string) {
 
   if (updateErr) throw new Error(updateErr.message);
 
-  // 3. Record transaction in financial ledger
-  const refId = `TX-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(7).toUpperCase()}`;
-  await adminClient.from("transactions").insert({
-    reference_id: refId,
-    type: "project_payment",
-    status: "completed",
-    amount: milestone.amount,
-    currency: milestone.currency || "USD",
-    description: `Approved Milestone Payment: "${milestone.title}" for contract "${milestone.contracts.title}"`,
-    from_user_id: user.id,
-    contract_id: milestone.contract_id,
-    milestone_id: milestone.id,
+  // 3. Double-entry Financial Settlement (5% Workora commission, 95% Freelancer Net Take-Home)
+  const {
+    calculatePlatformCommission,
+    executeLedgerTransaction,
+    syncWalletBalances,
+    getOrCreateWallet,
+    DEFAULT_CURRENCY,
+  } = await import("@/lib/financial");
+
+  const currency = (milestone.currency || DEFAULT_CURRENCY) as import("@/lib/financial").SupportedCurrency;
+  const commission = calculatePlatformCommission(Number(milestone.amount), currency);
+  const netEarnings = commission.netFreelancerAmount;
+  const platformFee = commission.platformCommissionAmount;
+
+  const { data: flProfile } = await adminClient
+    .from("freelancer_profiles")
+    .select("id, user_id, available_balance, total_earned")
+    .eq("id", milestone.contracts.freelancer_id)
+    .maybeSingle();
+
+  const flUserId = flProfile?.user_id || milestone.contracts.freelancer_id;
+
+  // Execute double-entry settlement transaction:
+  // Debit milestone_escrow (100%), Credit freelancer_wallet (95%), Credit platform_revenue (5%)
+  const refId = `SETTLE-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+  const ledgerResult = await executeLedgerTransaction({
+    referenceId: refId,
+    type: "milestone_settlement",
+    description: `Approved Milestone Settlement: "${milestone.title}" (Contract: "${milestone.contracts.title}")`,
+    currency,
+    fromUserId: user.id,
+    toUserId: flUserId,
+    contractId: milestone.contract_id,
+    milestoneId: milestone.id,
     metadata: {
       client_company: clientProfile.company_name,
-      invoice_number: `INV-2026-${Date.now().toString().slice(-4)}`,
+      gross_amount: commission.grossAmount,
+      commission_rate: commission.commissionRate,
+      platform_fee: platformFee,
+      net_freelancer_earnings: netEarnings,
       approved_by_client_id: clientProfile.id,
     },
+    entries: [
+      {
+        accountType: "milestone_escrow",
+        accountId: milestone.id,
+        entryType: "debit",
+        amount: Number(milestone.amount),
+        currency,
+        description: `Escrow release for approved milestone "${milestone.title}"`,
+      },
+      {
+        accountType: "freelancer_wallet",
+        accountId: flUserId,
+        entryType: "credit",
+        amount: netEarnings,
+        currency,
+        description: `Freelancer net earnings (95% take-home)`,
+      },
+      {
+        accountType: "platform_revenue",
+        accountId: "workora_treasury",
+        entryType: "credit",
+        amount: platformFee,
+        currency,
+        description: `Workora platform commission (5%)`,
+      },
+    ],
+  });
+
+  // Record commission record in commission_records table
+  await adminClient.from("commission_records").insert({
+    transaction_id: ledgerResult.transactionId,
+    contract_id: milestone.contract_id,
+    gross_amount: commission.grossAmount,
+    commission_rate: commission.commissionRate,
+    commission_amount: platformFee,
+    freelancer_amount: netEarnings,
+    currency,
   });
 
   // 4. Update client total spent
@@ -789,72 +851,14 @@ export async function approveMilestone(milestoneId: string) {
     .update({ total_spent: newSpent, updated_at: new Date().toISOString() })
     .eq("id", clientProfile.id);
 
-  // 4b. Credit Freelancer Balance & Financial Ledger (Net 95% take-home)
-  const netEarnings = Number(milestone.amount) * 0.95;
-  const platformFee = Number(milestone.amount) * 0.05;
-
-  const { data: flProfile } = await adminClient
-    .from("freelancer_profiles")
-    .select("id, user_id, available_balance, total_earned")
-    .eq("id", milestone.contracts.freelancer_id)
-    .maybeSingle();
-
+  // 4b. Sync Freelancer Wallet & Profile
   if (flProfile) {
     const updatedBalance = Number(flProfile.available_balance || 0) + netEarnings;
     const updatedEarned = Number(flProfile.total_earned || 0) + netEarnings;
 
-    await adminClient
-      .from("freelancer_profiles")
-      .update({
-        available_balance: updatedBalance,
-        total_earned: updatedEarned,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", flProfile.id);
-
-    // Record freelancer earning in transactions
-    const { data: earnTx } = await adminClient.from("transactions").insert({
-      reference_id: `EARN-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(7).toUpperCase()}`,
-      type: "freelancer_earning",
-      status: "completed",
-      amount: netEarnings,
-      currency: milestone.currency || "USD",
-      description: `Net Milestone Settlement (95% take-home): "${milestone.title}"`,
-      from_user_id: user.id,
-      to_user_id: flProfile.user_id,
-      contract_id: milestone.contract_id,
-      milestone_id: milestone.id,
-      metadata: {
-        gross_amount: milestone.amount,
-        commission_rate: 0.05,
-        commission_deduction: platformFee,
-      },
-    }).select().single();
-
-    // Record in commission_records table
-    if (earnTx?.id) {
-      await adminClient.from("commission_records").insert({
-        transaction_id: earnTx.id,
-        contract_id: milestone.contract_id,
-        gross_amount: Number(milestone.amount),
-        commission_rate: 0.05,
-        commission_amount: platformFee,
-        freelancer_amount: netEarnings,
-        currency: milestone.currency || "USD",
-      });
-
-      // Record in ledger_entries table
-      await adminClient.from("ledger_entries").insert({
-        transaction_id: earnTx.id,
-        account_type: "freelancer",
-        account_id: flProfile.user_id,
-        entry_type: "credit",
-        amount: netEarnings,
-        currency: milestone.currency || "USD",
-        balance_after: updatedBalance,
-        description: `Milestone settlement: "${milestone.title}"`,
-      });
-    }
+    await syncWalletBalances(flProfile.user_id, "freelancer", updatedBalance, currency, {
+      earned: updatedEarned,
+    });
   }
 
   // 5. Notify Freelancer

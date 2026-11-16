@@ -19,6 +19,9 @@ import {
   Building2,
   Inbox,
   Loader2,
+  PlusCircle,
+  CreditCard,
+  AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,44 +29,67 @@ import {
   requestFreelancerWithdrawal,
 } from "@/app/actions/payments";
 import { MIN_WITHDRAWAL_THRESHOLD } from "@/lib/payments";
+import { BankAccountModal } from "./BankAccountModal";
+import { getCurrencySymbol } from "@/lib/currency";
 
 export default function FreelancerEarningsPage() {
   const [loading, setLoading] = React.useState(true);
   const [withdrawModalOpen, setWithdrawModalOpen] = React.useState(false);
+  const [bankModalOpen, setBankModalOpen] = React.useState(false);
   const [withdrawAmount, setWithdrawAmount] = React.useState("");
   const [payoutMethod, setPayoutMethod] = React.useState("bank_wire");
+  const [selectedBankId, setSelectedBankId] = React.useState("");
   const [accountNumber, setAccountNumber] = React.useState("");
   const [processing, setProcessing] = React.useState(false);
 
   const [availableBalance, setAvailableBalance] = React.useState(0);
+  const [pendingBalance, setPendingBalance] = React.useState(0);
   const [totalEarned, setTotalEarned] = React.useState(0);
-  const [currency, setCurrency] = React.useState("USD");
+  const [currency, setCurrency] = React.useState("INR");
+  const [isFrozen, setIsFrozen] = React.useState(false);
   const [transactions, setTransactions] = React.useState<any[]>([]);
+  const [withdrawalRequests, setWithdrawalRequests] = React.useState<any[]>([]);
+  const [bankAccounts, setBankAccounts] = React.useState<any[]>([]);
 
-  React.useEffect(() => {
-    async function loadData() {
-      try {
-        const res = await getFreelancerEarningsData();
-        if (res.data) {
-          setAvailableBalance(res.data.availableBalance || 0);
-          setTotalEarned(res.data.totalEarned || 0);
-          setCurrency(res.data.currency || "USD");
-          setTransactions(res.data.transactions || []);
-          if (res.data.availableBalance > 0) {
-            setWithdrawAmount(res.data.availableBalance.toFixed(2));
-          }
+  const loadData = React.useCallback(async () => {
+    try {
+      const res = await getFreelancerEarningsData();
+      if (res.data) {
+        setAvailableBalance(res.data.availableBalance || 0);
+        setPendingBalance(res.data.pendingBalance || 0);
+        setTotalEarned(res.data.totalEarned || 0);
+        setCurrency(res.data.currency || "INR");
+        setIsFrozen(Boolean(res.data.isFrozen));
+        setTransactions(res.data.transactions || []);
+        setWithdrawalRequests(res.data.withdrawalRequests || []);
+        setBankAccounts(res.data.bankAccounts || []);
+
+        if (res.data.bankAccounts && res.data.bankAccounts.length > 0) {
+          const defaultAcc: any = res.data.bankAccounts.find((b: any) => b.isDefault || b.is_default) || res.data.bankAccounts[0];
+          setSelectedBankId(defaultAcc.id);
+          setAccountNumber(defaultAcc.accountNumberLast4 || defaultAcc.account_number_last4 || "");
         }
-      } catch (err) {
-        console.error("Failed to load earnings:", err);
-      } finally {
-        setLoading(false);
+
+        if (res.data.availableBalance > 0) {
+          setWithdrawAmount(res.data.availableBalance.toFixed(2));
+        }
       }
+    } catch (err) {
+      console.error("Failed to load earnings:", err);
+    } finally {
+      setLoading(false);
     }
-    loadData();
   }, []);
 
+  React.useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const currencySym = getCurrencySymbol(currency);
+  const minThreshold = currency === "INR" ? 500 : (MIN_WITHDRAWAL_THRESHOLD || 20);
+
   // Compute calculated metrics
-  const isWithdrawable = availableBalance >= (MIN_WITHDRAWAL_THRESHOLD || 20);
+  const isWithdrawable = availableBalance >= minThreshold && !isFrozen;
   const grossSettlements = totalEarned > 0 ? totalEarned / 0.95 : 0;
   const platformFeesPaid = totalEarned > 0 ? grossSettlements - totalEarned : 0;
   const savingsVsOtherPlatforms = grossSettlements * 0.15; // 20% - 5% = 15% savings
@@ -78,14 +104,29 @@ export default function FreelancerEarningsPage() {
     if (!isWithdrawable) return;
 
     const amountNum = parseFloat(withdrawAmount);
-    if (isNaN(amountNum) || amountNum < MIN_WITHDRAWAL_THRESHOLD) {
-      toast.error(`Minimum withdrawal amount is $${MIN_WITHDRAWAL_THRESHOLD}.00 USD.`);
+    if (isNaN(amountNum) || amountNum < minThreshold) {
+      toast.error(`Minimum withdrawal amount is ${currencySym}${minThreshold}.00 ${currency}.`);
       return;
     }
     if (amountNum > availableBalance) {
       toast.error(
-        `Amount exceeds net available balance of $${availableBalance.toFixed(2)}`
+        `Amount exceeds net available balance of ${currencySym}${availableBalance.toFixed(2)}`
       );
+      return;
+    }
+
+    let finalAccNum = accountNumber;
+    if (selectedBankId) {
+      const bAcc: any = bankAccounts.find((b) => b.id === selectedBankId);
+      if (bAcc) {
+        const bName = bAcc.bankName || bAcc.bank_name || "Bank";
+        const bLast4 = bAcc.accountNumberLast4 || bAcc.account_number_last4 || "0000";
+        finalAccNum = `${bName} (••••${bLast4})`;
+      }
+    }
+
+    if (!finalAccNum) {
+      toast.error("Please enter or select a destination payout bank account.");
       return;
     }
 
@@ -94,7 +135,8 @@ export default function FreelancerEarningsPage() {
       const res = await requestFreelancerWithdrawal(
         amountNum,
         payoutMethod,
-        accountNumber
+        finalAccNum,
+        selectedBankId || undefined
       );
       if (res.error) {
         toast.error(res.error);
@@ -103,25 +145,11 @@ export default function FreelancerEarningsPage() {
       }
 
       setAvailableBalance(res.newBalance || 0);
-      setTransactions((prev) => [
-        {
-          id: res.refId,
-          reference_id: res.refId,
-          created_at: new Date().toISOString(),
-          description: `Disbursement: ${
-            payoutMethod === "bank_wire" ? "SWIFT/ACH Wire" : "Digital Payout"
-          } to ...${accountNumber.slice(-4) || "8821"}`,
-          amount: amountNum,
-          currency: currency,
-          type: "withdrawal",
-          status: "processing",
-        },
-        ...prev,
-      ]);
       setWithdrawModalOpen(false);
       toast.success(
-        `Withdrawal request ${res.refId} submitted! Funds queued for disbursement.`
+        `Withdrawal request ${res.refId} submitted! Funds queued for disbursal.`
       );
+      await loadData();
     } catch (err: any) {
       toast.error(err?.message || "Failed to process withdrawal.");
     } finally {
@@ -140,6 +168,13 @@ export default function FreelancerEarningsPage() {
 
   return (
     <div className="space-y-8">
+      {/* Bank Account Linking Modal */}
+      <BankAccountModal
+        isOpen={bankModalOpen}
+        onClose={() => setBankModalOpen(false)}
+        onSuccess={loadData}
+      />
+
       {/* Withdraw Modal */}
       {withdrawModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -167,17 +202,17 @@ export default function FreelancerEarningsPage() {
                     Withdrawal Amount ({currency})
                   </label>
                   <span className="text-[11px] text-gray-500 font-medium">
-                    Min: ${MIN_WITHDRAWAL_THRESHOLD}.00 • Max: ${availableBalance.toFixed(2)}
+                    Min: {currencySym}{minThreshold}.00 • Max: {currencySym}{availableBalance.toFixed(2)}
                   </span>
                 </div>
                 <div className="relative">
                   <span className="absolute left-3 top-2.5 text-xs text-gray-500 font-bold">
-                    $
+                    {currencySym}
                   </span>
                   <input
                     type="number"
                     step="0.01"
-                    min={MIN_WITHDRAWAL_THRESHOLD}
+                    min={minThreshold}
                     max={availableBalance}
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
@@ -197,31 +232,70 @@ export default function FreelancerEarningsPage() {
                   className="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
                 >
                   <option value="bank_wire">
-                    Direct Bank Wire / ACH (Global SWIFT)
+                    Direct Bank Transfer / NEFT / RTGS / IMPS
                   </option>
-                  <option value="stripe_connect">Stripe Express Payout</option>
+                  <option value="upi">Instant UPI Payout</option>
                   <option value="crypto">USDC / USDT Stablecoin Direct</option>
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Account Number / IBAN / Wallet Address
-                </label>
-                <input
-                  type="text"
-                  value={accountNumber}
-                  onChange={(e) => setAccountNumber(e.target.value)}
-                  placeholder="e.g. US4298102938102381 or 0x..."
-                  className="w-full text-xs border border-gray-200 rounded-lg p-2.5 font-mono focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
-                  required
-                />
-              </div>
+              {bankAccounts.length > 0 ? (
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-semibold text-gray-700">
+                      Destination Bank Account
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setBankModalOpen(true)}
+                      className="text-[11px] text-blue-700 font-semibold hover:underline"
+                    >
+                      + Add New Bank
+                    </button>
+                  </div>
+                  <select
+                    value={selectedBankId}
+                    onChange={(e) => {
+                      setSelectedBankId(e.target.value);
+                      const b: any = bankAccounts.find((x) => x.id === e.target.value);
+                      if (b) setAccountNumber(b.accountNumberLast4 || b.account_number_last4 || "");
+                    }}
+                    className="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 font-medium"
+                  >
+                    {bankAccounts.map((b: any) => (
+                      <option key={b.id} value={b.id}>
+                        {b.bankName || b.bank_name} (••••{b.accountNumberLast4 || b.account_number_last4}) — {b.accountHolderName || b.account_holder_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-semibold text-gray-700">
+                      Account Number / IBAN / UPI ID
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setBankModalOpen(true)}
+                      className="text-[11px] text-blue-700 font-semibold hover:underline"
+                    >
+                      Link Bank Account
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={accountNumber}
+                    onChange={(e) => setAccountNumber(e.target.value)}
+                    placeholder="e.g. 50100492817281 or yourname@okaxis"
+                    className="w-full text-xs border border-gray-200 rounded-lg p-2.5 font-mono focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                    required
+                  />
+                </div>
+              )}
 
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 text-[11px] text-blue-900 leading-relaxed">
-                Workora processes payouts daily at 00:00 UTC. Standard wire arrival
-                time is 1–2 business days. Flat 5% platform take-rate with 0% extra
-                wire fees.
+                Workora processes payouts daily at 00:00 UTC. Bank transfer arrival time is usually within 1–2 business days. Flat 5% platform take-rate with 0% extra wire fees.
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -242,7 +316,7 @@ export default function FreelancerEarningsPage() {
                       <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
                     </>
                   ) : (
-                    `Confirm Withdrawal ($${parseFloat(
+                    `Confirm Withdrawal (${currencySym}${parseFloat(
                       withdrawAmount || "0"
                     ).toFixed(2)})`
                   )}
@@ -256,6 +330,16 @@ export default function FreelancerEarningsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E3DC]">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-xs uppercase tracking-wider text-slate-500 font-mono font-medium">
+              Freelancer Finance
+            </span>
+            {isFrozen && (
+              <span className="px-2 py-0.5 rounded text-[10px] bg-rose-100 text-rose-800 border border-rose-300 font-bold flex items-center gap-1">
+                <Lock className="w-3 h-3" /> Payouts Restricted
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1A1915]">
             Earnings &amp; Financial Ledger
           </h1>
@@ -266,6 +350,15 @@ export default function FreelancerEarningsPage() {
 
         <div className="flex flex-col sm:items-end gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBankModalOpen(true)}
+              className="px-3 py-1.5 text-xs font-semibold text-[#1B3A6B] bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Building2 className="h-3.5 w-3.5 text-[#1B3A6B]" />
+              Link Bank Account
+            </button>
+
             <Link
               href="/dashboard/freelancer/earnings/invoices"
               className="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-[#E5E3DC] rounded-lg hover:bg-gray-50 flex items-center gap-1.5 transition-colors"
@@ -273,14 +366,16 @@ export default function FreelancerEarningsPage() {
               <FileText className="h-3.5 w-3.5 text-[#1B3A6B]" /> Tax Invoices
             </Link>
             <Badge variant="blue" size="md">
-              Multi-Currency Ledger ({currency})
+              {currency} Ledger
             </Badge>
             <button
               type="button"
               onClick={handleOpenWithdrawModal}
               disabled={!isWithdrawable}
               title={
-                !isWithdrawable
+                isFrozen
+                  ? "Wallet is temporarily frozen. Contact support."
+                  : !isWithdrawable
                   ? "No withdrawable balance available."
                   : "Withdraw funds to verified payout method"
               }
@@ -298,10 +393,14 @@ export default function FreelancerEarningsPage() {
           {!isWithdrawable && (
             <p className="text-[11px] text-gray-500 font-medium flex items-center gap-1">
               <AlertCircle className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-              <span>No withdrawable balance available.</span>
+              <span>
+                {isFrozen
+                  ? "Payouts frozen by admin audit."
+                  : "No withdrawable balance available."}
+              </span>
               <span className="text-gray-400 font-normal">
-                {availableBalance > 0
-                  ? `(Min. threshold $${MIN_WITHDRAWAL_THRESHOLD}.00)`
+                {availableBalance > 0 && !isFrozen
+                  ? `(Min. threshold ${currencySym}${minThreshold}.00)`
                   : ""}
               </span>
             </p>
@@ -316,11 +415,11 @@ export default function FreelancerEarningsPage() {
             Net Available Ledger Balance
           </span>
           <span
-            className={`text-3xl font-black ${
+            className={`text-3xl font-black font-mono ${
               isWithdrawable ? "text-[#1A7A4A]" : "text-gray-900"
             }`}
           >
-            ${availableBalance.toFixed(2)}
+            {currencySym}{availableBalance.toFixed(2)}
           </span>
           <div className="text-[11px] mt-1">
             {isWithdrawable ? (
@@ -330,7 +429,7 @@ export default function FreelancerEarningsPage() {
             ) : (
               <span className="text-gray-500 font-medium flex items-center gap-1">
                 <AlertCircle className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                No withdrawable balance available.
+                {isFrozen ? "Wallet frozen" : "Below minimum withdrawal limit"}
               </span>
             )}
           </div>
@@ -340,8 +439,8 @@ export default function FreelancerEarningsPage() {
           <span className="text-xs font-semibold text-[#7A7670] block mb-1">
             Gross Contract Settlements
           </span>
-          <span className="text-3xl font-black text-[#1A1915]">
-            ${grossSettlements.toFixed(2)}
+          <span className="text-3xl font-black font-mono text-[#1A1915]">
+            {currencySym}{grossSettlements.toFixed(2)}
           </span>
           <span className="text-[11px] text-[#7A7670] block mt-1">
             Approved client milestone value
@@ -352,16 +451,145 @@ export default function FreelancerEarningsPage() {
           <span className="text-xs font-semibold text-[#7A7670] block mb-1">
             Total Platform Fees Paid (5%)
           </span>
-          <span className="text-3xl font-black text-[#1B3A6B]">
-            ${platformFeesPaid.toFixed(2)}
+          <span className="text-3xl font-black font-mono text-[#1B3A6B]">
+            {currencySym}{platformFeesPaid.toFixed(2)}
           </span>
           <span className="text-[11px] text-[#1A7A4A] block mt-1 font-semibold">
             {savingsVsOtherPlatforms > 0
-              ? `Saved vs. 20% platforms: $${savingsVsOtherPlatforms.toFixed(2)}`
+              ? `Saved vs. 20% platforms: ${currencySym}${savingsVsOtherPlatforms.toFixed(2)}`
               : "Standard 5% Workora commission rate"}
           </span>
         </div>
       </div>
+
+      {/* Linked Bank Accounts Card */}
+      <div className="card bg-white border border-[#E5E3DC] p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E5E3DC]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#1B3A6B] flex items-center justify-center">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-[#1A1915]">
+                Verified Payout Bank Accounts
+              </h3>
+              <p className="text-xs text-[#7A7670]">
+                Beneficiary bank accounts linked to your Workora profile for withdrawal processing
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setBankModalOpen(true)}
+            className="text-xs font-semibold text-[#1B3A6B] border-blue-200 hover:bg-blue-50"
+          >
+            <PlusCircle className="w-3.5 h-3.5 mr-1" /> Link Another Account
+          </Button>
+        </div>
+
+        {bankAccounts.length === 0 ? (
+          <div className="py-6 text-center text-xs text-gray-500">
+            No bank account linked yet. Link your bank account for faster automated withdrawal approvals.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {bankAccounts.map((b: any) => (
+              <div
+                key={b.id}
+                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-start justify-between"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-xs text-slate-900">{b.bankName || b.bank_name}</span>
+                    {(b.isDefault || b.is_default) && (
+                      <span className="text-[9px] font-mono px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded font-bold">
+                        Primary
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs font-mono text-slate-600">
+                    Account: •••• {b.accountNumberLast4 || b.account_number_last4}
+                  </p>
+                  <p className="text-[11px] text-slate-400 font-mono">
+                    IFSC: {b.ifscCode || b.ifsc_code} • {b.accountHolderName || b.account_holder_name}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <ShieldCheck className="w-3 h-3 text-emerald-600" /> Verified
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Payout History Table (if any withdrawal requests exist) */}
+      {withdrawalRequests.length > 0 && (
+        <div className="card bg-white border border-[#E5E3DC] shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-[#E5E3DC] flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-[#1A1915]">
+                Disbursement &amp; Withdrawal Queue
+              </h2>
+              <p className="text-xs text-[#7A7670]">
+                Status of all submitted payout requests through banking rails
+              </p>
+            </div>
+            <Badge variant="blue">Automated Disbursal</Badge>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="table-workora">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Payment Rail</th>
+                  <th>Account</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {withdrawalRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="font-mono text-xs text-[#1B3A6B] font-semibold">
+                      {req.id?.slice(0, 12)}...
+                    </td>
+                    <td className="text-xs text-[#7A7670]">
+                      {new Date(req.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="font-bold text-xs text-slate-900 font-mono">
+                      {currencySym}{Number(req.amount).toFixed(2)} {req.currency}
+                    </td>
+                    <td className="text-xs uppercase font-mono text-slate-600">
+                      {req.payment_method?.replace("_", " ") || "Bank Wire"}
+                    </td>
+                    <td className="text-xs font-mono text-slate-500">
+                      {req.payout_address || "Verified Bank"}
+                    </td>
+                    <td>
+                      <Badge
+                        variant={
+                          req.status === "completed" || req.status === "approved"
+                            ? "green"
+                            : req.status === "rejected"
+                            ? "red"
+                            : "amber"
+                        }
+                        size="sm"
+                        className="capitalize"
+                      >
+                        {req.status}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Regulatory & Payment Provider Notice */}
       <div className="card p-5 bg-[#FEF9F0] border border-[#F5D99A] text-xs text-[#7A5A1A] space-y-2">
@@ -443,12 +671,12 @@ export default function FreelancerEarningsPage() {
                         </div>
                       </td>
                       <td
-                        className={`font-bold text-xs ${
+                        className={`font-bold text-xs font-mono ${
                           isCredit ? "text-[#1A7A4A]" : "text-[#1A1915]"
                         }`}
                       >
-                        {isCredit ? "+" : "-"}${Number(entry.amount || 0).toFixed(2)}{" "}
-                        {entry.currency || "USD"}
+                        {isCredit ? "+" : "-"}{currencySym}{Number(entry.amount || 0).toFixed(2)}{" "}
+                        {entry.currency || currency}
                       </td>
                       <td>
                         <Badge variant="neutral" size="sm" className="capitalize">
