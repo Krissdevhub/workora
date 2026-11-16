@@ -137,6 +137,7 @@ export default async function ClientBillingPage() {
         availableBalance={wallet.availableBalance}
         reservedEscrow={wallet.reservedBalance || activeEscrowAmount}
         totalDeposited={wallet.totalDeposited}
+        totalPlatformFees={(wallet as any).totalPlatformFees || 0}
         totalSpent={wallet.totalSpent || totalSpent}
         currency={wallet.currency || preferredCurrency}
         isFrozen={wallet.isFrozen}
@@ -387,6 +388,82 @@ export default async function ClientBillingPage() {
           </div>
         )}
       </div>
+
+      {/* Top-Up Requests Queue */}
+      {walletRes.data?.depositOrders && walletRes.data.depositOrders.length > 0 && (
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+              <h3 className="text-base font-bold text-gray-900">
+                Wallet Top-Up Requests &amp; Verification
+              </h3>
+              <p className="text-xs text-gray-500">
+                Status of manual UPI submissions and payment orders
+              </p>
+            </div>
+            <span className="text-xs font-mono font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg">
+              Manual UPI &amp; Gateways
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase">
+                  <th className="py-3 px-4">Order Ref</th>
+                  <th className="py-3 px-4">Deposit Amount</th>
+                  <th className="py-3 px-4">Platform Fee (5%)</th>
+                  <th className="py-3 px-4">Net Wallet Credit</th>
+                  <th className="py-3 px-4">UTR Number</th>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-xs">
+                {walletRes.data.depositOrders.map((ord: any) => (
+                  <tr key={ord.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#1B3A6B]">
+                      {ord.order_reference}
+                    </td>
+                    <td className="py-3.5 px-4 font-bold text-gray-900 font-mono">
+                      ₹{Number(ord.amount).toFixed(2)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-amber-600 font-semibold">
+                      -₹{Number(ord.fee_amount || Math.round(ord.amount * 0.05)).toFixed(2)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600">
+                      +₹{Number(ord.net_amount || (ord.amount * 0.95)).toFixed(2)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-slate-500">
+                      {ord.utr_number || "Awaiting UTR"}
+                    </td>
+                    <td className="py-3.5 px-4 text-gray-500 whitespace-nowrap">
+                      {new Date(ord.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        ord.status === "verified" || ord.status === "paid"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : ord.status === "pending_verification"
+                          ? "bg-amber-50 text-amber-700 border border-amber-200"
+                          : ord.status === "rejected"
+                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          : "bg-blue-50 text-blue-700 border border-blue-200"
+                      }`}>
+                        {ord.status === "verified" || ord.status === "paid"
+                          ? "Verified & Credited"
+                          : ord.status === "pending_verification"
+                          ? "Pending Audit"
+                          : ord.status.replace("_", " ")}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

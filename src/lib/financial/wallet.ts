@@ -44,6 +44,7 @@ export async function getOrCreateWallet(
         totalWithdrawn: Number(existingWallet.total_withdrawn || 0),
         totalEarned: Number(existingWallet.total_earned || 0),
         totalSpent: Number(existingWallet.total_spent || 0),
+        totalPlatformFees: Number(existingWallet.total_platform_fees || 0),
         isFrozen: Boolean(existingWallet.is_frozen),
         freezeReason: existingWallet.freeze_reason,
         createdAt: existingWallet.created_at,
@@ -183,7 +184,15 @@ export async function syncWalletBalances(
   walletType: "client" | "freelancer",
   newAvailable: number,
   currency: SupportedCurrency = DEFAULT_CURRENCY,
-  additionalUpdates: { reserved?: number; pending?: number; earned?: number; spent?: number; withdrawn?: number } = {}
+  additionalUpdates: {
+    reserved?: number;
+    pending?: number;
+    earned?: number;
+    spent?: number;
+    withdrawn?: number;
+    deposited?: number;
+    platformFees?: number;
+  } = {}
 ) {
   const adminClient = (await createAdminClient()) as any;
 
@@ -198,6 +207,8 @@ export async function syncWalletBalances(
         ...(additionalUpdates.earned !== undefined && { total_earned: additionalUpdates.earned }),
         ...(additionalUpdates.spent !== undefined && { total_spent: additionalUpdates.spent }),
         ...(additionalUpdates.withdrawn !== undefined && { total_withdrawn: additionalUpdates.withdrawn }),
+        ...(additionalUpdates.deposited !== undefined && { total_deposited: additionalUpdates.deposited }),
+        ...(additionalUpdates.platformFees !== undefined && { total_platform_fees: additionalUpdates.platformFees }),
         updated_at: new Date().toISOString(),
       })
       .eq("user_id", userId)

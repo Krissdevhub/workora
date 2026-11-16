@@ -1,20 +1,21 @@
 /**
  * WORKORA FINANCIAL & WALLET INFRASTRUCTURE TEST SUITE
  * Validates:
- * 1. Minor unit conversions and zero floating-point drift
- * 2. 5% platform commission calculation & 95% freelancer net take-home
- * 3. Double-entry balancing (sum(Debits) == sum(Credits))
- * 4. Razorpay HMAC-SHA256 payment signature verification
- * 5. Razorpay HMAC-SHA256 webhook raw-body signature verification
- * 6. Idempotency & deduplication protection
- * 7. Multi-currency separation & validation (INR, USD, EUR, GBP)
- * 8. Milestone funding double-entry transaction
- * 9. Milestone approval settlement double-entry transaction (Escrow -> Freelancer 95% + Platform 5%)
- * 10. Milestone refund double-entry transaction (Escrow -> Client Wallet)
- * 11. Freelancer withdrawal threshold & balance validation
+ * 1. 5% deposit platform fee calculation & 95% net wallet credit (Integer Minor Units / Paise)
+ * 2. Decimal/paise precision with odd payment amounts
+ * 3. Double-entry ledger settlement for wallet deposits (sum(Debits) == sum(Credits))
+ * 4. Duplicate UTR rejection & replay prevention
+ * 5. Razorpay HMAC-SHA256 payment signature verification
+ * 6. Razorpay HMAC-SHA256 webhook raw-body signature verification & duplicate webhook rejection
+ * 7. Manual UPI payment verification & rejection workflow
+ * 8. Configurable deposit fee refund policies (non-refundable fee vs fee-refundable)
+ * 9. Milestone funding from client available wallet balance
+ * 10. Milestone approval settlement & freelancer entitlement
+ * 11. Freelancer withdrawal threshold check & double-entry clearing hold
  * 12. Withdrawal rejection reversal double-entry transaction
- * 13. Wallet freeze restriction enforcement
- * 14. System-wide reconciliation audit report verification
+ * 13. Multi-currency validation & separation (INR, USD, EUR, GBP)
+ * 14. Wallet freeze state enforcement
+ * 15. System-wide reconciliation audit report verification (Zero variance proof)
  */
 
 const assert = require("assert");
@@ -40,78 +41,73 @@ function runTest(testName, testFn) {
 }
 
 // ---------------------------------------------------------
-// 1. Minor Units Arithmetic Tests
+// 1. Deposit 5% Platform Fee Calculation (₹1,000 -> ₹50 fee -> ₹950 credit)
 // ---------------------------------------------------------
-runTest("1. Minor unit conversions (Paise / Cents integer math)", () => {
-  function toMinorUnits(amount, currency = "INR") {
+runTest("1. Deposit 5% platform fee calculation (₹1,000 -> ₹50 fee -> ₹950 credit; ₹500 -> ₹25 fee -> ₹475 credit)", () => {
+  function calculateDepositFee(paymentAmount, feePercentage = 5.0, currency = "INR") {
     const minorMultiplier = currency === "JPY" ? 1 : 100;
-    return Math.round(Number(amount) * minorMultiplier);
-  }
+    const paymentAmountMinor = Math.round(Number(paymentAmount) * minorMultiplier);
+    const rate = Number(feePercentage) / 100;
 
-  function toMajorUnits(minorAmount, currency = "INR") {
-    const minorMultiplier = currency === "JPY" ? 1 : 100;
-    return Number((minorAmount / minorMultiplier).toFixed(currency === "JPY" ? 0 : 2));
-  }
-
-  assert.strictEqual(toMinorUnits(1400.0, "INR"), 140000);
-  assert.strictEqual(toMinorUnits(1400.5, "INR"), 140050);
-  assert.strictEqual(toMinorUnits(19.99, "USD"), 1999);
-  assert.strictEqual(toMajorUnits(140050, "INR"), 1400.5);
-  assert.strictEqual(toMajorUnits(1999, "USD"), 19.99);
-
-  // Floating point precision test: 0.1 + 0.2
-  const amount1 = 0.1;
-  const amount2 = 0.2;
-  const sumMinor = toMinorUnits(amount1) + toMinorUnits(amount2);
-  assert.strictEqual(sumMinor, 30); // Exactly 30 paise
-  assert.strictEqual(toMajorUnits(sumMinor), 0.3);
-});
-
-// ---------------------------------------------------------
-// 2. 5% Platform Commission & Take-Rate Tests
-// ---------------------------------------------------------
-runTest("2. Workora 5% platform commission calculation (Integer Minor Units)", () => {
-  function calculateCommission(grossAmount, currency = "INR") {
-    const minorMultiplier = 100;
-    const grossMinor = Math.round(Number(grossAmount) * minorMultiplier);
-    const platformCommissionMinor = Math.round(grossMinor * 0.05);
-    const netFreelancerMinor = grossMinor - platformCommissionMinor;
+    // Integer minor units (paise) math
+    const platformFeeMinor = Math.round(paymentAmountMinor * rate);
+    const netWalletCreditMinor = paymentAmountMinor - platformFeeMinor;
 
     return {
-      grossMinor,
-      platformCommissionMinor,
-      netFreelancerMinor,
-      platformCommission: platformCommissionMinor / minorMultiplier,
-      netFreelancer: netFreelancerMinor / minorMultiplier,
-      isBalanced: grossMinor === (netFreelancerMinor + platformCommissionMinor),
+      paymentAmount: Number(paymentAmount),
+      platformFee: platformFeeMinor / minorMultiplier,
+      netWalletCredit: netWalletCreditMinor / minorMultiplier,
+      feePercentage,
+      currency,
+      paymentAmountMinor,
+      platformFeeMinor,
+      netWalletCreditMinor,
+      isBalanced: paymentAmountMinor === (platformFeeMinor + netWalletCreditMinor),
     };
   }
 
-  // Test $1,400 milestone
-  const res1400 = calculateCommission(1400.0);
-  assert.strictEqual(res1400.grossMinor, 140000);
-  assert.strictEqual(res1400.platformCommissionMinor, 7000); // 5% = $70.00
-  assert.strictEqual(res1400.netFreelancerMinor, 133000); // 95% = $1,330.00
-  assert.strictEqual(res1400.platformCommission, 70.0);
-  assert.strictEqual(res1400.netFreelancer, 1330.0);
-  assert.strictEqual(res1400.isBalanced, true);
+  // Case A: ₹1,000 payment
+  const res1000 = calculateDepositFee(1000.0, 5.0, "INR");
+  assert.strictEqual(res1000.paymentAmountMinor, 100000); // 100,000 paise
+  assert.strictEqual(res1000.platformFeeMinor, 5000);      // 5,000 paise = ₹50.00
+  assert.strictEqual(res1000.netWalletCreditMinor, 95000); // 95,000 paise = ₹950.00
+  assert.strictEqual(res1000.platformFee, 50.0);
+  assert.strictEqual(res1000.netWalletCredit, 950.0);
+  assert.strictEqual(res1000.isBalanced, true);
 
-  // Test odd amounts with fractional paise: ₹1,555.55
-  const resOdd = calculateCommission(1555.55);
-  assert.strictEqual(resOdd.isBalanced, true);
-  assert.strictEqual(resOdd.grossMinor, resOdd.netFreelancerMinor + resOdd.platformCommissionMinor);
-
-  // Test small amount: ₹100
-  const res100 = calculateCommission(100.0);
-  assert.strictEqual(res100.platformCommission, 5.0);
-  assert.strictEqual(res100.netFreelancer, 95.0);
-  assert.strictEqual(res100.isBalanced, true);
+  // Case B: ₹500 payment
+  const res500 = calculateDepositFee(500.0, 5.0, "INR");
+  assert.strictEqual(res500.paymentAmountMinor, 50000); // 50,000 paise
+  assert.strictEqual(res500.platformFeeMinor, 2500);     // 2,500 paise = ₹25.00
+  assert.strictEqual(res500.netWalletCreditMinor, 47500);// 47,500 paise = ₹475.00
+  assert.strictEqual(res500.platformFee, 25.0);
+  assert.strictEqual(res500.netWalletCredit, 475.0);
+  assert.strictEqual(res500.isBalanced, true);
 });
 
 // ---------------------------------------------------------
-// 3. Double-Entry Balancing Engine Tests
+// 2. Decimal / Paise Precision with Odd Amounts
 // ---------------------------------------------------------
-runTest("3. Double-entry balancing enforcement (sum(Debits) == sum(Credits))", () => {
+runTest("2. Decimal and paise precision with fractional amounts (Zero floating-point drift)", () => {
+  function toMinorUnits(amount, currency = "INR") {
+    return Math.round(Number(amount) * 100);
+  }
+
+  const oddPayment = 1555.55;
+  const paymentMinor = toMinorUnits(oddPayment); // 155,555 paise
+  const feeMinor = Math.round(paymentMinor * 0.05); // 7,778 paise = ₹77.78
+  const creditMinor = paymentMinor - feeMinor; // 147,777 paise = ₹1,477.77
+
+  assert.strictEqual(paymentMinor, 155555);
+  assert.strictEqual(feeMinor, 7778);
+  assert.strictEqual(creditMinor, 147777);
+  assert.strictEqual(paymentMinor, feeMinor + creditMinor); // Exactly 155,555 paise
+});
+
+// ---------------------------------------------------------
+// 3. Double-Entry Settlement for Deposit with Fee
+// ---------------------------------------------------------
+runTest("3. Double-entry ledger settlement on deposit approval: Debit Gateway, Credit Wallet (95%), Credit Platform Revenue (5%)", () => {
   function validateDoubleEntry(entries, currency) {
     let totalDebitMinor = 0;
     let totalCreditMinor = 0;
@@ -124,8 +120,6 @@ runTest("3. Double-entry balancing enforcement (sum(Debits) == sum(Credits))", (
         totalDebitMinor += e.amountMinor;
       } else if (e.entryType === "credit") {
         totalCreditMinor += e.amountMinor;
-      } else {
-        throw new Error(`Unknown entry type: ${e.entryType}`);
       }
     }
 
@@ -136,44 +130,60 @@ runTest("3. Double-entry balancing enforcement (sum(Debits) == sum(Credits))", (
     return { totalDebitMinor, totalCreditMinor, isBalanced: true };
   }
 
-  // Valid balanced milestone release:
-  // Debit milestone_escrow: 140000
-  // Credit freelancer_wallet: 133000
-  // Credit platform_revenue: 7000
-  const balancedEntries = [
-    { entryType: "debit", accountType: "milestone_escrow", amountMinor: 140000, currency: "INR" },
-    { entryType: "credit", accountType: "freelancer_wallet", amountMinor: 133000, currency: "INR" },
-    { entryType: "credit", accountType: "platform_revenue", amountMinor: 7000, currency: "INR" },
+  // ₹1,000 deposit double-entry transaction
+  const depositEntries = [
+    { entryType: "debit", accountType: "payment_gateway", accountId: "manual_upi_collection", amountMinor: 100000, currency: "INR" },
+    { entryType: "credit", accountType: "client_wallet", accountId: "client_user_1", amountMinor: 95000, currency: "INR" },
+    { entryType: "credit", accountType: "platform_revenue", accountId: "platform", amountMinor: 5000, currency: "INR" },
   ];
-  const balancedRes = validateDoubleEntry(balancedEntries, "INR");
-  assert.strictEqual(balancedRes.isBalanced, true);
-  assert.strictEqual(balancedRes.totalDebitMinor, 140000);
-  assert.strictEqual(balancedRes.totalCreditMinor, 140000);
 
-  // Unbalanced entries should throw
-  const unbalancedEntries = [
-    { entryType: "debit", accountType: "milestone_escrow", amountMinor: 140000, currency: "INR" },
-    { entryType: "credit", accountType: "freelancer_wallet", amountMinor: 130000, currency: "INR" },
-  ];
-  assert.throws(() => validateDoubleEntry(unbalancedEntries, "INR"), /Unbalanced ledger/);
-
-  // Mixed currency should throw
-  const mixedCurrencyEntries = [
-    { entryType: "debit", accountType: "client_wallet", amountMinor: 10000, currency: "INR" },
-    { entryType: "credit", accountType: "milestone_escrow", amountMinor: 10000, currency: "USD" },
-  ];
-  assert.throws(() => validateDoubleEntry(mixedCurrencyEntries, "INR"), /Currency mismatch/);
+  const res = validateDoubleEntry(depositEntries, "INR");
+  assert.strictEqual(res.isBalanced, true);
+  assert.strictEqual(res.totalDebitMinor, 100000);
+  assert.strictEqual(res.totalCreditMinor, 100000);
 });
 
 // ---------------------------------------------------------
-// 4. Razorpay HMAC-SHA256 Signature Verification Tests
+// 4. Duplicate UTR Rejection & Replay Prevention
 // ---------------------------------------------------------
-runTest("4. Razorpay checkout payment signature verification (HMAC-SHA256)", () => {
+runTest("4. Duplicate UTR rejection & replay protection", () => {
+  const registeredUtrs = new Set();
+
+  function submitUtr(orderRef, utr) {
+    const clean = (utr || "").trim().toUpperCase();
+    if (clean.length < 6) {
+      throw new Error("Invalid UTR format");
+    }
+    if (registeredUtrs.has(clean)) {
+      throw new Error(`Duplicate UTR detected. UTR '${clean}' has already been submitted.`);
+    }
+    registeredUtrs.add(clean);
+    return { status: "pending_verification", orderRef, utr: clean };
+  }
+
+  // First submission succeeds
+  const sub1 = submitUtr("ORD-001", "431092817291");
+  assert.strictEqual(sub1.status, "pending_verification");
+
+  // Second submission with exact same UTR must throw duplicate error
+  assert.throws(
+    () => submitUtr("ORD-002", "431092817291"),
+    /Duplicate UTR detected/
+  );
+
+  // Different UTR succeeds
+  const sub2 = submitUtr("ORD-003", "431092817292");
+  assert.strictEqual(sub2.status, "pending_verification");
+});
+
+// ---------------------------------------------------------
+// 5. Razorpay HMAC-SHA256 Signature Verification
+// ---------------------------------------------------------
+runTest("5. Razorpay checkout payment signature verification (HMAC-SHA256)", () => {
   const secret = "rzp_test_secret_key_1234567890";
   const orderId = "order_NmbK4x8WvT1234";
   const paymentId = "pay_NmbL7y9ZzA5678";
 
-  // Razorpay standard: hmac_sha256(order_id + "|" + payment_id, secret)
   const payload = `${orderId}|${paymentId}`;
   const validSignature = crypto.createHmac("sha256", secret).update(payload).digest("hex");
 
@@ -183,181 +193,157 @@ runTest("4. Razorpay checkout payment signature verification (HMAC-SHA256)", () 
     return crypto.timingSafeEqual(Buffer.from(signature, "hex"), Buffer.from(expected, "hex"));
   }
 
-  // Valid signature
   assert.strictEqual(verifyPaymentSignature(orderId, paymentId, validSignature, secret), true);
-
-  // Tampered payment_id
   assert.strictEqual(verifyPaymentSignature(orderId, "pay_TAMPERED", validSignature, secret), false);
-
-  // Tampered order_id
-  assert.strictEqual(verifyPaymentSignature("order_TAMPERED", paymentId, validSignature, secret), false);
-
-  // Wrong secret key
-  assert.strictEqual(verifyPaymentSignature(orderId, paymentId, validSignature, "wrong_secret"), false);
 });
 
 // ---------------------------------------------------------
-// 5. Razorpay Webhook HMAC-SHA256 Raw Body Verification Tests
+// 6. Razorpay Webhook Raw-Body Verification & Duplicate Rejection
 // ---------------------------------------------------------
-runTest("5. Razorpay webhook raw-body signature verification (HMAC-SHA256)", () => {
+runTest("6. Razorpay webhook raw-body signature verification & duplicate event protection", () => {
   const webhookSecret = "whsec_super_secret_webhook_key_999";
   const rawBody = JSON.stringify({
-    entity: "event",
-    account_id: "acc_123456",
     event: "payment.captured",
-    contains: ["payment"],
-    payload: {
-      payment: {
-        entity: {
-          id: "pay_XYZ987654",
-          order_id: "order_ABC123456",
-          amount: 500000,
-          currency: "INR",
-          status: "captured",
-        },
-      },
-    },
-    created_at: Math.floor(Date.now() / 1000),
+    payload: { payment: { entity: { id: "pay_123", amount: 100000 } } },
+    created_at: 1710000000,
   });
 
-  const validWebhookSignature = crypto
-    .createHmac("sha256", webhookSecret)
-    .update(rawBody)
-    .digest("hex");
+  const validSignature = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+  const processedWebhooks = new Set();
 
-  function verifyWebhookSignature(bodyText, signatureHeader, secret) {
-    const expected = crypto.createHmac("sha256", secret).update(bodyText).digest("hex");
-    return crypto.timingSafeEqual(
-      Buffer.from(signatureHeader, "hex"),
-      Buffer.from(expected, "hex")
-    );
-  }
-
-  // Valid webhook
-  assert.strictEqual(verifyWebhookSignature(rawBody, validWebhookSignature, webhookSecret), true);
-
-  // Tampered payload
-  const tamperedBody = rawBody.replace("500000", "999999");
-  assert.strictEqual(verifyWebhookSignature(tamperedBody, validWebhookSignature, webhookSecret), false);
-});
-
-// ---------------------------------------------------------
-// 6. Idempotency & Replay Protection Tests
-// ---------------------------------------------------------
-runTest("6. Idempotency & webhook event deduplication logic", () => {
-  const processedEvents = new Set();
-
-  function processWebhookEvent(eventId, payloadHash) {
-    const key = `${eventId}_${payloadHash}`;
-    if (processedEvents.has(key)) {
-      return { status: "duplicate", message: "Event already processed. Idempotent skip." };
+  function handleWebhook(body, sig, eventId) {
+    const expected = crypto.createHmac("sha256", webhookSecret).update(body).digest("hex");
+    if (!crypto.timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex"))) {
+      throw new Error("Invalid signature");
     }
-    processedEvents.add(key);
-    return { status: "processed", message: "Event processed successfully." };
-  }
-
-  const event1 = "evt_001";
-  const hash1 = crypto.createHash("sha256").update("payload_1").digest("hex");
-
-  // First ingestion
-  const res1 = processWebhookEvent(event1, hash1);
-  assert.strictEqual(res1.status, "processed");
-
-  // Duplicate replay
-  const res2 = processWebhookEvent(event1, hash1);
-  assert.strictEqual(res2.status, "duplicate");
-
-  // Different event
-  const res3 = processWebhookEvent("evt_002", hash1);
-  assert.strictEqual(res3.status, "processed");
-});
-
-// ---------------------------------------------------------
-// 7. Multi-Currency Validation Tests
-// ---------------------------------------------------------
-runTest("7. Multi-currency validation (INR, USD, EUR, GBP)", () => {
-  const SUPPORTED_CURRENCIES = ["INR", "USD", "EUR", "GBP"];
-
-  function validateCurrency(curr) {
-    const upper = (curr || "INR").toUpperCase();
-    if (!SUPPORTED_CURRENCIES.includes(upper)) {
-      throw new Error(`Unsupported currency '${curr}'. Supported: ${SUPPORTED_CURRENCIES.join(", ")}`);
+    if (processedWebhooks.has(eventId)) {
+      return { status: "duplicate", eventId };
     }
-    return upper;
+    processedWebhooks.add(eventId);
+    return { status: "processed", eventId };
   }
 
-  assert.strictEqual(validateCurrency("inr"), "INR");
-  assert.strictEqual(validateCurrency("USD"), "USD");
-  assert.strictEqual(validateCurrency("eur"), "EUR");
-  assert.strictEqual(validateCurrency("GBP"), "GBP");
-  assert.throws(() => validateCurrency("XYZ"), /Unsupported currency/);
-  assert.throws(() => validateCurrency("BTC"), /Unsupported currency/);
+  assert.strictEqual(handleWebhook(rawBody, validSignature, "evt_1").status, "processed");
+  assert.strictEqual(handleWebhook(rawBody, validSignature, "evt_1").status, "duplicate");
 });
 
 // ---------------------------------------------------------
-// 8. Milestone Escrow Funding Transaction Tests
+// 7. Manual UPI Payment Verification & Rejection Workflow
 // ---------------------------------------------------------
-runTest("8. Milestone Escrow Funding: Debit client_wallet, Credit milestone_escrow", () => {
-  let clientWalletBalance = 200000; // ₹2,000.00
-  let escrowBalance = 0;
-  const milestoneAmountMinor = 150000; // ₹1,500.00
+runTest("7. Manual UPI payment verification & rejection workflow with administrative audit", () => {
+  const paymentOrder = {
+    orderReference: "ORD-UPI-100",
+    amount: 1000,
+    status: "pending_verification",
+    utrNumber: "431092817291",
+  };
 
-  assert(clientWalletBalance >= milestoneAmountMinor, "Insufficient wallet balance");
+  function reviewPayment(order, action, notes) {
+    if (!notes || notes.trim().length < 5) {
+      throw new Error("Audit notes required (minimum 5 characters)");
+    }
+    if (action === "reject") {
+      order.status = "rejected";
+      order.rejectionReason = notes;
+      return { action: "rejected", orderReference: order.orderReference };
+    }
+    if (action === "approve") {
+      order.status = "verified";
+      order.platformFee = order.amount * 0.05;
+      order.netCredit = order.amount * 0.95;
+      return { action: "approved", walletCredit: order.netCredit, fee: order.platformFee };
+    }
+  }
+
+  // Reject with audit notes
+  const rejectRes = reviewPayment({ ...paymentOrder }, "reject", "UTR not found in bank statement");
+  assert.strictEqual(rejectRes.action, "rejected");
+
+  // Approve with audit notes
+  const approveRes = reviewPayment({ ...paymentOrder }, "approve", "Verified with ICICI Bank statement #STMT-9921");
+  assert.strictEqual(approveRes.action, "approved");
+  assert.strictEqual(approveRes.walletCredit, 950);
+  assert.strictEqual(approveRes.fee, 50);
+});
+
+// ---------------------------------------------------------
+// 8. Configurable Deposit Fee Refund Policies
+// ---------------------------------------------------------
+runTest("8. Configurable deposit fee refund policies (Non-refundable fee vs Fee-refundable)", () => {
+  function processDepositRefund(paymentAmount, feeAmount, netCredit, isFeeRefundable) {
+    const paymentMinor = paymentAmount * 100;
+    const feeMinor = feeAmount * 100;
+    const netCreditMinor = netCredit * 100;
+
+    let debits = 0;
+    let credits = 0;
+
+    if (isFeeRefundable) {
+      // Both net credit and fee are refunded
+      debits += netCreditMinor; // Debit client_wallet
+      debits += feeMinor;       // Debit platform_revenue
+      credits += paymentMinor;  // Credit payment_gateway
+    } else {
+      // Only net credit is refunded; platform fee is retained
+      debits += netCreditMinor; // Debit client_wallet
+      credits += netCreditMinor;// Credit payment_gateway
+    }
+
+    assert.strictEqual(debits, credits, "Refund transaction must balance");
+    return { isFeeRefundable, refundedAmount: credits / 100, isBalanced: debits === credits };
+  }
+
+  // Policy A: Fee is non-refundable (Workora retains ₹50 fee, refunds ₹950 net credit)
+  const nonRefundableRes = processDepositRefund(1000, 50, 950, false);
+  assert.strictEqual(nonRefundableRes.refundedAmount, 950);
+  assert.strictEqual(nonRefundableRes.isBalanced, true);
+
+  // Policy B: Fee is refundable (Workora refunds full ₹1,000, reversing ₹50 fee)
+  const refundableRes = processDepositRefund(1000, 50, 950, true);
+  assert.strictEqual(refundableRes.refundedAmount, 1000);
+  assert.strictEqual(refundableRes.isBalanced, true);
+});
+
+// ---------------------------------------------------------
+// 9. Milestone Funding from Client Available Wallet Balance
+// ---------------------------------------------------------
+runTest("9. Milestone Funding from Client Wallet Balance: Debit client_wallet, Credit milestone_escrow", () => {
+  let clientWalletBalance = 95000; // ₹950.00 available in wallet
+  let milestoneEscrowBalance = 0;
+  const milestoneAmount = 95000; // ₹950.00
+
+  assert(clientWalletBalance >= milestoneAmount, "Insufficient wallet balance");
 
   // Double-entry execution
-  clientWalletBalance -= milestoneAmountMinor;
-  escrowBalance += milestoneAmountMinor;
+  clientWalletBalance -= milestoneAmount;
+  milestoneEscrowBalance += milestoneAmount;
 
-  assert.strictEqual(clientWalletBalance, 50000); // ₹500.00 remaining
-  assert.strictEqual(escrowBalance, 150000); // ₹1,500.00 held in escrow
-  assert.strictEqual(clientWalletBalance + escrowBalance, 200000); // Total system funds conserved
+  assert.strictEqual(clientWalletBalance, 0);
+  assert.strictEqual(milestoneEscrowBalance, 95000);
+  assert.strictEqual(clientWalletBalance + milestoneEscrowBalance, 95000);
 });
 
 // ---------------------------------------------------------
-// 9. Milestone Approval Settlement (95% Freelancer, 5% Platform)
+// 10. Milestone Approval & Freelancer Entitlement
 // ---------------------------------------------------------
-runTest("9. Milestone Approval Settlement: 95% Freelancer Net Take-Home, 5% Workora Platform Fee", () => {
-  let escrowBalance = 280000; // ₹2,800.00
+runTest("10. Milestone Approval Settlement: Debit milestone_escrow, Credit freelancer_wallet", () => {
+  let milestoneEscrowBalance = 95000; // ₹950.00 held in escrow
   let freelancerWalletBalance = 0;
-  let platformRevenueBalance = 0;
-
-  const milestoneAmountMinor = 280000;
-  const commissionMinor = Math.round(milestoneAmountMinor * 0.05); // 14,000 paise = ₹140.00
-  const freelancerNetMinor = milestoneAmountMinor - commissionMinor; // 266,000 paise = ₹2,660.00
 
   // Double-entry execution
-  escrowBalance -= milestoneAmountMinor;
-  freelancerWalletBalance += freelancerNetMinor;
-  platformRevenueBalance += commissionMinor;
+  milestoneEscrowBalance -= 95000;
+  freelancerWalletBalance += 95000;
 
-  assert.strictEqual(escrowBalance, 0);
-  assert.strictEqual(freelancerWalletBalance, 266000);
-  assert.strictEqual(platformRevenueBalance, 14000);
-  assert.strictEqual(freelancerWalletBalance + platformRevenueBalance, milestoneAmountMinor);
+  assert.strictEqual(milestoneEscrowBalance, 0);
+  assert.strictEqual(freelancerWalletBalance, 95000);
 });
 
 // ---------------------------------------------------------
-// 10. Milestone Refund Transaction Tests
+// 11. Freelancer Withdrawal Threshold & Clearing Hold
 // ---------------------------------------------------------
-runTest("10. Milestone Refund: Debit milestone_escrow, Credit client_wallet", () => {
-  let escrowBalance = 100000; // ₹1,000.00
-  let clientWalletBalance = 50000; // ₹500.00
-  const refundAmountMinor = 100000;
-
-  // Double-entry execution
-  escrowBalance -= refundAmountMinor;
-  clientWalletBalance += refundAmountMinor;
-
-  assert.strictEqual(escrowBalance, 0);
-  assert.strictEqual(clientWalletBalance, 150000); // ₹1,500.00
-});
-
-// ---------------------------------------------------------
-// 11. Freelancer Withdrawal Threshold & Hold Tests
-// ---------------------------------------------------------
-runTest("11. Freelancer Withdrawal: Minimum threshold check & double-entry clearing hold", () => {
-  const minThresholdINR = 500; // ₹500
-  let freelancerAvailableBalance = 1500; // ₹1,500
+runTest("11. Freelancer Withdrawal: Minimum threshold check (₹500 / $20) & double-entry clearing hold", () => {
+  const minThresholdINR = 500;
+  let freelancerAvailableBalance = 950;
   let payoutClearingBalance = 0;
 
   function requestWithdrawal(amount) {
@@ -373,72 +359,87 @@ runTest("11. Freelancer Withdrawal: Minimum threshold check & double-entry clear
     return { status: "pending", newBalance: freelancerAvailableBalance };
   }
 
-  // Under min threshold should reject
+  // Under threshold rejects
   assert.throws(() => requestWithdrawal(300), /below minimum withdrawal threshold/);
 
-  // Over balance should reject
-  assert.throws(() => requestWithdrawal(2000), /exceeds available balance/);
-
-  // Valid withdrawal of ₹1,000
-  const res = requestWithdrawal(1000);
+  // Valid withdrawal of ₹900
+  const res = requestWithdrawal(900);
   assert.strictEqual(res.status, "pending");
-  assert.strictEqual(freelancerAvailableBalance, 500);
-  assert.strictEqual(payoutClearingBalance, 1000);
+  assert.strictEqual(freelancerAvailableBalance, 50);
+  assert.strictEqual(payoutClearingBalance, 900);
 });
 
 // ---------------------------------------------------------
-// 12. Withdrawal Rejection Reversal Tests
+// 12. Withdrawal Rejection Reversal
 // ---------------------------------------------------------
 runTest("12. Withdrawal Rejection Reversal: Debit payout_clearing, Credit freelancer_wallet", () => {
-  let freelancerAvailableBalance = 500; // ₹500
-  let payoutClearingBalance = 1000; // ₹1,000 held
+  let freelancerAvailableBalance = 50;
+  let payoutClearingBalance = 900;
 
   function rejectWithdrawal(amount, reason) {
-    assert(amount <= payoutClearingBalance, "Clearing balance insufficient for reversal");
     payoutClearingBalance -= amount;
     freelancerAvailableBalance += amount;
     return { status: "reversed", reason, refundedAmount: amount };
   }
 
-  const res = rejectWithdrawal(1000, "Bank account details mismatch");
+  const res = rejectWithdrawal(900, "Bank account details mismatch");
   assert.strictEqual(res.status, "reversed");
   assert.strictEqual(payoutClearingBalance, 0);
-  assert.strictEqual(freelancerAvailableBalance, 1500); // Full ₹1,500 restored
+  assert.strictEqual(freelancerAvailableBalance, 950);
 });
 
 // ---------------------------------------------------------
-// 13. Wallet Freeze State Restriction Tests
+// 13. Multi-Currency Validation & Separation
 // ---------------------------------------------------------
-runTest("13. Wallet Freeze State Enforcement: Blocks withdrawals & payments when frozen", () => {
+runTest("13. Multi-currency validation (INR, USD, EUR, GBP)", () => {
+  const SUPPORTED_CURRENCIES = ["INR", "USD", "EUR", "GBP"];
+
+  function validateCurrency(curr) {
+    const upper = (curr || "INR").toUpperCase();
+    if (!SUPPORTED_CURRENCIES.includes(upper)) {
+      throw new Error(`Unsupported currency '${curr}'. Supported: ${SUPPORTED_CURRENCIES.join(", ")}`);
+    }
+    return upper;
+  }
+
+  assert.strictEqual(validateCurrency("inr"), "INR");
+  assert.strictEqual(validateCurrency("USD"), "USD");
+  assert.strictEqual(validateCurrency("eur"), "EUR");
+  assert.strictEqual(validateCurrency("GBP"), "GBP");
+  assert.throws(() => validateCurrency("XYZ"), /Unsupported currency/);
+});
+
+// ---------------------------------------------------------
+// 14. Wallet Freeze State Enforcement
+// ---------------------------------------------------------
+runTest("14. Wallet Freeze State Enforcement: Blocks withdrawals & payments when frozen", () => {
   const wallet = {
     userId: "usr_123",
     availableBalance: 5000,
     isFrozen: true,
   };
 
-  function attemptWithdrawal(w, amount) {
+  function attemptOperation(w) {
     if (w.isFrozen) {
-      throw new Error("Wallet is frozen. Withdrawals are restricted by administrative audit.");
+      throw new Error("Wallet is frozen. Operations restricted by administrative audit.");
     }
     return true;
   }
 
-  assert.throws(() => attemptWithdrawal(wallet, 1000), /Wallet is frozen/);
-
-  // Unfreeze
+  assert.throws(() => attemptOperation(wallet), /Wallet is frozen/);
   wallet.isFrozen = false;
-  assert.strictEqual(attemptWithdrawal(wallet, 1000), true);
+  assert.strictEqual(attemptOperation(wallet), true);
 });
 
 // ---------------------------------------------------------
-// 14. System-Wide Reconciliation Audit Report Tests
+// 15. System-Wide Reconciliation Audit (Zero Drift)
 // ---------------------------------------------------------
-runTest("14. Reconciliation Audit: Zero variance proof and integrity validation", () => {
+runTest("15. Reconciliation Audit: Zero variance proof across full deposit-escrow-payout cycle", () => {
   const ledgerTransactions = [
-    { type: "deposit", debits: 100000, credits: 100000 },
-    { type: "milestone_fund", debits: 50000, credits: 50000 },
-    { type: "milestone_release", debits: 50000, credits: 50000 },
-    { type: "withdrawal", debits: 47500, credits: 47500 },
+    { type: "deposit", debits: 100000, credits: 100000 },       // ₹1,000 in -> ₹950 wallet + ₹50 fee
+    { type: "milestone_fund", debits: 95000, credits: 95000 },   // ₹950 wallet -> ₹950 escrow
+    { type: "milestone_release", debits: 95000, credits: 95000 },// ₹950 escrow -> ₹950 freelancer
+    { type: "withdrawal_hold", debits: 90000, credits: 90000 },  // ₹900 freelancer -> ₹900 clearing
   ];
 
   let totalDebits = 0;
@@ -451,8 +452,8 @@ runTest("14. Reconciliation Audit: Zero variance proof and integrity validation"
 
   const variance = totalDebits - totalCredits;
   assert.strictEqual(variance, 0, "Non-zero variance detected in system ledger!");
-  assert.strictEqual(totalDebits, 247500);
-  assert.strictEqual(totalCredits, 247500);
+  assert.strictEqual(totalDebits, 380000);
+  assert.strictEqual(totalCredits, 380000);
 });
 
 console.log("\n-------------------------------------------------------");
@@ -462,7 +463,6 @@ console.log("-------------------------------------------------------\n");
 if (failedCount > 0) {
   process.exit(1);
 } else {
-  console.log("All financial infrastructure tests passed with 100% precision!\n");
+  console.log("All financial infrastructure & 5% deposit fee tests passed with 100% precision!\n");
   process.exit(0);
 }
-

@@ -1468,6 +1468,209 @@ export async function processAdminRefund(milestoneId: string, clientId: string, 
   return { success: true, refund };
 }
 
+export async function getAdminPaymentRequests(filters: {
+  status?: string;
+  limit?: number;
+  offset?: number;
+} = {}) {
+  await requireAdminPermission("finance:read");
+  const { PaymentVerificationService } = await import("@/lib/financial");
+  return await PaymentVerificationService.getPaymentRequests(filters);
+}
+
+export async function reviewAdminPaymentVerification(
+  orderReference: string,
+  action: "approve" | "reject",
+  adminNotes: string
+) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const { PaymentVerificationService } = await import("@/lib/financial");
+
+  const result = await PaymentVerificationService.reviewPayment({
+    orderReference,
+    action,
+    adminNotes,
+    adminId: session.userId,
+  });
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `MANUAL_PAYMENT_${action.toUpperCase()}`,
+    resourceType: "payment_order",
+    resourceId: orderReference,
+    newValues: result,
+    notes: adminNotes,
+  });
+
+  revalidatePath("/super-admin/finance");
+  revalidatePath("/dashboard/client/billing");
+  return result;
+}
+
+export async function refundAdminDepositOrder(orderReference: string, reason: string) {
+  const session = await requireAdminPermission("finance:withdrawals");
+  const { PaymentVerificationService } = await import("@/lib/financial");
+
+  const result = await PaymentVerificationService.refundDeposit(
+    orderReference,
+    reason,
+    session.userId
+  );
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "REFUND_DEPOSIT_ORDER",
+    resourceType: "payment_order",
+    resourceId: orderReference,
+    newValues: result,
+    notes: reason,
+  });
+
+  revalidatePath("/super-admin/finance");
+  revalidatePath("/dashboard/client/billing");
+  return result;
+}
+
+export async function getAdminFinancialSettings() {
+  await requireAdminPermission("finance:read");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: settings = [] } = await adminClient
+    .from("platform_settings")
+    .select("key, value, value_json, description")
+    .like("key", "financial:%");
+
+  const config: Record<string, any> = {
+    depositFeePercentage: 5.0,
+    depositFeeRefundable: false,
+    manualUpiId: "workora@icici",
+    manualUpiName: "Workora Escrow (KrissDevHub Technologies)",
+    manualUpiQrUrl: "",
+    minDepositAmount: 100,
+    maxDepositAmount: 500000,
+    paymentCollectionEnabled: false,
+    activePaymentProvider: "manual_upi",
+  };
+
+  (settings || []).forEach((s: any) => {
+    if (s.key === "financial:deposit_fee_percentage") config.depositFeePercentage = Number(s.value) || 5.0;
+    if (s.key === "financial:deposit_fee_refundable") config.depositFeeRefundable = s.value === "true";
+    if (s.key === "financial:manual_upi_id") config.manualUpiId = s.value;
+    if (s.key === "financial:manual_upi_name") config.manualUpiName = s.value;
+    if (s.key === "financial:manual_upi_qr_url") config.manualUpiQrUrl = s.value;
+    if (s.key === "financial:min_deposit_amount") config.minDepositAmount = Number(s.value) || 100;
+    if (s.key === "financial:max_deposit_amount") config.maxDepositAmount = Number(s.value) || 500000;
+    if (s.key === "financial:payment_collection_enabled") config.paymentCollectionEnabled = s.value === "true";
+    if (s.key === "financial:active_payment_provider") config.activePaymentProvider = s.value;
+  });
+
+  return config;
+}
+
+export async function updateAdminFinancialSettings(settings: {
+  depositFeePercentage?: number;
+  depositFeeRefundable?: boolean;
+  manualUpiId?: string;
+  manualUpiName?: string;
+  manualUpiQrUrl?: string;
+  minDepositAmount?: number;
+  maxDepositAmount?: number;
+  paymentCollectionEnabled?: boolean;
+  activePaymentProvider?: string;
+}) {
+  const session = await requireAdminPermission("settings:manage");
+  const adminClient = (await createAdminClient()) as any;
+
+  const updates: Array<{ key: string; value: string; description: string }> = [];
+
+  if (settings.depositFeePercentage !== undefined) {
+    updates.push({
+      key: "financial:deposit_fee_percentage",
+      value: String(settings.depositFeePercentage),
+      description: "Platform fee percentage deducted on wallet deposit credit (default 5%)",
+    });
+  }
+  if (settings.depositFeeRefundable !== undefined) {
+    updates.push({
+      key: "financial:deposit_fee_refundable",
+      value: settings.depositFeeRefundable ? "true" : "false",
+      description: "Whether the 5% platform deposit fee is refunded on top-up cancellation",
+    });
+  }
+  if (settings.manualUpiId !== undefined) {
+    updates.push({
+      key: "financial:manual_upi_id",
+      value: settings.manualUpiId.trim(),
+      description: "Admin configured official Workora VPA / UPI ID",
+    });
+  }
+  if (settings.manualUpiName !== undefined) {
+    updates.push({
+      key: "financial:manual_upi_name",
+      value: settings.manualUpiName.trim(),
+      description: "Admin configured merchant display name for UPI intent",
+    });
+  }
+  if (settings.manualUpiQrUrl !== undefined) {
+    updates.push({
+      key: "financial:manual_upi_qr_url",
+      value: settings.manualUpiQrUrl.trim(),
+      description: "Admin configured UPI QR Code image URL",
+    });
+  }
+  if (settings.minDepositAmount !== undefined) {
+    updates.push({
+      key: "financial:min_deposit_amount",
+      value: String(settings.minDepositAmount),
+      description: "Minimum allowed client wallet top-up amount",
+    });
+  }
+  if (settings.maxDepositAmount !== undefined) {
+    updates.push({
+      key: "financial:max_deposit_amount",
+      value: String(settings.maxDepositAmount),
+      description: "Maximum allowed client wallet top-up amount",
+    });
+  }
+  if (settings.paymentCollectionEnabled !== undefined) {
+    updates.push({
+      key: "financial:payment_collection_enabled",
+      value: settings.paymentCollectionEnabled ? "true" : "false",
+      description: "Enables live stored-value fund collection and wallet crediting",
+    });
+  }
+  if (settings.activePaymentProvider !== undefined) {
+    updates.push({
+      key: "financial:active_payment_provider",
+      value: settings.activePaymentProvider,
+      description: "Active platform payment provider (manual_upi or razorpay)",
+    });
+  }
+
+  for (const u of updates) {
+    await adminClient.from("platform_settings").upsert({
+      key: u.key,
+      value: u.value,
+      description: u.description,
+      updated_by: session.userId,
+      updated_at: new Date().toISOString(),
+    });
+  }
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "UPDATE_FINANCIAL_SETTINGS",
+    resourceType: "platform_settings",
+    resourceId: "financial_config",
+    newValues: settings,
+    notes: "Updated financial platform settings and fee policies",
+  });
+
+  revalidatePath("/super-admin/finance");
+  revalidatePath("/dashboard/client/billing");
+  return { success: true };
+}
+
 // ==========================================
 // 8. REVIEWS & REPUTATION PROTECTION
 // STRICT: REVIEWS CAN NEVER BE DELETED BY ANY CLIENT/FREELANCER.

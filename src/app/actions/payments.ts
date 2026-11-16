@@ -5,6 +5,8 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import {
   WithdrawalService,
   PaymentOrderService,
+  PaymentVerificationService,
+  manualUPIProvider,
   getOrCreateWallet,
   syncWalletBalances,
   executeLedgerTransaction,
@@ -151,15 +153,32 @@ export async function getClientWalletData() {
     });
   }
 
+  // Fetch recent top-up payment orders
+  let depositOrders: any[] = [];
+  try {
+    const { data: dOrders } = await adminClient
+      .from("payment_orders")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("order_type", "wallet_deposit")
+      .order("created_at", { ascending: false })
+      .limit(10);
+    depositOrders = dOrders || [];
+  } catch {
+    // ignore
+  }
+
   return {
     error: null,
     data: {
       availableBalance: wallet.availableBalance,
       reservedBalance: activeEscrow,
       totalDeposited: wallet.totalDeposited,
+      totalPlatformFees: wallet.totalPlatformFees || 0,
       totalSpent: wallet.totalSpent,
       currency,
       transactions: transactions || [],
+      depositOrders,
       activeContractsCount: activeContractsList.filter((c: any) => c.status === "active").length,
       isProviderEnabled: razorpayProvider.isEnabled,
       isProviderConfigured: razorpayProvider.isConfigured,
@@ -224,6 +243,7 @@ export async function createPaymentOrder(input: {
   milestoneId?: string;
   contractId?: string;
   currency?: SupportedCurrency;
+  provider?: "manual_upi" | "razorpay";
 }) {
   const supabase = (await createClient()) as any;
   const {
@@ -240,6 +260,7 @@ export async function createPaymentOrder(input: {
       orderType: input.orderType,
       amount: input.amount,
       currency: input.currency || DEFAULT_CURRENCY,
+      provider: input.provider || "manual_upi",
       milestoneId: input.milestoneId,
       contractId: input.contractId,
     });
@@ -247,6 +268,52 @@ export async function createPaymentOrder(input: {
     return { error: null, data: order };
   } catch (err: any) {
     return { error: err.message || "Failed to create payment order." };
+  }
+}
+
+/**
+ * Submits bank UTR and optional screenshot for client manual UPI deposit verification
+ */
+export async function submitUtrVerification(input: {
+  orderReference: string;
+  utrNumber: string;
+  screenshotUrl?: string;
+  clientNotes?: string;
+}) {
+  const supabase = (await createClient()) as any;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Authentication required to submit payment verification." };
+  }
+
+  try {
+    const res = await PaymentVerificationService.submitVerification({
+      orderReference: input.orderReference,
+      utrNumber: input.utrNumber,
+      screenshotUrl: input.screenshotUrl,
+      clientNotes: input.clientNotes,
+      userId: user.id,
+    });
+
+    revalidatePath("/dashboard/client/billing");
+    return { error: null, data: res };
+  } catch (err: any) {
+    return { error: err.message || "Failed to submit UTR verification." };
+  }
+}
+
+/**
+ * Retrieves manual UPI configuration details (UPI ID, QR URL, limits, etc.)
+ */
+export async function getManualUpiConfigAction() {
+  try {
+    const config = await manualUPIProvider.getUpiConfig();
+    return { error: null, data: config };
+  } catch (err: any) {
+    return { error: err.message, data: null };
   }
 }
 

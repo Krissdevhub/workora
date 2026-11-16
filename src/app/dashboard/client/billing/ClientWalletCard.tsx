@@ -11,6 +11,7 @@ interface ClientWalletCardProps {
   availableBalance: number;
   reservedEscrow: number;
   totalDeposited: number;
+  totalPlatformFees?: number;
   totalSpent: number;
   currency: string;
   isFrozen?: boolean;
@@ -20,6 +21,7 @@ export function ClientWalletCard({
   availableBalance,
   reservedEscrow,
   totalDeposited,
+  totalPlatformFees = 0,
   totalSpent,
   currency = "INR",
   isFrozen = false,
@@ -59,7 +61,7 @@ export function ClientWalletCard({
             <Button
               onClick={() => setModalOpen(true)}
               size="sm"
-              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm px-4 py-2"
+              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm px-4 py-2 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               Add Funds to Wallet
@@ -67,8 +69,8 @@ export function ClientWalletCard({
           </div>
         </div>
 
-        {/* 4 Financial Sub-metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+        {/* 5 Financial Sub-metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 pt-6">
           <div>
             <span className="text-[11px] font-medium text-blue-200/80 uppercase tracking-wider block">
               Available Cash Balance
@@ -79,7 +81,7 @@ export function ClientWalletCard({
               </span>
             </div>
             <span className="text-[10px] text-emerald-400 font-medium block mt-0.5">
-              Ready for milestone funding
+              Net funds ready to deploy
             </span>
           </div>
 
@@ -94,13 +96,13 @@ export function ClientWalletCard({
             </div>
             <span className="text-[10px] text-blue-200/70 font-medium flex items-center gap-1 mt-0.5">
               <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              Locked until milestone approval
+              Locked in active milestones
             </span>
           </div>
 
           <div>
             <span className="text-[11px] font-medium text-blue-200/80 uppercase tracking-wider block">
-              Total Deposited
+              Total Deposits
             </span>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-xl sm:text-2xl font-bold font-mono text-slate-300">
@@ -108,13 +110,27 @@ export function ClientWalletCard({
               </span>
             </div>
             <span className="text-[10px] text-slate-400 font-medium block mt-0.5">
-              Lifetime inbound transfers
+              Gross inbound transfers
             </span>
           </div>
 
           <div>
             <span className="text-[11px] font-medium text-blue-200/80 uppercase tracking-wider block">
-              Total Released & Spent
+              Platform Fees Paid (5%)
+            </span>
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-xl sm:text-2xl font-bold font-mono text-amber-300">
+                {currencySym} {totalPlatformFees.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+            </div>
+            <span className="text-[10px] text-amber-200/70 font-medium block mt-0.5">
+              5% top-up fee retained
+            </span>
+          </div>
+
+          <div>
+            <span className="text-[11px] font-medium text-blue-200/80 uppercase tracking-wider block">
+              Total Spent
             </span>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-xl sm:text-2xl font-bold font-mono text-slate-300">
@@ -122,7 +138,7 @@ export function ClientWalletCard({
               </span>
             </div>
             <span className="text-[10px] text-slate-400 font-medium block mt-0.5">
-              Settled to freelancers (net 95%)
+              Released to freelancers
             </span>
           </div>
         </div>

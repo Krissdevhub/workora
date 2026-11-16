@@ -73,6 +73,7 @@ export interface WalletRecord {
   totalWithdrawn: number;
   totalEarned: number;
   totalSpent: number;
+  totalPlatformFees?: number;
   isFrozen: boolean;
   freezeReason?: string | null;
   createdAt: string;
@@ -102,7 +103,27 @@ export interface PaymentOrderRecord {
   currency: SupportedCurrency;
   provider: string;
   providerOrderId?: string;
-  status: "created" | "attempted" | "paid" | "failed" | "cancelled" | "expired";
+  status:
+    | "created"
+    | "attempted"
+    | "pending_verification"
+    | "verified"
+    | "paid"
+    | "rejected"
+    | "failed"
+    | "cancelled"
+    | "expired"
+    | "refunded";
+  feeAmount?: number;
+  feeMinor?: number;
+  netAmount?: number;
+  netMinor?: number;
+  utrNumber?: string | null;
+  screenshotUrl?: string | null;
+  verificationNotes?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  rejectionReason?: string | null;
   milestoneId?: string | null;
   contractId?: string | null;
   idempotencyKey?: string;
@@ -110,6 +131,29 @@ export interface PaymentOrderRecord {
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DepositFeeCalculationResult {
+  paymentAmount: number;
+  platformFee: number;
+  netWalletCredit: number;
+  feePercentage: number;
+  currency: SupportedCurrency;
+  paymentAmountMinor: number;
+  platformFeeMinor: number;
+  netWalletCreditMinor: number;
+  isBalanced: boolean;
+}
+
+export interface ManualUpiConfig {
+  upiId: string;
+  recipientName: string;
+  qrCodeUrl?: string;
+  minDeposit: number;
+  maxDeposit: number;
+  feePercentage: number;
+  feeRefundable: boolean;
+  isCollectionEnabled: boolean;
 }
 
 export interface RefundRecord {

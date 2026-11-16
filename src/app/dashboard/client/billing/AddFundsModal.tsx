@@ -22,9 +22,14 @@ import {
   CheckCircle2,
   ArrowRight,
   Info,
+  Copy,
+  Check,
+  ExternalLink,
+  Clock,
+  Send,
 } from "lucide-react";
 import { toast } from "sonner";
-import { createPaymentOrder } from "@/app/actions/payments";
+import { createPaymentOrder, submitUtrVerification } from "@/app/actions/payments";
 import { getCurrencySymbol } from "@/lib/currency";
 
 interface AddFundsModalProps {
@@ -43,15 +48,28 @@ export function AddFundsModal({
   onSuccess,
 }: AddFundsModalProps) {
   const isINR = currency === "INR";
-  const defaultPresets = isINR ? [1000, 2500, 5000, 10000] : [50, 100, 250, 500];
+  const defaultPresets = isINR ? [500, 1000, 2500, 5000] : [25, 50, 100, 250];
 
   const [amount, setAmount] = React.useState<string>(String(defaultPresets[1]));
-  const [paymentRail, setPaymentRail] = React.useState<"upi" | "card" | "netbanking" | "wire">("upi");
+  const [selectedProvider, setSelectedProvider] = React.useState<"manual_upi" | "razorpay">("manual_upi");
   const [loading, setLoading] = React.useState(false);
   const [createdOrder, setCreatedOrder] = React.useState<any | null>(null);
 
+  // Verification form state
+  const [utrNumber, setUtrNumber] = React.useState("");
+  const [screenshotUrl, setScreenshotUrl] = React.useState("");
+  const [clientNotes, setClientNotes] = React.useState("");
+  const [submittingUtr, setSubmittingUtr] = React.useState(false);
+  const [verificationSubmitted, setVerificationSubmitted] = React.useState(false);
+  const [copiedUpi, setCopiedUpi] = React.useState(false);
+
   const numericAmount = parseFloat(amount) || 0;
   const currencySym = getCurrencySymbol(currency);
+
+  // Exact 5% platform fee calculation
+  const platformFeePercentage = 5.0;
+  const platformFeeAmount = Math.round(numericAmount * 0.05 * 100) / 100;
+  const netWalletCreditAmount = Math.max(0, Math.round((numericAmount - platformFeeAmount) * 100) / 100);
 
   const handleSelectPreset = (presetVal: number) => {
     setAmount(String(presetVal));
@@ -69,6 +87,7 @@ export function AddFundsModal({
         amount: numericAmount,
         orderType: "wallet_deposit",
         currency: currency as any,
+        provider: selectedProvider,
       });
 
       if (res.error) {
@@ -77,18 +96,71 @@ export function AddFundsModal({
       }
 
       setCreatedOrder(res.data);
-      toast.success(`Payment Order generated: ${res.data?.orderReference || "Created"}`);
+      toast.success(`Payment Request generated: ${res.data?.orderReference || "Created"}`);
     } catch (err: any) {
-      toast.error(err.message || "Failed to initialize payment gateway order.");
+      toast.error(err.message || "Failed to initialize payment request.");
     } finally {
       setLoading(false);
     }
   };
 
+  const handleCopyUpi = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedUpi(true);
+    toast.success("UPI ID copied to clipboard!");
+    setTimeout(() => setCopiedUpi(false), 2000);
+  };
+
+  const handleSubmitVerification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!createdOrder) return;
+
+    const cleanUtr = utrNumber.trim();
+    if (!cleanUtr || cleanUtr.length < 6) {
+      toast.error("Please enter a valid 12-digit UTR or bank reference number.");
+      return;
+    }
+
+    setSubmittingUtr(true);
+    try {
+      const res = await submitUtrVerification({
+        orderReference: createdOrder.orderReference,
+        utrNumber: cleanUtr,
+        screenshotUrl: screenshotUrl.trim() || undefined,
+        clientNotes: clientNotes.trim() || undefined,
+      });
+
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
+
+      setVerificationSubmitted(true);
+      toast.success("Payment details submitted! Queued for Super Admin bank audit.");
+      if (onSuccess) onSuccess();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to submit verification details.");
+    } finally {
+      setSubmittingUtr(false);
+    }
+  };
+
   const handleReset = () => {
     setCreatedOrder(null);
+    setUtrNumber("");
+    setScreenshotUrl("");
+    setClientNotes("");
+    setVerificationSubmitted(false);
     onClose();
   };
+
+  const upiIdToDisplay = createdOrder?.upiId || "workora@icici";
+  const upiIntentUrl = createdOrder?.upiIntentUrl;
+  const qrCodeImageUrl =
+    createdOrder?.qrCodeUrl ||
+    `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
+      upiIntentUrl || `upi://pay?pa=${upiIdToDisplay}&pn=Workora&am=${numericAmount}&cu=INR`
+    )}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleReset()}>
@@ -107,12 +179,13 @@ export function AddFundsModal({
             Add Funds to Client Wallet
           </DialogTitle>
           <DialogDescription className="text-xs text-blue-100/90 mt-1">
-            Deposited funds remain securely held in your Workora wallet to immediately fund milestones with 0-wait settlement.
+            Deposit cash into your Workora wallet to immediately fund milestones. 5% platform fee is deducted upon verified wallet credit.
           </DialogDescription>
         </div>
 
-        <div className="p-6 space-y-5">
-          {!createdOrder ? (
+        <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+          {/* STEP 1: AMOUNT INPUT & FEE CALCULATION */}
+          {!createdOrder && (
             <>
               {/* Current Balance Indicator */}
               <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
@@ -132,7 +205,7 @@ export function AddFundsModal({
               {/* Amount Input */}
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                  Select or Enter Deposit Amount ({currency})
+                  Deposit Amount ({currency})
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-2.5 text-sm font-bold text-slate-500">
@@ -156,7 +229,7 @@ export function AddFundsModal({
                       key={preset}
                       type="button"
                       onClick={() => handleSelectPreset(preset)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-lg border transition-all ${
+                      className={`px-3 py-1 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
                         numericAmount === preset
                           ? "bg-[#1B3A6B] text-white border-[#1B3A6B] shadow-xs"
                           : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
@@ -168,93 +241,75 @@ export function AddFundsModal({
                 </div>
               </div>
 
-              {/* Payment Rail Selector */}
+              {/* 5% PLATFORM FEE & NET CREDIT BREAKDOWN */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                <div className="flex justify-between text-slate-600">
+                  <span>Amount to Deposit:</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {currencySym}{numericAmount.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-amber-800">
+                  <span>Workora Platform Fee (5%):</span>
+                  <span className="font-mono font-bold text-amber-700">
+                    -{currencySym}{platformFeeAmount.toFixed(2)}
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline">
+                  <span className="font-bold text-slate-900">Net Wallet Credit:</span>
+                  <span className="text-base font-mono font-extrabold text-emerald-600">
+                    +{currencySym}{netWalletCreditAmount.toFixed(2)}
+                  </span>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1">
+                  Formula: <code>wallet_credit = payment_amount - 5% fee</code>. Minor units (paise) integer math with zero floating drift.
+                </p>
+              </div>
+
+              {/* Payment Method Selector */}
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">
                   Payment Method
                 </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-3 text-xs">
                   <button
                     type="button"
-                    onClick={() => setPaymentRail("upi")}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
-                      paymentRail === "upi"
-                        ? "border-[#1B3A6B] bg-blue-50/50 ring-1 ring-[#1B3A6B]"
+                    onClick={() => setSelectedProvider("manual_upi")}
+                    className={`p-3.5 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
+                      selectedProvider === "manual_upi"
+                        ? "border-[#1B3A6B] bg-blue-50/50 ring-2 ring-[#1B3A6B]"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
-                    <QrCode className="w-4 h-4 text-[#1B3A6B] shrink-0 mt-0.5" />
+                    <QrCode className="w-5 h-5 text-[#1B3A6B] shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-slate-900 block">UPI / QR Code</span>
-                      <span className="text-[11px] text-slate-500 block">Instant GPay / PhonePe / Paytm</span>
+                      <span className="font-bold text-slate-900 block">Manual UPI / QR</span>
+                      <span className="text-[11px] text-emerald-700 font-semibold block">Active Rail • Instant QR</span>
                     </div>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setPaymentRail("card")}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
-                      paymentRail === "card"
-                        ? "border-[#1B3A6B] bg-blue-50/50 ring-1 ring-[#1B3A6B]"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                    onClick={() => setSelectedProvider("razorpay")}
+                    className={`p-3.5 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
+                      selectedProvider === "razorpay"
+                        ? "border-[#1B3A6B] bg-blue-50/50 ring-2 ring-[#1B3A6B]"
+                        : "border-slate-200 bg-white hover:border-slate-300 opacity-80"
                     }`}
                   >
-                    <CreditCard className="w-4 h-4 text-[#1B3A6B] shrink-0 mt-0.5" />
+                    <CreditCard className="w-5 h-5 text-[#1B3A6B] shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-slate-900 block">Cards (Debit/Credit)</span>
-                      <span className="text-[11px] text-slate-500 block">Visa, Mastercard, RuPay</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentRail("netbanking")}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
-                      paymentRail === "netbanking"
-                        ? "border-[#1B3A6B] bg-blue-50/50 ring-1 ring-[#1B3A6B]"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                  >
-                    <Building className="w-4 h-4 text-[#1B3A6B] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-slate-900 block">Net Banking</span>
-                      <span className="text-[11px] text-slate-500 block">HDFC, ICICI, SBI, Axis, etc.</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentRail("wire")}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
-                      paymentRail === "wire"
-                        ? "border-[#1B3A6B] bg-blue-50/50 ring-1 ring-[#1B3A6B]"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                  >
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-slate-900 block">Bank Wire / Escrow</span>
-                      <span className="text-[11px] text-slate-500 block">RTGS/NEFT Corporate Wire</span>
+                      <span className="font-bold text-slate-900 block">Razorpay Gateway</span>
+                      <span className="text-[11px] text-amber-700 font-semibold block">Card / Netbanking (Sandbox)</span>
                     </div>
                   </button>
                 </div>
               </div>
 
-              {/* Provider Status Callout */}
-              <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <span className="font-bold block">Sandbox Onboarding Mode</span>
-                  <p className="text-[11px] text-amber-800 leading-relaxed">
-                    KrissDevHub Technologies Razorpay business activation is currently being finalized. Payment orders generate double-entry ledger references with zero actual card billing.
-                  </p>
-                </div>
-              </div>
-
-              {/* Submit Action */}
+              {/* Action Buttons */}
               <div className="pt-2 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-slate-500 block">Total Deposit</span>
+                  <span className="text-[11px] text-slate-500 block">Total to Pay</span>
                   <span className="text-base font-bold text-slate-900 font-mono">
                     {currencySym} {numericAmount.toFixed(2)}
                   </span>
@@ -269,16 +324,16 @@ export function AddFundsModal({
                     size="sm"
                     onClick={handleInitiateDeposit}
                     disabled={loading || numericAmount <= 0}
-                    className="bg-[#1B3A6B] hover:bg-[#142C52] text-white flex items-center gap-1.5"
+                    className="bg-[#1B3A6B] hover:bg-[#142C52] text-white flex items-center gap-1.5 cursor-pointer"
                   >
                     {loading ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Generating Order...
+                        Generating Request...
                       </>
                     ) : (
                       <>
-                        Proceed to Deposit
+                        Continue to Payment
                         <ArrowRight className="w-3.5 h-3.5" />
                       </>
                     )}
@@ -286,52 +341,198 @@ export function AddFundsModal({
                 </div>
               </div>
             </>
-          ) : (
-            /* Order Created & Sandbox Details */
+          )}
+
+          {/* STEP 2: COMPLETE PAYMENT & SUBMIT UTR */}
+          {createdOrder && !verificationSubmitted && (
             <div className="space-y-4">
-              <div className="text-center py-3">
-                <div className="w-12 h-12 bg-emerald-50 rounded-full border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-2">
-                  <CheckCircle2 className="w-6 h-6" />
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] text-blue-700 font-mono block">Order Reference:</span>
+                  <span className="font-mono font-bold text-slate-900 text-xs">
+                    {createdOrder.orderReference}
+                  </span>
                 </div>
+                <div className="text-right">
+                  <span className="text-[11px] text-blue-700 font-mono block">Amount to Pay:</span>
+                  <span className="font-mono font-bold text-slate-900 text-sm">
+                    {currencySym}{Number(createdOrder.amount).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Manual UPI Payment Details Card */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center space-y-3">
+                <span className="text-xs font-bold text-slate-900 block">
+                  Scan QR code or Transfer via UPI
+                </span>
+
+                {/* QR Code */}
+                <div className="inline-block p-2 bg-white rounded-xl border border-slate-200 shadow-xs">
+                  <img
+                    src={qrCodeImageUrl}
+                    alt="Workora Official UPI QR Code"
+                    className="w-36 h-36 mx-auto object-contain"
+                  />
+                </div>
+
+                {/* UPI ID Copy Field */}
+                <div className="flex items-center justify-center gap-2 max-w-xs mx-auto">
+                  <div className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-mono text-xs text-slate-900 font-semibold flex-1 truncate">
+                    {upiIdToDisplay}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleCopyUpi(upiIdToDisplay)}
+                    className="shrink-0 text-xs h-8 cursor-pointer"
+                  >
+                    {copiedUpi ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </Button>
+                </div>
+
+                {upiIntentUrl && (
+                  <a
+                    href={upiIntentUrl}
+                    className="inline-flex items-center gap-1.5 text-xs text-blue-700 font-semibold hover:underline"
+                  >
+                    Pay in UPI App (Mobile)
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+
+              {/* UTR Submission Form */}
+              <form onSubmit={handleSubmitVerification} className="space-y-3 pt-1">
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-bold text-slate-700">
+                      Bank UTR / Transaction Reference (12 Digits) *
+                    </label>
+                    <span className="text-[10px] text-slate-500">From GPay/PhonePe/Bank</span>
+                  </div>
+                  <Input
+                    value={utrNumber}
+                    onChange={(e) => setUtrNumber(e.target.value.toUpperCase())}
+                    placeholder="e.g. 431092817291 or UPI/4310..."
+                    required
+                    className="text-xs font-mono font-bold uppercase tracking-wider"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Payment Screenshot URL (Optional)
+                  </label>
+                  <Input
+                    value={screenshotUrl}
+                    onChange={(e) => setScreenshotUrl(e.target.value)}
+                    placeholder="https://... or image link"
+                    className="text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Additional Notes (Optional)
+                  </label>
+                  <Input
+                    value={clientNotes}
+                    onChange={(e) => setClientNotes(e.target.value)}
+                    placeholder="e.g. Sent from HDFC account ending in 8821"
+                    className="text-xs"
+                  />
+                </div>
+
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    <strong>Audit Verification Notice:</strong> Super Admin verifies actual payment receipt against authorized bank records before approving. Wallets are never credited solely on uploaded screenshots.
+                  </p>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={submittingUtr}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    disabled={submittingUtr || !utrNumber.trim()}
+                    className="bg-[#1B3A6B] hover:bg-[#142C52] text-white flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {submittingUtr ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Submitting UTR...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        Submit for Verification
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* STEP 3: SUBMISSION RECEIPT & PENDING AUDIT STATUS */}
+          {verificationSubmitted && (
+            <div className="space-y-4 text-center py-2">
+              <div className="w-14 h-14 bg-amber-50 rounded-full border-2 border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+                <Clock className="w-7 h-7" />
+              </div>
+
+              <div>
                 <h4 className="text-base font-bold text-slate-900">
-                  Payment Order Generated
+                  Payment Entered Verification
                 </h4>
                 <p className="text-xs text-slate-500 font-mono mt-0.5">
                   Ref: {createdOrder.orderReference}
                 </p>
               </div>
 
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-left space-y-2 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Order Reference:</span>
-                  <span className="font-mono font-bold text-slate-900">{createdOrder.orderReference}</span>
+                  <span className="font-bold text-slate-900">{createdOrder.orderReference}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Amount:</span>
-                  <span className="font-mono font-bold text-emerald-600">
-                    {currencySym} {createdOrder.amount?.toFixed(2)} {createdOrder.currency}
+                  <span className="text-slate-500">Submitted UTR:</span>
+                  <span className="font-bold text-blue-700">{utrNumber}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Payment Amount:</span>
+                  <span className="font-bold text-slate-900">₹{Number(createdOrder.amount).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Platform Fee (5%):</span>
+                  <span className="font-bold text-amber-700">-₹{Number(createdOrder.feeAmount || Math.round(createdOrder.amount * 0.05)).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between pt-1 border-t border-slate-200">
+                  <span className="text-slate-700 font-bold">Wallet Credit on Approval:</span>
+                  <span className="font-extrabold text-emerald-600">+₹{Number(createdOrder.netAmount || (createdOrder.amount * 0.95)).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Status:</span>
+                  <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px]">
+                    Pending Verification
                   </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Provider Status:</span>
-                  <span className="font-mono text-amber-700 bg-amber-100 px-2 py-0.5 rounded font-semibold text-[10px]">
-                    Sandbox / Provider Pending
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Target Wallet:</span>
-                  <span className="font-semibold text-slate-900">Client Available Balance</span>
                 </div>
               </div>
 
-              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2">
-                <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 text-left flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed">
-                  When live Razorpay keys are connected, the Razorpay Standard Checkout popup will open automatically at this step. Webhook verification will settle funds into your double-entry wallet within 200ms.
+                  Your payment has been logged in the audit queue. An administrator will verify actual credit in the bank statement and release ₹{Number(createdOrder.netAmount || (createdOrder.amount * 0.95)).toFixed(2)} to your available balance.
                 </p>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="pt-2 flex justify-end">
                 <Button variant="primary" size="sm" onClick={handleReset} className="bg-[#1B3A6B] text-white">
                   Done
                 </Button>
@@ -343,4 +544,3 @@ export function AddFundsModal({
     </Dialog>
   );
 }
-

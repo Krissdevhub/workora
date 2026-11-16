@@ -1,6 +1,6 @@
 -- ============================================================================
 -- WORKORA PRODUCTION FINANCIAL & WALLET INFRASTRUCTURE MIGRATION
--- Multi-Currency, Double-Entry Ledger, Razorpay-Ready Payment Architecture
+-- Multi-Currency, Double-Entry Ledger, 5% Deposit Fee & Provider Architecture
 -- ============================================================================
 
 -- 1. Create Wallets Table (Client, Freelancer, Platform)
@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.wallets (
   reserved_balance DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (reserved_balance >= 0.00),
   pending_balance DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (pending_balance >= 0.00),
   total_deposited DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (total_deposited >= 0.00),
+  total_platform_fees DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (total_platform_fees >= 0.00),
   total_withdrawn DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (total_withdrawn >= 0.00),
   total_earned DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (total_earned >= 0.00),
   total_spent DECIMAL(14,2) NOT NULL DEFAULT 0.00 CHECK (total_spent >= 0.00),
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS public.wallets (
 CREATE INDEX IF NOT EXISTS idx_wallets_user_id ON public.wallets(user_id);
 CREATE INDEX IF NOT EXISTS idx_wallets_type_currency ON public.wallets(wallet_type, currency);
 
--- 2. Create Payment Orders Table (Razorpay & Top-up tracking)
+-- 2. Create Payment Orders Table (Manual UPI & Razorpay tracking)
 CREATE TABLE IF NOT EXISTS public.payment_orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_reference TEXT NOT NULL UNIQUE,
@@ -34,10 +35,20 @@ CREATE TABLE IF NOT EXISTS public.payment_orders (
   order_type TEXT NOT NULL CHECK (order_type IN ('milestone_funding', 'wallet_deposit', 'contract_funding')),
   amount DECIMAL(14,2) NOT NULL CHECK (amount > 0),
   amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  fee_amount DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  fee_minor INTEGER NOT NULL DEFAULT 0,
+  net_amount DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  net_minor INTEGER NOT NULL DEFAULT 0,
   currency CHAR(3) NOT NULL DEFAULT 'INR',
-  provider TEXT NOT NULL DEFAULT 'razorpay',
-  provider_order_id TEXT UNIQUE,
-  status TEXT NOT NULL DEFAULT 'created' CHECK (status IN ('created', 'attempted', 'paid', 'failed', 'cancelled', 'expired')),
+  provider TEXT NOT NULL DEFAULT 'manual_upi' CHECK (provider IN ('manual_upi', 'razorpay', 'bank_wire')),
+  provider_order_id TEXT,
+  status TEXT NOT NULL DEFAULT 'created' CHECK (status IN ('created', 'attempted', 'pending_verification', 'verified', 'paid', 'rejected', 'failed', 'cancelled', 'expired', 'refunded')),
+  utr_number TEXT UNIQUE,
+  screenshot_url TEXT,
+  verification_notes TEXT,
+  verified_by UUID REFERENCES public.users(id) ON DELETE SET NULL,
+  verified_at TIMESTAMPTZ,
+  rejection_reason TEXT,
   milestone_id UUID REFERENCES public.milestones(id) ON DELETE SET NULL,
   contract_id UUID REFERENCES public.contracts(id) ON DELETE SET NULL,
   idempotency_key TEXT UNIQUE,
@@ -51,8 +62,9 @@ CREATE TABLE IF NOT EXISTS public.payment_orders (
 
 CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON public.payment_orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_payment_orders_ref ON public.payment_orders(order_reference);
-CREATE INDEX IF NOT EXISTS idx_payment_orders_provider_order ON public.payment_orders(provider_order_id);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_utr ON public.payment_orders(utr_number);
 CREATE INDEX IF NOT EXISTS idx_payment_orders_status ON public.payment_orders(status);
+CREATE INDEX IF NOT EXISTS idx_payment_orders_provider_order ON public.payment_orders(provider_order_id);
 
 -- 3. Create Payment Events Table (Webhook audit & idempotency)
 CREATE TABLE IF NOT EXISTS public.payment_events (
@@ -130,11 +142,24 @@ CREATE INDEX IF NOT EXISTS idx_financial_audit_logs_action ON public.financial_a
 CREATE INDEX IF NOT EXISTS idx_financial_audit_logs_entity ON public.financial_audit_logs(entity_type, entity_id);
 
 -- 7. Ensure Ledger Entries table supports extended double-entry accounts
--- Existing columns: id, transaction_id, account_type, account_id, entry_type, amount, currency, balance_after, description, created_at
 CREATE INDEX IF NOT EXISTS idx_ledger_entries_account ON public.ledger_entries(account_type, account_id);
 CREATE INDEX IF NOT EXISTS idx_ledger_entries_tx ON public.ledger_entries(transaction_id);
 
--- 8. Row Level Security Policies
+-- 8. Seed Default Platform Settings for Financial Engine
+INSERT INTO public.platform_settings (key, value, description)
+VALUES
+  ('financial:deposit_fee_percentage', '5.0', 'Platform fee percentage deducted on wallet deposit credit (default 5%)'),
+  ('financial:deposit_fee_refundable', 'false', 'Whether the 5% platform deposit fee is refunded on top-up cancellation'),
+  ('financial:manual_upi_id', 'workora@icici', 'Admin configured official Workora VPA / UPI ID'),
+  ('financial:manual_upi_name', 'Workora Escrow (KrissDevHub Technologies)', 'Admin configured merchant display name for UPI intent'),
+  ('financial:manual_upi_qr_url', '', 'Admin configured UPI QR Code image URL'),
+  ('financial:min_deposit_amount', '100', 'Minimum allowed client wallet top-up amount in INR'),
+  ('financial:max_deposit_amount', '500000', 'Maximum allowed client wallet top-up amount in INR'),
+  ('financial:active_payment_provider', 'manual_upi', 'Active platform payment provider (manual_upi or razorpay)'),
+  ('financial:payment_collection_enabled', 'false', 'Enables live stored-value fund collection and wallet crediting')
+ON CONFLICT (key) DO NOTHING;
+
+-- 9. Row Level Security Policies
 ALTER TABLE public.wallets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payment_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payment_events ENABLE ROW LEVEL SECURITY;
@@ -157,4 +182,3 @@ CREATE POLICY "Users can manage their own bank accounts" ON public.bank_accounts
 -- Refund Records RLS
 CREATE POLICY "Clients can view their own refund records" ON public.refund_records
   FOR SELECT USING (auth.uid() = client_id);
-

@@ -1,20 +1,24 @@
 /**
  * Workora Payment Order Service
  * Orchestrates payment order creation, verification, and ledger settlement
+ * Supports both Manual UPI and Razorpay providers with 5% deposit platform fee deduction
  */
 
 import { createAdminClient } from "@/lib/supabase/server";
 import { razorpayProvider } from "../providers/RazorpayProvider";
+import { manualUPIProvider } from "../providers/ManualUPIProvider";
 import { SupportedCurrency, DEFAULT_CURRENCY } from "../types";
 import { toMinorUnits } from "../currency";
 import { executeLedgerTransaction } from "../ledger";
 import { syncWalletBalances, getOrCreateWallet } from "../wallet";
+import { calculateDepositFee, getConfiguredDepositFeePercentage } from "../commission";
 
 export interface CreatePaymentOrderInput {
   userId: string;
   orderType: "milestone_funding" | "wallet_deposit" | "contract_funding";
   amount: number;
   currency?: SupportedCurrency;
+  provider?: "manual_upi" | "razorpay";
   milestoneId?: string;
   contractId?: string;
   idempotencyKey?: string;
@@ -45,7 +49,11 @@ export class PaymentOrderService {
     const amountMinor = toMinorUnits(amount, currency);
     const orderRef = `ORD-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
-    // 1. Check idempotency if key provided
+    // 1. Calculate deposit platform fee (5% default, configurable)
+    const feeRate = await getConfiguredDepositFeePercentage();
+    const feeCalc = calculateDepositFee(amount, feeRate, currency);
+
+    // 2. Check idempotency if key provided
     if (input.idempotencyKey) {
       try {
         const { data: existing } = await adminClient
@@ -59,6 +67,8 @@ export class PaymentOrderService {
             orderReference: existing.order_reference,
             providerOrderId: existing.provider_order_id,
             amount: Number(existing.amount),
+            feeAmount: Number(existing.fee_amount || 0),
+            netAmount: Number(existing.net_amount || existing.amount),
             currency: existing.currency,
             status: existing.status,
             isExisting: true,
@@ -69,11 +79,17 @@ export class PaymentOrderService {
       }
     }
 
-    // 2. Invoke provider if enabled
+    // 3. Determine provider
+    const chosenProvider = (input.provider || process.env.PAYMENT_PROVIDER || "manual_upi").toLowerCase();
     let providerOrderId = `mock_${orderRef}`;
     let providerKeyId = "";
+    let upiConfig: any = null;
 
-    if (razorpayProvider.isEnabled && razorpayProvider.isConfigured) {
+    if (chosenProvider === "manual_upi") {
+      upiConfig = await manualUPIProvider.getUpiConfig();
+      providerOrderId = `upi_${orderRef}`;
+      providerKeyId = upiConfig.upiId;
+    } else if (chosenProvider === "razorpay" && razorpayProvider.isEnabled && razorpayProvider.isConfigured) {
       const providerRes = await razorpayProvider.createOrder({
         amount,
         amountMinor,
@@ -86,7 +102,15 @@ export class PaymentOrderService {
       providerKeyId = providerRes.keyId || "";
     }
 
-    // 3. Save to payment_orders table
+    // Dynamic UPI deep link for mobile apps & QR codes
+    let upiIntentUrl: string | undefined;
+    if (upiConfig) {
+      const encodedName = encodeURIComponent(upiConfig.recipientName);
+      const encodedNote = encodeURIComponent(`Workora Wallet Deposit ${orderRef}`);
+      upiIntentUrl = `upi://pay?pa=${upiConfig.upiId}&pn=${encodedName}&am=${amount.toFixed(2)}&cu=${currency}&tr=${orderRef}&tn=${encodedNote}`;
+    }
+
+    // 4. Save to payment_orders table
     try {
       await adminClient.from("payment_orders").insert({
         order_reference: orderRef,
@@ -94,8 +118,12 @@ export class PaymentOrderService {
         order_type: input.orderType,
         amount,
         amount_minor: amountMinor,
+        fee_amount: feeCalc.platformFee,
+        fee_minor: feeCalc.platformFeeMinor,
+        net_amount: feeCalc.netWalletCredit,
+        net_minor: feeCalc.netWalletCreditMinor,
         currency,
-        provider: "razorpay",
+        provider: chosenProvider,
         provider_order_id: providerOrderId,
         status: "created",
         milestone_id: input.milestoneId || null,
@@ -103,7 +131,11 @@ export class PaymentOrderService {
         idempotency_key: input.idempotencyKey || null,
         metadata: {
           notes: input.notes || {},
-          provider_enabled: razorpayProvider.isEnabled,
+          fee_percentage: feeRate,
+          platform_fee: feeCalc.platformFee,
+          net_credit: feeCalc.netWalletCredit,
+          upi_id: upiConfig?.upiId,
+          upi_intent_url: upiIntentUrl,
         },
       });
     } catch (err: any) {
@@ -112,18 +144,28 @@ export class PaymentOrderService {
 
     return {
       orderReference: orderRef,
+      provider: chosenProvider,
       providerOrderId,
       amount,
       amountMinor,
+      feeAmount: feeCalc.platformFee,
+      feeMinor: feeCalc.platformFeeMinor,
+      netAmount: feeCalc.netWalletCredit,
+      netMinor: feeCalc.netWalletCreditMinor,
+      feePercentage: feeRate,
       currency,
       providerKeyId,
-      isProviderEnabled: razorpayProvider.isEnabled,
+      isProviderEnabled: chosenProvider === "manual_upi" ? true : razorpayProvider.isEnabled,
+      upiId: upiConfig?.upiId,
+      recipientName: upiConfig?.recipientName,
+      qrCodeUrl: upiConfig?.qrCodeUrl,
+      upiIntentUrl,
       status: "created",
     };
   }
 
   /**
-   * Verifies and settles a captured payment in the double-entry ledger
+   * Verifies and settles a captured payment in the double-entry ledger (for automated gateways like Razorpay)
    */
   public static async verifyAndSettlePayment(input: VerifyPaymentInput) {
     const adminClient = (await createAdminClient()) as any;
@@ -154,7 +196,7 @@ export class PaymentOrderService {
       // ignore
     }
 
-    if (order && order.status === "paid") {
+    if (order && (order.status === "paid" || order.status === "verified")) {
       return { success: true, alreadySettled: true, orderReference: input.orderReference };
     }
 
@@ -162,13 +204,20 @@ export class PaymentOrderService {
     const currency = (order?.currency || DEFAULT_CURRENCY) as SupportedCurrency;
     const orderType = order?.order_type || "wallet_deposit";
 
+    // Calculate 5% fee and net wallet credit
+    const feeRate = await getConfiguredDepositFeePercentage();
+    const feeCalc = calculateDepositFee(amount, feeRate, currency);
+    const feeAmount = feeCalc.platformFee;
+    const netCredit = feeCalc.netWalletCredit;
+    const paymentMinor = feeCalc.paymentAmountMinor;
+    const feeMinor = feeCalc.platformFeeMinor;
+    const netCreditMinor = feeCalc.netWalletCreditMinor;
+
     // 3. Double-entry ledger settlement
-    // If wallet deposit: Debit payment_gateway, Credit client_wallet
-    // If milestone funding: Debit payment_gateway, Credit milestone_escrow
     if (orderType === "wallet_deposit") {
       await executeLedgerTransaction({
         type: "deposit",
-        description: `Wallet Deposit via Razorpay (${input.paymentId})`,
+        description: `Wallet Deposit via Gateway (${input.paymentId})`,
         currency,
         fromUserId: input.userId,
         toUserId: input.userId,
@@ -176,13 +225,17 @@ export class PaymentOrderService {
           payment_id: input.paymentId,
           order_reference: input.orderReference,
           provider_order_id: input.providerOrderId,
+          gross_amount: amount,
+          platform_fee: feeAmount,
+          net_credit: netCredit,
         },
         entries: [
           {
             accountType: "payment_gateway",
-            accountId: "razorpay_settlement",
+            accountId: "gateway_settlement",
             entryType: "debit",
             amount,
+            amountMinor: paymentMinor,
             currency,
             description: `Payment gateway cash receipt: ${input.paymentId}`,
           },
@@ -190,22 +243,34 @@ export class PaymentOrderService {
             accountType: "client_wallet",
             accountId: input.userId,
             entryType: "credit",
-            amount,
+            amount: netCredit,
+            amountMinor: netCreditMinor,
             currency,
-            description: `Client wallet deposit credit`,
+            description: `Client wallet net credit (after 5% platform fee)`,
+          },
+          {
+            accountType: "platform_revenue",
+            accountId: "platform",
+            entryType: "credit",
+            amount: feeAmount,
+            amountMinor: feeMinor,
+            currency,
+            description: `Workora platform deposit fee (5%)`,
           },
         ],
       });
 
       // Update client wallet
       const wallet = await getOrCreateWallet(input.userId, "client", currency);
-      await syncWalletBalances(input.userId, "client", wallet.availableBalance + amount, currency, {
+      await syncWalletBalances(input.userId, "client", wallet.availableBalance + netCredit, currency, {
         spent: wallet.totalSpent,
+        deposited: wallet.totalDeposited + amount,
+        platformFees: (wallet.totalPlatformFees || 0) + feeAmount,
       });
     } else if (orderType === "milestone_funding" && order?.milestone_id) {
       await executeLedgerTransaction({
         type: "milestone_funding",
-        description: `Milestone Escrow Funding via Razorpay (${input.paymentId})`,
+        description: `Milestone Escrow Funding via Gateway (${input.paymentId})`,
         currency,
         fromUserId: input.userId,
         milestoneId: order.milestone_id,
@@ -218,9 +283,10 @@ export class PaymentOrderService {
         entries: [
           {
             accountType: "payment_gateway",
-            accountId: "razorpay_settlement",
+            accountId: "gateway_settlement",
             entryType: "debit",
             amount,
+            amountMinor: paymentMinor,
             currency,
             description: `Payment gateway milestone funding receipt: ${input.paymentId}`,
           },
@@ -229,6 +295,7 @@ export class PaymentOrderService {
             accountId: order.milestone_id,
             entryType: "credit",
             amount,
+            amountMinor: paymentMinor,
             currency,
             description: `Milestone escrow reservation: ${order.milestone_id}`,
           },
@@ -238,14 +305,11 @@ export class PaymentOrderService {
       // Update milestone status to funded
       await adminClient
         .from("milestones")
-        .update({
-          status: "funded",
-          updated_at: new Date().toISOString(),
-        })
+        .update({ status: "funded" })
         .eq("id", order.milestone_id);
     }
 
-    // 4. Update payment order status to paid
+    // 4. Update order status
     try {
       await adminClient
         .from("payment_orders")
@@ -253,6 +317,10 @@ export class PaymentOrderService {
           status: "paid",
           payment_id: input.paymentId,
           signature: input.signature,
+          fee_amount: feeAmount,
+          fee_minor: feeMinor,
+          net_amount: netCredit,
+          net_minor: netCreditMinor,
           updated_at: new Date().toISOString(),
         })
         .eq("order_reference", input.orderReference);
@@ -264,9 +332,9 @@ export class PaymentOrderService {
       success: true,
       orderReference: input.orderReference,
       amount,
+      platformFee: feeAmount,
+      netWalletCredit: netCredit,
       currency,
-      status: "paid",
     };
   }
 }
-

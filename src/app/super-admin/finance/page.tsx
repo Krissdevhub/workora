@@ -4,6 +4,8 @@ import {
   getAdminWithdrawalRequests,
   getAdminWalletsDirectory,
   getAdminReconciliationReport,
+  getAdminPaymentRequests,
+  getAdminFinancialSettings,
 } from "@/app/actions/super-admin";
 import { FinanceClientView } from "./FinanceClientView";
 
@@ -16,12 +18,26 @@ export default async function AdminFinancePage() {
     withdrawalsData,
     walletsData,
     reconciliationData,
+    paymentRequestsData,
+    financialSettings,
   ] = await Promise.all([
     getAdminFinanceOverview(),
     getAdminTransactionsList({ limit: 50 }),
     getAdminWithdrawalRequests({ limit: 50 }),
     getAdminWalletsDirectory(1, 50).catch(() => ({ wallets: [], total: 0 })),
     getAdminReconciliationReport("INR").catch(() => ({ report: null })),
+    getAdminPaymentRequests({ limit: 50 }).catch(() => ({ orders: [], count: 0 })),
+    getAdminFinancialSettings().catch(() => ({
+      depositFeePercentage: 5.0,
+      depositFeeRefundable: false,
+      manualUpiId: "workora@icici",
+      manualUpiName: "Workora Escrow (KrissDevHub Technologies)",
+      manualUpiQrUrl: "",
+      minDepositAmount: 100,
+      maxDepositAmount: 500000,
+      paymentCollectionEnabled: false,
+      activePaymentProvider: "manual_upi",
+    })),
   ]);
 
   return (
@@ -31,6 +47,8 @@ export default async function AdminFinancePage() {
       withdrawals={withdrawalsData.withdrawals || []}
       wallets={walletsData.wallets || []}
       reconciliationReport={reconciliationData.report}
+      paymentOrders={paymentRequestsData.orders || []}
+      initialSettings={financialSettings}
     />
   );
 }

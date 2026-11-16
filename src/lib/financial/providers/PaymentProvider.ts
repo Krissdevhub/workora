@@ -61,3 +61,13 @@ export interface PaymentProvider {
   createRefund(params: CreateRefundParams): Promise<RefundResult>;
 }
 
+export function getPaymentProvider(providerName?: string): PaymentProvider {
+  const chosen = (providerName || process.env.PAYMENT_PROVIDER || "manual_upi").toLowerCase();
+  if (chosen === "razorpay") {
+    const { razorpayProvider } = require("./RazorpayProvider");
+    return razorpayProvider;
+  }
+  const { manualUPIProvider } = require("./ManualUPIProvider");
+  return manualUPIProvider;
+}
+
