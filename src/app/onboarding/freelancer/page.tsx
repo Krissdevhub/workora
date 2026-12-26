@@ -225,18 +225,7 @@ export default function FreelancerOnboardingWizard() {
     toast.success(`ID Document attached: ${file.name} (${formattedSize})`);
   }
 
-  async function handleQuickSkip() {
-    setSaving(true);
-    try {
-      await completeOnboarding("freelancer");
-      toast.success("Freelancer workspace unlocked!");
-      window.location.href = "/dashboard/freelancer";
-    } catch {
-      window.location.href = "/dashboard/freelancer";
-    } finally {
-      setSaving(false);
-    }
-  }
+
 
   // --- Skills Management ---
   function addSkill(skillName?: string) {
@@ -411,11 +400,11 @@ export default function FreelancerOnboardingWizard() {
         if (res?.error) {
           toast.error(res.error);
         } else {
-          toast.success("Freelancer profile published! Marketplace unlocked.");
-          window.location.href = "/dashboard/freelancer";
+          toast.success("Profile submitted for Super Admin review!");
+          window.location.href = "/pending-review";
         }
       } catch {
-        window.location.href = "/dashboard/freelancer";
+        window.location.href = "/pending-review";
       } finally {
         setSaving(false);
       }
@@ -461,14 +450,6 @@ export default function FreelancerOnboardingWizard() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleQuickSkip}
-              disabled={saving}
-              className="text-xs font-semibold text-gray-600 hover:text-green-700 underline px-2 py-1 transition-colors cursor-pointer"
-            >
-              Skip to Dashboard →
-            </button>
             <span className="text-xs font-semibold text-green-700 bg-green-50 border border-green-200 px-2.5 py-0.5 rounded-full">
               {progressPercent}% Complete
             </span>
@@ -1481,7 +1462,7 @@ export default function FreelancerOnboardingWizard() {
               loading={saving}
             >
               {step === totalSteps ? (
-                <>Publish Profile & Unlock <CheckCircle2 className="h-4 w-4 ml-1.5" /></>
+                <>Submit Profile for Review <CheckCircle2 className="h-4 w-4 ml-1.5" /></>
               ) : (
                 <>Next Step <ChevronRight className="h-4 w-4 ml-1.5" /></>
               )}

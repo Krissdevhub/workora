@@ -40,7 +40,9 @@ fs.writeFileSync(
       },
       include: [
         path.join(ROOT_DIR, "src/lib/financial/**/*.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/admin/**/*.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/currency.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/client-utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/freelancer-utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/projectEligibility.ts").replace(/\\/g, "/"),
@@ -49,6 +51,8 @@ fs.writeFileSync(
         path.join(ROOT_DIR, "src/app/actions/client.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/freelancer.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/bank-accounts.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/profile.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/super-admin.ts").replace(/\\/g, "/"),
       ],
     },
     null,
@@ -106,6 +110,9 @@ function resolveRelations(table, row) {
   } else if (table === "withdrawal_requests") {
     const fl = db.freelancer_profiles.find((f) => f.id === row.freelancer_id);
     copy.freelancer = fl ? { ...fl } : null;
+  } else if (table === "client_profiles" || table === "freelancer_profiles") {
+    const u = db.users.find((x) => x.id === row.user_id);
+    copy.user = u ? { ...u } : null;
   }
   return copy;
 }
@@ -366,6 +373,8 @@ const paymentsActions = require(path.join(SCRATCH_DIR, "app/actions/payments.js"
 const clientActions = require(path.join(SCRATCH_DIR, "app/actions/client.js"));
 const freelancerActions = require(path.join(SCRATCH_DIR, "app/actions/freelancer.js"));
 const bankActions = require(path.join(SCRATCH_DIR, "app/actions/bank-accounts.js"));
+const profileActions = require(path.join(SCRATCH_DIR, "app/actions/profile.js"));
+const superAdminActions = require(path.join(SCRATCH_DIR, "app/actions/super-admin.js"));
 
 // 5. Seed test personas, project, and proposal
 const clientUser = { id: "user-client-1", email: "client1@workora.test", user_metadata: { full_name: "Aarav Client" } };
@@ -374,10 +383,10 @@ const flUser = { id: "user-fl-1", email: "fl1@workora.test", user_metadata: { fu
 const adminUser = { id: "user-admin-1", email: "admin@workora.test" };
 
 db.users.push(
-  { id: clientUser.id, email: clientUser.email, role: "client", is_active: true, is_verified: true },
-  { id: clientBUser.id, email: clientBUser.email, role: "client", is_active: true, is_verified: true },
-  { id: flUser.id, email: flUser.email, role: "freelancer", is_active: true, is_verified: true },
-  { id: adminUser.id, email: adminUser.email, role: "admin", is_active: true, is_verified: true }
+  { id: clientUser.id, email: clientUser.email, role: "client", profile_status: "active", onboarding_completed: true, is_active: true, is_verified: true },
+  { id: clientBUser.id, email: clientBUser.email, role: "client", profile_status: "active", onboarding_completed: true, is_active: true, is_verified: true },
+  { id: flUser.id, email: flUser.email, role: "freelancer", profile_status: "active", onboarding_completed: true, is_active: true, is_verified: true },
+  { id: adminUser.id, email: adminUser.email, role: "admin", profile_status: "active", onboarding_completed: true, is_active: true, is_verified: true }
 );
 
 db.client_profiles.push(
@@ -631,6 +640,94 @@ async function runSuite() {
 
     assert(db.ledger_entries.length >= 10, "Expected at least 10 double-entry rows");
     assert.strictEqual(totalDebitsPaise, totalCreditsPaise);
+  });
+
+  await test("12. Client onboarding queues for Super Admin review, blocks dashboard actions until approved, then unlocks", async () => {
+    const newClientUser = { id: "user-client-pending", email: "shreya.pending@workora.test", user_metadata: { full_name: "Shreya Pandey" } };
+    db.users.push({
+      id: newClientUser.id,
+      email: newClientUser.email,
+      role: "client",
+      onboarding_completed: false,
+      profile_status: "incomplete",
+      is_active: true,
+      is_verified: false,
+    });
+    db.client_profiles.push({
+      id: "cp-pending",
+      user_id: newClientUser.id,
+      full_name: "Shreya Pandey",
+      company_name: "ABC well",
+      business_verification_status: "unverified",
+      total_spent: 0,
+    });
+
+    currentAuthUser = newClientUser;
+    const compRes = await profileActions.completeOnboarding("client");
+    assert.strictEqual(compRes.error, null);
+    assert.strictEqual(compRes.profileStatus, "pending_verification");
+
+    const pendingUser = db.users.find((u) => u.id === newClientUser.id);
+    assert.strictEqual(pendingUser.onboarding_completed, true);
+    assert.strictEqual(pendingUser.profile_status, "pending_verification");
+
+    // Client workspace actions must reject pending users
+    await assert.rejects(() => clientActions.getAuthenticatedClient(), /Pending Review/i);
+
+    // Super Admin sees client in /super-admin/verifications queue
+    currentAuthUser = adminUser;
+    const queueBefore = await superAdminActions.getAdminVerificationQueue();
+    assert(queueBefore.clients.some((c) => c.id === "cp-pending"), "Client should appear in Super Admin queue");
+
+    // Super Admin approves client business verification
+    await superAdminActions.verifyClientBusinessStatus("cp-pending", "verified", "Verified ABC well company registration");
+    const approvedUser = db.users.find((u) => u.id === newClientUser.id);
+    assert.strictEqual(approvedUser.profile_status, "active");
+
+    // Client workspace actions now succeed
+    currentAuthUser = newClientUser;
+    const authed = await clientActions.getAuthenticatedClient();
+    assert.strictEqual(authed.clientProfile.id, "cp-pending");
+  });
+
+  await test("13. Freelancer onboarding queues for Super Admin review, blocks workspace until approved, then unlocks", async () => {
+    const newFlUser = { id: "user-fl-pending", email: "fl.pending@workora.test", user_metadata: { full_name: "Karan Dev" } };
+    db.users.push({
+      id: newFlUser.id,
+      email: newFlUser.email,
+      role: "freelancer",
+      onboarding_completed: false,
+      profile_status: "incomplete",
+      is_active: true,
+      is_verified: false,
+    });
+    db.freelancer_profiles.push({
+      id: "fp-pending",
+      user_id: newFlUser.id,
+      full_name: "Karan Dev",
+      identity_verification_status: "unverified",
+      available_balance: 0,
+      total_earned: 0,
+    });
+
+    currentAuthUser = newFlUser;
+    const compRes = await profileActions.completeOnboarding("freelancer");
+    assert.strictEqual(compRes.error, null);
+    assert.strictEqual(compRes.profileStatus, "pending_verification");
+
+    await assert.rejects(() => freelancerActions.getAuthenticatedFreelancer(), /Pending Review/i);
+
+    currentAuthUser = adminUser;
+    const queue = await superAdminActions.getAdminVerificationQueue();
+    assert(queue.freelancers.some((f) => f.id === "fp-pending"), "Freelancer should appear in Super Admin queue");
+
+    await superAdminActions.verifyFreelancerIdentityStatus("fp-pending", "verified", "KYC identity verified");
+    const approvedFl = db.users.find((u) => u.id === newFlUser.id);
+    assert.strictEqual(approvedFl.profile_status, "active");
+
+    currentAuthUser = newFlUser;
+    const authedFl = await freelancerActions.getAuthenticatedFreelancer();
+    assert.strictEqual(authedFl.flProfile.id, "fp-pending");
   });
 
   console.log("\n======================================================================");

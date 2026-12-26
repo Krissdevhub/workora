@@ -24,15 +24,24 @@ export async function getAuthenticatedClient() {
     throw new Error("Unauthorized: You must be logged in.");
   }
 
-  // Verify role
+  // Verify role & Super Admin approval status
   const { data: userRecord } = await adminClient
     .from("users")
-    .select("id, email, role, is_active, is_verified")
+    .select("id, email, role, is_active, is_verified, profile_status, onboarding_completed")
     .eq("id", user.id)
     .single();
 
-  if (userRecord?.role !== "client") {
+  if (userRecord?.role !== "client" && userRecord?.role !== "admin") {
     throw new Error("Forbidden: This workspace requires a client account.");
+  }
+
+  if (
+    userRecord?.role !== "admin" &&
+    (!userRecord?.onboarding_completed ||
+      userRecord?.profile_status !== "active" ||
+      userRecord?.is_active === false)
+  ) {
+    throw new Error("Pending Review: Your client account awaits Super Admin verification.");
   }
 
   // Get client profile

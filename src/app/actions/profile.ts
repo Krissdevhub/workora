@@ -348,20 +348,26 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
   // Fetch or resolve user role using adminClient to avoid RLS recursion
   const { data: existingUser } = await adminClient
     .from("users")
-    .select("id, role, onboarding_completed")
+    .select("id, role, onboarding_completed, profile_status")
     .eq("id", user.id)
     .maybeSingle();
 
   const finalRole = explicitRole || existingUser?.role || "client";
+  const nextProfileStatus =
+    existingUser?.profile_status === "active"
+      ? "active"
+      : existingUser?.profile_status === "suspended" || existingUser?.profile_status === "banned"
+      ? existingUser.profile_status
+      : "pending_verification";
 
-  // Upsert user in public.users table with onboarding_completed = true using adminClient
+  // Mark onboarding complete and queue user for Super Admin verification (unless already active)
   const { error: userError } = await adminClient.from("users").upsert(
     {
       id: user.id,
       email: user.email,
       role: finalRole,
       onboarding_completed: true,
-      profile_status: "active",
+      profile_status: nextProfileStatus,
       onboarding_step: 99,
       is_active: true,
     },
@@ -373,35 +379,48 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
     return { error: userError.message };
   }
 
+  let displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
+
   if (finalRole === "client") {
-    // Ensure client profile exists and is updated
+    // Ensure client profile exists and enters Super Admin verification queue
     const { data: existingProfile } = await adminClient
       .from("client_profiles")
-      .select("id, full_name, company_name, company_website, company_description, industry, country, timezone, hiring_requirements")
+      .select("id, full_name, company_name, company_website, company_description, industry, country, timezone, hiring_requirements, business_verification_status")
       .eq("user_id", user.id)
       .maybeSingle();
 
     if (!existingProfile) {
       const initialName =
         user.user_metadata?.full_name || user.email?.split("@")[0] || "Client";
+      displayName = initialName;
       const initialScore = calculateClientProfileCompletion({ full_name: initialName }).score;
       await adminClient.from("client_profiles").insert({
         user_id: user.id,
         full_name: initialName,
         profile_completion: initialScore,
+        business_verification_status: nextProfileStatus === "active" ? "verified" : "pending",
       });
     } else {
+      displayName = existingProfile.company_name || existingProfile.full_name || displayName;
       const currentScore = calculateClientProfileCompletion(existingProfile).score;
+      const nextBizStatus =
+        existingProfile.business_verification_status === "verified"
+          ? "verified"
+          : "pending";
       await adminClient
         .from("client_profiles")
-        .update({ profile_completion: currentScore })
+        .update({
+          profile_completion: currentScore,
+          business_verification_status: nextBizStatus,
+          updated_at: new Date().toISOString(),
+        })
         .eq("user_id", user.id);
     }
   } else {
-    // Ensure freelancer profile exists and is updated with dynamic completion score
+    // Ensure freelancer profile exists and enters Super Admin verification queue
     const { data: existingProfile } = await adminClient
       .from("freelancer_profiles")
-      .select("id, full_name, professional_headline, bio, hourly_rate, country, timezone, languages")
+      .select("id, full_name, professional_headline, bio, hourly_rate, country, timezone, languages, identity_verification_status")
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -410,6 +429,7 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
         user.user_metadata?.full_name ||
         user.email?.split("@")[0] ||
         "Freelancer";
+      displayName = fullName;
       const slug = `${generateSlug(fullName)}-${user.id.substring(0, 8)}`;
       const completion = calculateFreelancerProfileCompletion({ full_name: fullName }).score;
       await adminClient.from("freelancer_profiles").insert({
@@ -417,8 +437,10 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
         full_name: fullName,
         profile_completion: completion,
         profile_url_slug: slug,
+        identity_verification_status: nextProfileStatus === "active" ? "verified" : "pending",
       });
     } else {
+      displayName = existingProfile.full_name || displayName;
       const [skillsRes, expRes, eduRes, portRes] = await Promise.all([
         adminClient.from("freelancer_skills").select("id").eq("freelancer_id", existingProfile.id),
         adminClient.from("work_experience").select("id").eq("freelancer_id", existingProfile.id),
@@ -434,10 +456,44 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
         languages: Array.isArray(existingProfile?.languages) ? existingProfile.languages : [],
       }).score;
 
+      const nextIdStatus =
+        existingProfile.identity_verification_status === "verified"
+          ? "verified"
+          : "pending";
+
       await adminClient
         .from("freelancer_profiles")
-        .update({ profile_completion: completion })
+        .update({
+          profile_completion: completion,
+          identity_verification_status: nextIdStatus,
+          updated_at: new Date().toISOString(),
+        })
         .eq("user_id", user.id);
+    }
+  }
+
+  // Notify administrators of new onboarding submission awaiting review
+  if (nextProfileStatus === "pending_verification") {
+    try {
+      const { data: admins = [] } = await adminClient
+        .from("users")
+        .select("id")
+        .eq("role", "admin");
+
+      if (admins && admins.length > 0) {
+        await adminClient.from("notifications").insert(
+          admins.map((a: any) => ({
+            user_id: a.id,
+            type: "new_message",
+            title: `New ${finalRole === "client" ? "Client" : "Freelancer"} Verification Request`,
+            message: `${displayName} (${user.email}) completed onboarding and is awaiting Super Admin review.`,
+            action_url: "/super-admin/verifications",
+            is_read: false,
+          }))
+        );
+      }
+    } catch {
+      // Non-blocking notification
     }
   }
 
@@ -445,7 +501,10 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
   revalidatePath("/dashboard/client", "layout");
   revalidatePath("/dashboard/freelancer", "layout");
   revalidatePath("/onboarding", "layout");
-  return { error: null, role: finalRole };
+  revalidatePath("/pending-review");
+  revalidatePath("/super-admin/verifications");
+  revalidatePath("/super-admin");
+  return { error: null, role: finalRole, profileStatus: nextProfileStatus };
 }
 
 export async function addFreelancerSkills(skillIds: string[]) {

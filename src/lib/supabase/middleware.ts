@@ -45,6 +45,7 @@ export async function updateSession(request: NextRequest) {
   const protectedRoutes = [
     "/dashboard",
     "/onboarding",
+    "/pending-review",
     "/admin",
     "/super-admin",
     "/browse-projects",

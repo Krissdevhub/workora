@@ -121,7 +121,7 @@ export async function signIn(formData: FormData) {
   // Fetch existing profile and role using adminClient to bypass RLS recursion on users
   let { data: userProfile } = await adminClient
     .from("users")
-    .select("role, onboarding_completed, onboarding_step")
+    .select("role, onboarding_completed, onboarding_step, profile_status, is_active")
     .eq("id", authData.user.id)
     .maybeSingle();
 
@@ -136,27 +136,26 @@ export async function signIn(formData: FormData) {
         onboarding_completed: false,
         profile_status: "incomplete",
       })
-      .select("role, onboarding_completed, onboarding_step")
+      .select("role, onboarding_completed, onboarding_step, profile_status, is_active")
       .single();
     userProfile = newRecord;
   }
 
-  // Determine redirection target based on role and onboarding status
+  // Determine redirection target based on role, onboarding status, and Super Admin approval
   let redirectTo = "/dashboard";
   if (!userProfile?.role) {
     redirectTo = "/onboarding";
+  } else if (userProfile.role === "admin") {
+    redirectTo = "/super-admin";
   } else if (!userProfile.onboarding_completed) {
     redirectTo =
       userProfile.role === "client" ? "/onboarding/client" : "/onboarding/freelancer";
+  } else if (userProfile.profile_status !== "active" || userProfile.is_active === false) {
+    redirectTo = "/pending-review";
   } else {
-    // Profile is complete: Client -> /dashboard/client, Freelancer -> /dashboard/freelancer
-    if (userProfile.role === "client") {
-      redirectTo = "/dashboard/client";
-    } else if (userProfile.role === "admin") {
-      redirectTo = "/admin";
-    } else {
-      redirectTo = "/dashboard/freelancer";
-    }
+    // Approved profile: Client -> /dashboard/client, Freelancer -> /dashboard/freelancer
+    redirectTo =
+      userProfile.role === "client" ? "/dashboard/client" : "/dashboard/freelancer";
   }
 
   revalidatePath("/", "layout");

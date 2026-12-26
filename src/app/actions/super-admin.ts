@@ -417,6 +417,32 @@ export async function verifyClientBusinessStatus(
 
   if (error) throw new Error(error.message);
 
+  // Sync user account activation when Super Admin approves client verification
+  if (newStatus === "verified" && before.user_id) {
+    await adminClient
+      .from("users")
+      .update({
+        profile_status: "active",
+        is_active: true,
+        is_verified: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", before.user_id);
+
+    try {
+      await adminClient.from("notifications").insert({
+        user_id: before.user_id,
+        type: "new_message",
+        title: "Client Account Approved & Activated",
+        message: "Your company verification was approved by Super Admin. Your Workora client workspace is now unlocked.",
+        action_url: "/dashboard/client",
+        is_read: false,
+      });
+    } catch {
+      // Non-blocking notification
+    }
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `VERIFY_CLIENT_BUSINESS:${newStatus.toUpperCase()}`,
@@ -429,6 +455,9 @@ export async function verifyClientBusinessStatus(
 
   revalidatePath("/super-admin/clients");
   revalidatePath("/super-admin/verifications");
+  revalidatePath("/super-admin");
+  revalidatePath("/dashboard/client");
+  revalidatePath("/pending-review");
   return { success: true, updated };
 }
 
@@ -838,6 +867,32 @@ export async function verifyFreelancerIdentityStatus(
 
   if (error) throw new Error(error.message);
 
+  // Sync user account activation when Super Admin approves freelancer KYC
+  if (newStatus === "verified" && before.user_id) {
+    await adminClient
+      .from("users")
+      .update({
+        profile_status: "active",
+        is_active: true,
+        is_verified: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", before.user_id);
+
+    try {
+      await adminClient.from("notifications").insert({
+        user_id: before.user_id,
+        type: "new_message",
+        title: "Freelancer Account Approved & Activated",
+        message: "Your identity verification was approved by Super Admin. Your Workora freelancer workspace is now unlocked.",
+        action_url: "/dashboard/freelancer",
+        is_read: false,
+      });
+    } catch {
+      // Non-blocking notification
+    }
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `VERIFY_FREELANCER_IDENTITY:${newStatus.toUpperCase()}`,
@@ -850,6 +905,9 @@ export async function verifyFreelancerIdentityStatus(
 
   revalidatePath("/super-admin/freelancers");
   revalidatePath("/super-admin/verifications");
+  revalidatePath("/super-admin");
+  revalidatePath("/dashboard/freelancer");
+  revalidatePath("/pending-review");
   return { success: true, updated };
 }
 

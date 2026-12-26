@@ -179,25 +179,7 @@ export default function ClientOnboardingWizard() {
     toast.success(`Attached from local disk: ${file.name} (${formattedSize})`);
   }
 
-  async function handleQuickSkip() {
-    setSaving(true);
-    try {
-      if (formData.fullName || formData.avatarUrl) {
-        await updateClientProfile(step, {
-          full_name: formData.fullName || "Client",
-          avatar_url: formData.avatarUrl,
-          gender: formData.gender,
-        });
-      }
-      await completeOnboarding("client");
-      toast.success("Workspace unlocked! Redirecting to client dashboard...");
-      window.location.href = "/dashboard/client";
-    } catch {
-      window.location.href = "/dashboard/client";
-    } finally {
-      setSaving(false);
-    }
-  }
+
 
   async function handleNext() {
     // Validation per step
@@ -250,12 +232,12 @@ export default function ClientOnboardingWizard() {
         if (res?.error) {
           toast.error(res.error);
         } else {
-          toast.success("Client profile completed! Marketplace unlocked.");
-          // Use hard redirect to bypass client router cache and guarantee fresh cookies/session
-          window.location.href = "/dashboard/client";
+          toast.success("Profile submitted for Super Admin review!");
+          // Use hard redirect to bypass client router cache and guarantee fresh session
+          window.location.href = "/pending-review";
         }
       } catch {
-        window.location.href = "/dashboard/client";
+        window.location.href = "/pending-review";
       } finally {
         setSaving(false);
       }
@@ -299,15 +281,6 @@ export default function ClientOnboardingWizard() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              id="skip-to-dashboard-btn"
-              type="button"
-              onClick={handleQuickSkip}
-              disabled={saving}
-              className="text-xs font-semibold text-gray-600 hover:text-blue-700 underline px-2 py-1 transition-colors cursor-pointer"
-            >
-              Skip to Dashboard →
-            </button>
             <span className="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full">
               {progressPercent}% Complete
             </span>
@@ -841,10 +814,10 @@ export default function ClientOnboardingWizard() {
               <div>
                 <Badge variant="green" size="sm">Final Step 9 of 9</Badge>
                 <h2 className="text-xl font-bold text-[#1A1915] mt-2">
-                  Review &amp; Unlock Marketplace
+                  Review &amp; Submit for Verification
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Confirm your company details. Your account will immediately be activated for project publishing.
+                  Confirm your company details. Your profile will be reviewed by our Super Admin team before your workspace is activated.
                 </p>
               </div>
 
@@ -919,7 +892,7 @@ export default function ClientOnboardingWizard() {
               loading={saving}
             >
               {step === totalSteps ? (
-                <>Complete Profile &amp; Unlock <CheckCircle2 className="h-4 w-4 ml-1.5" /></>
+                <>Submit Profile for Review <CheckCircle2 className="h-4 w-4 ml-1.5" /></>
               ) : (
                 <>Next Step <ChevronRight className="h-4 w-4 ml-1.5" /></>
               )}

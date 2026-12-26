@@ -20,16 +20,20 @@ export default async function OnboardingLayout({
   // Check if user already completed onboarding using adminClient to avoid RLS recursion
   const { data: userProfile } = await adminClient
     .from("users")
-    .select("role, onboarding_completed")
+    .select("role, onboarding_completed, profile_status, is_active")
     .eq("id", user.id)
     .maybeSingle();
 
-  // If profile is already complete, never show onboarding again!
+  // If onboarding is already submitted, enforce review status / workspace routing
   if (userProfile?.onboarding_completed) {
+    if (userProfile.role === "admin") {
+      redirect("/super-admin");
+    }
+    if (userProfile.profile_status !== "active" || userProfile.is_active === false) {
+      redirect("/pending-review");
+    }
     if (userProfile.role === "client") {
       redirect("/dashboard/client");
-    } else if (userProfile.role === "admin") {
-      redirect("/admin");
     } else {
       redirect("/dashboard/freelancer");
     }

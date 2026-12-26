@@ -25,7 +25,9 @@ interface VerificationsClientViewProps {
 
 export function VerificationsClientView({ queue }: VerificationsClientViewProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"freelancers" | "clients">("freelancers");
+  const [activeTab, setActiveTab] = useState<"freelancers" | "clients">(
+    queue.freelancers.length === 0 && queue.clients.length > 0 ? "clients" : "freelancers"
+  );
 
   const [targetItem, setTargetItem] = useState<{ type: "freelancer" | "client"; item: any } | null>(null);
   const [decision, setDecision] = useState<"verified" | "rejected" | null>(null);

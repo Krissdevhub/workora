@@ -17,6 +17,22 @@ export async function getAuthenticatedFreelancer() {
     throw new Error("Authentication required.");
   }
 
+  const { data: userRecord } = await adminClient
+    .from("users")
+    .select("id, role, profile_status, is_active, onboarding_completed")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (
+    userRecord &&
+    userRecord.role !== "admin" &&
+    (!userRecord.onboarding_completed ||
+      userRecord.profile_status !== "active" ||
+      userRecord.is_active === false)
+  ) {
+    throw new Error("Pending Review: Your freelancer account awaits Super Admin verification.");
+  }
+
   const { data: flProfile } = await adminClient
     .from("freelancer_profiles")
     .select("*")

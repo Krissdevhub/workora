@@ -20,41 +20,32 @@ export default async function ClientDashboardLayout({
   }
 
   // Fetch user record using adminClient to avoid RLS recursion
-  let { data: userProfile } = await adminClient
+  const { data: userProfile } = await adminClient
     .from("users")
-    .select("role, onboarding_completed")
+    .select("role, onboarding_completed, profile_status, is_active")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!userProfile) {
-    // Auto-create user in users table as client
-    const { data: created } = await adminClient
-      .from("users")
-      .insert({
-        id: user.id,
-        email: user.email,
-        role: "client",
-        onboarding_completed: true,
-        profile_status: "active",
-      })
-      .select("role, onboarding_completed")
-      .single();
-    userProfile = created;
-  } else if (!userProfile.role) {
-    // If role was not chosen yet, set to client
-    await adminClient
-      .from("users")
-      .update({ role: "client", onboarding_completed: true })
-      .eq("id", user.id);
-  } else if (userProfile.role !== "client" && userProfile.role !== "admin") {
+  if (!userProfile || !userProfile.role) {
+    redirect("/onboarding");
+  }
+
+  if (userProfile.role !== "client" && userProfile.role !== "admin") {
     // Prevent freelancers from accessing client-only routes
     redirect("/dashboard/freelancer");
-  } else if (!userProfile.onboarding_completed) {
-    // User is accessing client dashboard directly, auto-complete onboarding
-    await adminClient
-      .from("users")
-      .update({ onboarding_completed: true, profile_status: "active" })
-      .eq("id", user.id);
+  }
+
+  if (!userProfile.onboarding_completed && userProfile.role !== "admin") {
+    // Enforce mandatory onboarding without skip authority
+    redirect("/onboarding/client");
+  }
+
+  if (
+    userProfile.role !== "admin" &&
+    (userProfile.profile_status !== "active" || userProfile.is_active === false)
+  ) {
+    // Account awaits Super Admin approval or is restricted
+    redirect("/pending-review");
   }
 
   // Ensure client profile row exists and load hiring metadata for global preferences

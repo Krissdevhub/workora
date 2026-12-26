@@ -20,38 +20,32 @@ export default async function FreelancerDashboardLayout({
   }
 
   // Fetch user record using adminClient to avoid RLS recursion
-  let { data: userProfile } = await adminClient
+  const { data: userProfile } = await adminClient
     .from("users")
-    .select("role, onboarding_completed")
+    .select("role, onboarding_completed, profile_status, is_active")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!userProfile) {
-    const { data: created } = await adminClient
-      .from("users")
-      .insert({
-        id: user.id,
-        email: user.email,
-        role: "freelancer",
-        onboarding_completed: false,
-        profile_status: "incomplete",
-      })
-      .select("role, onboarding_completed")
-      .single();
-    userProfile = created;
-  } else if (!userProfile.role) {
-    await adminClient
-      .from("users")
-      .update({ role: "freelancer" })
-      .eq("id", user.id);
-  } else if (userProfile.role === "client") {
+  if (!userProfile || !userProfile.role) {
+    redirect("/onboarding");
+  }
+
+  if (userProfile.role === "client") {
     // Prevent clients from accessing freelancer-only routes
     redirect("/dashboard/client");
   }
 
   // Enforce onboarding gating: incomplete users must finish onboarding
-  if (!userProfile?.onboarding_completed) {
+  if (!userProfile.onboarding_completed && userProfile.role !== "admin") {
     redirect("/onboarding/freelancer");
+  }
+
+  // Enforce Super Admin approval gating before opening dashboard
+  if (
+    userProfile.role !== "admin" &&
+    (userProfile.profile_status !== "active" || userProfile.is_active === false)
+  ) {
+    redirect("/pending-review");
   }
 
   // Ensure freelancer profile row exists
