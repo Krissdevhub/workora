@@ -751,6 +751,26 @@ export async function approveMilestone(milestoneId: string) {
     throw new Error(`Cannot approve milestone with status "${milestone.status}".`);
   }
 
+  // Ensure milestone has been funded into escrow from Client Wallet before release
+  let isEscrowFunded = milestone.status === "funded";
+  if (!isEscrowFunded) {
+    const { data: fundingTx } = await adminClient
+      .from("transactions")
+      .select("id")
+      .eq("milestone_id", milestoneId)
+      .eq("type", "milestone_funding")
+      .eq("status", "completed")
+      .maybeSingle();
+
+    isEscrowFunded = Boolean(fundingTx?.id);
+  }
+
+  if (!isEscrowFunded) {
+    throw new Error(
+      "Milestone escrow is not funded yet. Please click 'Fund Milestone from Wallet' before releasing payment."
+    );
+  }
+
   // 2. Update milestone status
   const { error: updateErr } = await adminClient
     .from("milestones")
@@ -844,12 +864,20 @@ export async function approveMilestone(milestoneId: string) {
     currency,
   });
 
-  // 4. Update client total spent
+  // 4. Update client total spent & release reserved balance in Client Wallet
   const newSpent = Number(clientProfile.total_spent || 0) + Number(milestone.amount);
   await adminClient
     .from("client_profiles")
     .update({ total_spent: newSpent, updated_at: new Date().toISOString() })
     .eq("id", clientProfile.id);
+
+  const clientWallet = await getOrCreateWallet(user.id, "client", currency);
+  const updatedClientReserved = Math.max(0, clientWallet.reservedBalance - Number(milestone.amount));
+  const updatedClientWalletSpent = clientWallet.totalSpent + Number(milestone.amount);
+  await syncWalletBalances(user.id, "client", clientWallet.availableBalance, currency, {
+    reserved: updatedClientReserved,
+    spent: updatedClientWalletSpent,
+  });
 
   // 4b. Sync Freelancer Wallet & Profile
   if (flProfile) {
@@ -879,7 +907,10 @@ export async function approveMilestone(milestoneId: string) {
   }
 
   revalidatePath("/dashboard/client/milestones");
+  revalidatePath("/dashboard/client/contracts");
+  revalidatePath(`/dashboard/client/contracts/${milestone.contract_id}`);
   revalidatePath("/dashboard/client/billing");
+  revalidatePath("/dashboard/freelancer/earnings");
   return { success: true };
 }
 

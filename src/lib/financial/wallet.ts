@@ -59,6 +59,8 @@ export async function getOrCreateWallet(
   let available = 0;
   let earned = 0;
   let spent = 0;
+  let deposited = 0;
+  let platformFees = 0;
 
   if (walletType === "freelancer") {
     const { data: flProfile } = await adminClient
@@ -77,21 +79,33 @@ export async function getOrCreateWallet(
       .maybeSingle();
 
     spent = Number(clProfile?.total_spent || 0);
-    // Client wallet available funds derived from deposits minus spent
+    // Client wallet available funds derived from net credited deposits minus spent
     const { data: clientTxs = [] } = await adminClient
       .from("transactions")
-      .select("amount, type, status")
+      .select("amount, type, status, metadata")
       .eq("from_user_id", userId)
       .eq("status", "completed");
 
-    const totalDeposited = (clientTxs || [])
-      .filter((t: any) => t.type === "wallet_deposit" || t.type === "deposit")
-      .reduce((sum: number, t: any) => sum + Number(t.amount || 0), 0);
+    const depositTxs = (clientTxs || []).filter(
+      (t: any) => t.type === "wallet_deposit" || t.type === "deposit"
+    );
+    deposited = depositTxs.reduce(
+      (sum: number, t: any) => sum + Number(t.metadata?.gross_amount ?? t.amount ?? 0),
+      0
+    );
+    const netCredited = depositTxs.reduce(
+      (sum: number, t: any) => sum + Number(t.metadata?.net_credit ?? t.amount ?? 0),
+      0
+    );
+    platformFees = depositTxs.reduce(
+      (sum: number, t: any) => sum + Number(t.metadata?.platform_fee ?? 0),
+      0
+    );
 
-    available = Math.max(0, totalDeposited - spent);
+    available = Math.max(0, netCredited - spent);
   }
 
-  // Calculate active reserved milestone commitments
+  // Calculate active reserved milestone commitments (only funded milestones)
   let reserved = 0;
   if (walletType === "client") {
     const { data: clProfile } = await adminClient
@@ -101,19 +115,34 @@ export async function getOrCreateWallet(
       .maybeSingle();
 
     if (clProfile?.id) {
-      const { data: contracts = [] } = await adminClient
-        .from("contracts")
-        .select("id, status, milestones(amount, status)")
-        .eq("client_id", clProfile.id);
+      const [{ data: contracts = [] }, { data: fundingTxs = [] }] = await Promise.all([
+        adminClient
+          .from("contracts")
+          .select("id, status, milestones(id, amount, status)")
+          .eq("client_id", clProfile.id),
+        adminClient
+          .from("transactions")
+          .select("milestone_id")
+          .eq("from_user_id", userId)
+          .eq("type", "milestone_funding")
+          .eq("status", "completed"),
+      ]);
+
+      const fundedIds = new Set<string>(
+        (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean)
+      );
 
       (contracts || []).forEach((c: any) => {
         (c.milestones || []).forEach((m: any) => {
-          if (m.status === "funded" || m.status === "submitted" || m.status === "revision_requested") {
+          const isFunded = m.status === "funded" || fundedIds.has(m.id);
+          if (isFunded && m.status !== "approved" && m.status !== "cancelled") {
             reserved += Number(m.amount || 0);
           }
         });
       });
     }
+
+    available = Math.max(0, available - reserved);
   }
 
   // 3. Try to insert row into wallets table for future fast reads
@@ -129,7 +158,8 @@ export async function getOrCreateWallet(
         pending_balance: 0,
         total_earned: earned,
         total_spent: spent,
-        total_deposited: walletType === "client" ? available + spent : 0,
+        total_deposited: deposited,
+        total_platform_fees: platformFees,
       })
       .select()
       .maybeSingle();
@@ -147,6 +177,7 @@ export async function getOrCreateWallet(
         totalWithdrawn: Number(newWallet.total_withdrawn || 0),
         totalEarned: Number(newWallet.total_earned || 0),
         totalSpent: Number(newWallet.total_spent || 0),
+        totalPlatformFees: Number(newWallet.total_platform_fees || 0),
         isFrozen: Boolean(newWallet.is_frozen),
         freezeReason: newWallet.freeze_reason,
         createdAt: newWallet.created_at,
@@ -166,10 +197,11 @@ export async function getOrCreateWallet(
     availableBalance: available,
     reservedBalance: reserved,
     pendingBalance: 0,
-    totalDeposited: walletType === "client" ? available + spent : 0,
+    totalDeposited: deposited,
     totalWithdrawn: 0,
     totalEarned: earned,
     totalSpent: spent,
+    totalPlatformFees: platformFees,
     isFrozen: false,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

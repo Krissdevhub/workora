@@ -68,11 +68,11 @@ export async function addBankAccount(input: {
       .single();
 
     if (error) {
-      console.warn("Could not insert bank_account into table:", error.message);
+      return { error: `Failed to save bank account: ${error.message}` };
     }
 
     revalidatePath("/dashboard/freelancer/earnings");
-    return { success: true, data: created || { account_number_last4: last4 } };
+    return { success: true, data: created };
   } catch (err: any) {
     return { error: err.message || "Failed to add bank account." };
   }

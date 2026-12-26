@@ -215,6 +215,9 @@ export class PaymentOrderService {
 
     // 3. Double-entry ledger settlement
     if (orderType === "wallet_deposit") {
+      // Initialize wallet before recording deposit transaction to prevent double-counting
+      const wallet = await getOrCreateWallet(input.userId, "client", currency);
+
       await executeLedgerTransaction({
         type: "deposit",
         description: `Wallet Deposit via Gateway (${input.paymentId})`,
@@ -261,7 +264,6 @@ export class PaymentOrderService {
       });
 
       // Update client wallet
-      const wallet = await getOrCreateWallet(input.userId, "client", currency);
       await syncWalletBalances(input.userId, "client", wallet.availableBalance + netCredit, currency, {
         spent: wallet.totalSpent,
         deposited: wallet.totalDeposited + amount,

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
+import { getClientWalletData } from "@/app/actions/payments";
 import ClientMilestonesList from "./ClientMilestonesList";
 import { ListTodo } from "lucide-react";
 
@@ -24,10 +25,10 @@ export default async function ClientMilestonesPage({
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/milestones");
   }
 
-  const { clientProfile, adminClient } = clientData;
+  const { clientProfile, user, adminClient } = clientData;
 
   // First fetch the client's contract IDs
   const { data: clientContracts } = await adminClient
@@ -39,38 +40,51 @@ export default async function ClientMilestonesPage({
 
   let milestones: any[] = [];
   if (contractIds.length > 0) {
-    const { data: milestonesData, error } = await adminClient
-      .from("milestones")
-      .select(`
-        id,
-        contract_id,
-        title,
-        description,
-        amount,
-        currency,
-        due_date,
-        status,
-        deliverables,
-        submission_notes,
-        submitted_at,
-        approved_at,
-        revision_count,
-        display_order,
-        contracts (
+    const [milestonesRes, fundingTxsRes] = await Promise.all([
+      adminClient
+        .from("milestones")
+        .select(`
           id,
+          contract_id,
           title,
-          project_id,
-          freelancer_profiles (
+          description,
+          amount,
+          currency,
+          due_date,
+          status,
+          deliverables,
+          submission_notes,
+          submitted_at,
+          approved_at,
+          revision_count,
+          display_order,
+          contracts (
             id,
-            user_id,
-            full_name,
-            avatar_url,
-            professional_headline
+            title,
+            project_id,
+            freelancer_profiles (
+              id,
+              user_id,
+              full_name,
+              avatar_url,
+              professional_headline
+            )
           )
-        )
-      `)
-      .in("contract_id", contractIds)
-      .order("created_at", { ascending: false });
+        `)
+        .in("contract_id", contractIds)
+        .order("created_at", { ascending: false }),
+      adminClient
+        .from("transactions")
+        .select("milestone_id")
+        .eq("from_user_id", user.id)
+        .eq("type", "milestone_funding")
+        .eq("status", "completed"),
+    ]);
+
+    const { data: milestonesData, error } = milestonesRes;
+    const fundedSet = new Set<string>(
+      (fundingTxsRes.data || []).map((t: any) => t.milestone_id).filter(Boolean)
+    );
 
     if (error) {
       console.error("Error fetching milestones:", error.message);
@@ -78,6 +92,7 @@ export default async function ClientMilestonesPage({
 
     milestones = (milestonesData || []).map((m: any) => ({
       ...m,
+      is_funded: m.status === "funded" || fundedSet.has(m.id),
       contract: m.contracts
         ? {
             id: m.contracts.id,
@@ -88,6 +103,8 @@ export default async function ClientMilestonesPage({
         : undefined,
     }));
   }
+
+  const walletRes = await getClientWalletData();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -107,6 +124,8 @@ export default async function ClientMilestonesPage({
       <ClientMilestonesList
         initialMilestones={milestones}
         selectedContractId={contractId}
+        walletBalance={walletRes.data?.availableBalance ?? 0}
+        walletCurrency={walletRes.data?.currency || "INR"}
       />
     </div>
   );

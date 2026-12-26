@@ -32,17 +32,17 @@ export default async function ClientBillingPage() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/billing");
   }
 
   const { clientProfile, user, adminClient } = clientData;
   const hiringMeta = parseHiringMetadata(clientProfile?.hiring_requirements);
   const preferredCurrency = hiringMeta.currency_preference || "USD";
 
-  // 1. Fetch contracts to calculate escrow
+  // 1. Fetch contracts to calculate genuinely funded active escrow
   const { data: contracts } = await adminClient
     .from("contracts")
-    .select("id, total_amount, status, milestones(amount, status)")
+    .select("id, total_amount, status, milestones(id, amount, status)")
     .eq("client_id", clientProfile.id);
 
   const activeContracts = (contracts || []).filter((c: any) => c.status === "active");
@@ -50,12 +50,24 @@ export default async function ClientBillingPage() {
     (c: any) => c.status === "completed"
   );
 
-  // Calculate active escrow: sum of pending, in_progress, submitted, or revision_requested milestones
+  // Query completed milestone_funding transactions for this client so submitted/revision milestones remain tracked as funded
+  const { data: fundingTxs = [] } = await adminClient
+    .from("transactions")
+    .select("milestone_id")
+    .eq("from_user_id", user.id)
+    .eq("type", "milestone_funding")
+    .eq("status", "completed");
+
+  const fundedMilestoneIds = new Set<string>(
+    (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean)
+  );
+
   let activeEscrowAmount = 0;
   (contracts || []).forEach((c: any) => {
     if (c.status === "active") {
       (c.milestones || []).forEach((m: any) => {
-        if (m.status !== "approved") {
+        const isFunded = m.status === "funded" || fundedMilestoneIds.has(m.id);
+        if (isFunded && m.status !== "approved" && m.status !== "cancelled") {
           activeEscrowAmount += Number(m.amount || 0);
         }
       });
@@ -139,6 +151,7 @@ export default async function ClientBillingPage() {
         totalDeposited={wallet.totalDeposited}
         totalPlatformFees={(wallet as any).totalPlatformFees || 0}
         totalSpent={wallet.totalSpent || totalSpent}
+        depositFeePercentage={(wallet as any).depositFeePercentage ?? 5.0}
         currency={wallet.currency || preferredCurrency}
         isFrozen={wallet.isFrozen}
       />

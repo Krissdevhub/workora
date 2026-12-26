@@ -1,0 +1,646 @@
+/**
+ * WORKORA INTERNAL WALLET & MULTI-PORTAL INTEGRATION TEST SUITE
+ * Compiles and executes the REAL TypeScript financial modules and Server Actions
+ * (src/lib/financial/*, src/app/actions/payments.ts, client.ts, freelancer.ts, bank-accounts.ts)
+ * against an isolated in-memory Supabase relational & double-entry ledger store.
+ */
+
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const Module = require("module");
+const { execSync } = require("child_process");
+
+const ROOT_DIR = path.resolve(__dirname, "..");
+const SCRATCH_DIR = path.join(ROOT_DIR, "scratch", "wallet_test_dist");
+
+console.log("\n======================================================================");
+console.log("  WORKORA INTERNAL WALLET & PORTAL E2E INTEGRATION TEST SUITE");
+console.log("======================================================================\n");
+
+// 1. Compile actual TypeScript sources into scratch/wallet_test_dist
+fs.mkdirSync(SCRATCH_DIR, { recursive: true });
+const tsConfigPath = path.join(SCRATCH_DIR, "tsconfig.test.json");
+fs.writeFileSync(
+  tsConfigPath,
+  JSON.stringify(
+    {
+      compilerOptions: {
+        target: "ES2020",
+        module: "commonjs",
+        moduleResolution: "node",
+        esModuleInterop: true,
+        skipLibCheck: true,
+        strict: false,
+        outDir: SCRATCH_DIR,
+        rootDir: path.join(ROOT_DIR, "src"),
+        baseUrl: ROOT_DIR,
+        paths: { "@/*": ["src/*"] },
+      },
+      include: [
+        path.join(ROOT_DIR, "src/lib/financial/**/*.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/currency.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/client-utils.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/freelancer-utils.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/marketplace/projectEligibility.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/marketplace/sampleListings.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/payments.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/client.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/freelancer.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/bank-accounts.ts").replace(/\\/g, "/"),
+      ],
+    },
+    null,
+    2
+  )
+);
+
+console.log("Compiling real TypeScript financial & action modules...");
+execSync(`npx tsc -p "${tsConfigPath}"`, { cwd: ROOT_DIR, stdio: "inherit" });
+console.log("TypeScript compilation succeeded.\n");
+
+// 2. Build an isolated in-memory Supabase query/table engine
+const db = {
+  users: [],
+  client_profiles: [],
+  freelancer_profiles: [],
+  projects: [],
+  proposals: [],
+  contracts: [],
+  milestones: [],
+  wallets: [],
+  payment_orders: [],
+  payment_events: [],
+  bank_accounts: [],
+  transactions: [],
+  ledger_entries: [],
+  commission_records: [],
+  withdrawal_requests: [],
+  refund_records: [],
+  financial_audit_logs: [],
+  admin_audit_logs: [],
+  notifications: [],
+  platform_settings: [
+    { key: "financial:deposit_fee_percentage", value: "5.0" },
+    { key: "financial:deposit_fee_refundable", value: "false" },
+    { key: "financial:manual_upi_id", value: "workora@icici" },
+    { key: "financial:manual_upi_name", value: "Workora Escrow" },
+    { key: "financial:min_deposit_amount", value: "100" },
+    { key: "financial:max_deposit_amount", value: "500000" },
+  ],
+};
+
+let currentAuthUser = null;
+
+function resolveRelations(table, row) {
+  const copy = { ...row };
+  if (table === "milestones") {
+    const c = db.contracts.find((x) => x.id === row.contract_id);
+    copy.contracts = c ? { ...c } : null;
+  } else if (table === "proposals") {
+    const p = db.projects.find((x) => x.id === row.project_id);
+    copy.projects = p ? { ...p } : null;
+  } else if (table === "contracts") {
+    copy.milestones = db.milestones.filter((m) => m.contract_id === row.id).map((m) => ({ ...m }));
+  } else if (table === "withdrawal_requests") {
+    const fl = db.freelancer_profiles.find((f) => f.id === row.freelancer_id);
+    copy.freelancer = fl ? { ...fl } : null;
+  }
+  return copy;
+}
+
+class QueryBuilder {
+  constructor(table) {
+    this.table = table;
+    this.filters = [];
+    this.op = "select";
+    this.payload = null;
+    this.orderBy = null;
+    this.limitVal = null;
+    this.singleMode = null;
+    this.countMode = false;
+    this.headMode = false;
+  }
+
+  select(_cols, opts) {
+    if (opts?.count) this.countMode = true;
+    if (opts?.head) this.headMode = true;
+    return this;
+  }
+
+  insert(data) {
+    this.op = "insert";
+    this.payload = data;
+    return this;
+  }
+
+  update(data) {
+    this.op = "update";
+    this.payload = data;
+    return this;
+  }
+
+  upsert(data, opts) {
+    this.op = "upsert";
+    this.payload = data;
+    this.onConflict = opts?.onConflict;
+    return this;
+  }
+
+  delete() {
+    this.op = "delete";
+    return this;
+  }
+
+  eq(col, val) {
+    this.filters.push((r) => r[col] === val);
+    return this;
+  }
+
+  neq(col, val) {
+    this.filters.push((r) => r[col] !== val);
+    return this;
+  }
+
+  in(col, vals) {
+    this.filters.push((r) => vals.includes(r[col]));
+    return this;
+  }
+
+  like(col, pattern) {
+    const regex = new RegExp("^" + pattern.replace(/%/g, ".*") + "$");
+    this.filters.push((r) => typeof r[col] === "string" && regex.test(r[col]));
+    return this;
+  }
+
+  ilike(col, pattern) {
+    const regex = new RegExp("^" + pattern.replace(/%/g, ".*") + "$", "i");
+    this.filters.push((r) => typeof r[col] === "string" && regex.test(r[col]));
+    return this;
+  }
+
+  or(expr) {
+    const parts = expr.split(",").map((s) => s.trim());
+    this.filters.push((r) =>
+      parts.some((p) => {
+        const [col, op, ...rest] = p.split(".");
+        const val = rest.join(".");
+        if (op === "eq") return String(r[col]) === val;
+        return false;
+      })
+    );
+    return this;
+  }
+
+  order(col, opts) {
+    this.orderBy = { col, ascending: opts?.ascending !== false };
+    return this;
+  }
+
+  limit(n) {
+    this.limitVal = n;
+    return this;
+  }
+
+  range(from, to) {
+    this.rangeVal = [from, to];
+    return this;
+  }
+
+  single() {
+    this.singleMode = "single";
+    return this;
+  }
+
+  maybeSingle() {
+    this.singleMode = "maybeSingle";
+    return this;
+  }
+
+  _execute() {
+    if (!db[this.table]) db[this.table] = [];
+    const rows = db[this.table];
+
+    if (this.op === "insert") {
+      const items = Array.isArray(this.payload) ? this.payload : [this.payload];
+      const inserted = items.map((item) => {
+        // Enforce unique utr_number in payment_orders
+        if (this.table === "payment_orders" && item.utr_number) {
+          if (rows.some((r) => r.utr_number === item.utr_number)) {
+            return { __dupError: "duplicate key value violates unique constraint utr_number" };
+          }
+        }
+        const newRow = {
+          id: item.id || crypto.randomUUID(),
+          created_at: item.created_at || new Date().toISOString(),
+          ...item,
+        };
+        rows.push(newRow);
+        return resolveRelations(this.table, newRow);
+      });
+      const dup = inserted.find((x) => x.__dupError);
+      if (dup) return { data: null, error: { message: dup.__dupError } };
+      if (this.singleMode) return { data: inserted[0] || null, error: null };
+      return { data: inserted, error: null };
+    }
+
+    const matching = rows.filter((r) => this.filters.every((fn) => fn(r)));
+
+    if (this.op === "update") {
+      if (this.table === "payment_orders" && this.payload.utr_number) {
+        const collision = rows.find(
+          (r) => r.utr_number === this.payload.utr_number && !matching.includes(r)
+        );
+        if (collision) {
+          return { data: null, error: { message: "duplicate key value violates unique constraint utr_number" } };
+        }
+      }
+      matching.forEach((r) => Object.assign(r, this.payload));
+      const res = matching.map((r) => resolveRelations(this.table, r));
+      if (this.singleMode) return { data: res[0] || null, error: res[0] ? null : { message: "Not found" } };
+      return { data: res, error: null };
+    }
+
+    if (this.op === "upsert") {
+      const items = Array.isArray(this.payload) ? this.payload : [this.payload];
+      const upserted = items.map((item) => {
+        const conflictCols = (this.onConflict || "id").split(",").map((s) => s.trim());
+        const existing = rows.find((r) => conflictCols.every((c) => r[c] === item[c]));
+        if (existing) {
+          Object.assign(existing, item);
+          return resolveRelations(this.table, existing);
+        }
+        const newRow = {
+          id: item.id || crypto.randomUUID(),
+          created_at: new Date().toISOString(),
+          ...item,
+        };
+        rows.push(newRow);
+        return resolveRelations(this.table, newRow);
+      });
+      if (this.singleMode) return { data: upserted[0] || null, error: null };
+      return { data: upserted, error: null };
+    }
+
+    if (this.op === "delete") {
+      db[this.table] = rows.filter((r) => !matching.includes(r));
+      return { data: matching, error: null };
+    }
+
+    // Select
+    let result = matching.map((r) => resolveRelations(this.table, r));
+    if (this.orderBy) {
+      const { col, ascending } = this.orderBy;
+      result.sort((a, b) => {
+        if (a[col] === b[col]) return 0;
+        return (a[col] > b[col] ? 1 : -1) * (ascending ? 1 : -1);
+      });
+    }
+    const totalCount = result.length;
+    if (this.rangeVal) {
+      result = result.slice(this.rangeVal[0], this.rangeVal[1] + 1);
+    } else if (this.limitVal !== null) {
+      result = result.slice(0, this.limitVal);
+    }
+
+    if (this.headMode) {
+      return { data: null, count: totalCount, error: null };
+    }
+    if (this.singleMode === "single") {
+      return result[0]
+        ? { data: result[0], error: null }
+        : { data: null, error: { message: "Row not found" } };
+    }
+    if (this.singleMode === "maybeSingle") {
+      return { data: result[0] || null, error: null };
+    }
+    return { data: result, count: this.countMode ? totalCount : undefined, error: null };
+  }
+
+  then(resolve, reject) {
+    try {
+      resolve(this._execute());
+    } catch (err) {
+      reject(err);
+    }
+  }
+}
+
+const mockSupabaseClient = {
+  auth: {
+    async getUser() {
+      return { data: { user: currentAuthUser }, error: null };
+    },
+  },
+  from(table) {
+    return new QueryBuilder(table);
+  },
+};
+
+// 3. Hook Node require() so @/* resolves to scratch/wallet_test_dist/* and Next/Supabase stubs apply
+const originalLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === "next/cache") {
+    return { revalidatePath: () => {} };
+  }
+  if (request === "next/headers") {
+    return { cookies: async () => ({ getAll: () => [], set: () => {} }) };
+  }
+  if (request === "@/lib/supabase/server") {
+    return {
+      createClient: async () => mockSupabaseClient,
+      createAdminClient: async () => mockSupabaseClient,
+    };
+  }
+  if (request.startsWith("@/")) {
+    const target = path.join(SCRATCH_DIR, request.slice(2));
+    return originalLoad.call(this, target, parent, isMain);
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+
+// 4. Load real compiled modules
+const financial = require(path.join(SCRATCH_DIR, "lib/financial/index.js"));
+const paymentsActions = require(path.join(SCRATCH_DIR, "app/actions/payments.js"));
+const clientActions = require(path.join(SCRATCH_DIR, "app/actions/client.js"));
+const freelancerActions = require(path.join(SCRATCH_DIR, "app/actions/freelancer.js"));
+const bankActions = require(path.join(SCRATCH_DIR, "app/actions/bank-accounts.js"));
+
+// 5. Seed test personas, project, and proposal
+const clientUser = { id: "user-client-1", email: "client1@workora.test", user_metadata: { full_name: "Aarav Client" } };
+const clientBUser = { id: "user-client-2", email: "client2@workora.test", user_metadata: { full_name: "Other Client" } };
+const flUser = { id: "user-fl-1", email: "fl1@workora.test", user_metadata: { full_name: "Riya Freelancer" } };
+const adminUser = { id: "user-admin-1", email: "admin@workora.test" };
+
+db.users.push(
+  { id: clientUser.id, email: clientUser.email, role: "client", is_active: true, is_verified: true },
+  { id: clientBUser.id, email: clientBUser.email, role: "client", is_active: true, is_verified: true },
+  { id: flUser.id, email: flUser.email, role: "freelancer", is_active: true, is_verified: true },
+  { id: adminUser.id, email: adminUser.email, role: "admin", is_active: true, is_verified: true }
+);
+
+db.client_profiles.push(
+  { id: "cp-1", user_id: clientUser.id, full_name: "Aarav Client", company_name: "Aarav Labs", total_spent: 0, hiring_requirements: JSON.stringify({ currency_preference: "INR" }) },
+  { id: "cp-2", user_id: clientBUser.id, full_name: "Other Client", company_name: "Other Corp", total_spent: 0, hiring_requirements: JSON.stringify({ currency_preference: "INR" }) }
+);
+
+db.freelancer_profiles.push({
+  id: "fp-1",
+  user_id: flUser.id,
+  full_name: "Riya Freelancer",
+  available_balance: 0,
+  total_earned: 0,
+  preferred_currency: "INR",
+});
+
+db.projects.push({
+  id: "proj-1",
+  client_id: "cp-1",
+  title: "Enterprise Wallet Architecture",
+  project_type: "fixed",
+  currency: "INR",
+  status: "published",
+});
+
+db.proposals.push({
+  id: "prop-1",
+  project_id: "proj-1",
+  freelancer_id: "fp-1",
+  bid_amount: 5000,
+  currency: "INR",
+  delivery_days: 14,
+  status: "pending",
+});
+
+async function runSuite() {
+  let passed = 0;
+  let failed = 0;
+
+  async function test(name, fn) {
+    try {
+      await fn();
+      console.log(`  [PASS] ${name}`);
+      passed++;
+    } catch (err) {
+      console.error(`  [FAIL] ${name}`);
+      console.error(`         ${err.stack || err.message}`);
+      failed++;
+    }
+  }
+
+  let depositOrderRef = "";
+  let createdContractId = "";
+  let createdMilestoneId = "";
+
+  await test("1. Client creates ₹10,000 manual UPI top-up order (5% fee = ₹500, net credit = ₹9,500)", async () => {
+    currentAuthUser = clientUser;
+    const res = await paymentsActions.createPaymentOrder({
+      amount: 10000,
+      orderType: "wallet_deposit",
+      currency: "INR",
+      provider: "manual_upi",
+    });
+    assert.strictEqual(res.error, null);
+    assert.strictEqual(res.data.amount, 10000);
+    assert.strictEqual(res.data.feeAmount, 500);
+    assert.strictEqual(res.data.netAmount, 9500);
+    assert.strictEqual(res.data.provider, "manual_upi");
+    assert(res.data.upiIntentUrl.startsWith("upi://pay?pa=workora@icici"));
+    depositOrderRef = res.data.orderReference;
+  });
+
+  await test("2. Client submits UTR & duplicate UTR submission is strictly blocked", async () => {
+    currentAuthUser = clientUser;
+    const submitRes = await paymentsActions.submitUtrVerification({
+      orderReference: depositOrderRef,
+      utrNumber: "431099887766",
+      clientNotes: "Paid via HDFC UPI",
+    });
+    assert.strictEqual(submitRes.error, null);
+    assert.strictEqual(submitRes.data.status, "pending_verification");
+
+    // Second order trying same UTR must fail
+    const order2 = await paymentsActions.createPaymentOrder({
+      amount: 1000,
+      orderType: "wallet_deposit",
+      currency: "INR",
+      provider: "manual_upi",
+    });
+    const dupRes = await paymentsActions.submitUtrVerification({
+      orderReference: order2.data.orderReference,
+      utrNumber: "431099887766",
+    });
+    assert(dupRes.error && dupRes.error.includes("Duplicate UTR detected"));
+  });
+
+  await test("3. Super Admin verifies deposit -> credits ₹9,500 to Client Wallet & ₹500 to Platform Revenue", async () => {
+    const review = await financial.PaymentVerificationService.reviewPayment({
+      orderReference: depositOrderRef,
+      action: "approve",
+      adminNotes: "Bank statement UTR 431099887766 verified",
+      adminId: adminUser.id,
+    });
+    assert.strictEqual(review.action, "approved");
+    assert.strictEqual(review.walletCredit, 9500);
+    assert.strictEqual(review.platformFee, 500);
+    assert.strictEqual(review.newAvailableBalance, 9500);
+
+    currentAuthUser = clientUser;
+    const walletData = await paymentsActions.getClientWalletData();
+    assert.strictEqual(walletData.data.availableBalance, 9500);
+    assert.strictEqual(walletData.data.totalDeposited, 10000);
+    assert.strictEqual(walletData.data.totalPlatformFees, 500);
+  });
+
+  await test("4. Client accepts Freelancer proposal -> Contract & ₹5,000 Milestone created", async () => {
+    currentAuthUser = clientUser;
+    const res = await clientActions.acceptProposalAndCreateContract("prop-1");
+    assert.strictEqual(res.success, true);
+    createdContractId = res.contractId;
+    const m = db.milestones.find((x) => x.contract_id === createdContractId);
+    assert(m, "Milestone should be created");
+    assert.strictEqual(Number(m.amount), 5000);
+    createdMilestoneId = m.id;
+  });
+
+  await test("5. Unfunded milestone cannot be approved; Cross-client IDOR funding is blocked", async () => {
+    currentAuthUser = clientUser;
+    await assert.rejects(
+      () => clientActions.approveMilestone(createdMilestoneId),
+      /not funded yet/i
+    );
+
+    // Client B tries to fund Client A's milestone
+    currentAuthUser = clientBUser;
+    const idorRes = await paymentsActions.fundMilestoneFromWallet(createdMilestoneId);
+    assert(idorRes.error && idorRes.error.includes("Unauthorized"));
+  });
+
+  await test("6. Insufficient wallet balance blocks funding & returns needsDeposit flag", async () => {
+    // Temporarily create an expensive ₹50,000 milestone on cp-1
+    db.milestones.push({
+      id: "ms-expensive",
+      contract_id: createdContractId,
+      title: "Expensive Phase",
+      amount: 50000,
+      currency: "INR",
+      status: "in_progress",
+    });
+    currentAuthUser = clientUser;
+    const res = await paymentsActions.fundMilestoneFromWallet("ms-expensive");
+    assert.strictEqual(res.needsDeposit, true);
+    assert(res.error.includes("Insufficient wallet balance"));
+    db.milestones = db.milestones.filter((m) => m.id !== "ms-expensive");
+  });
+
+  await test("7. Client funds ₹5,000 milestone from Internal Wallet (Available ₹9,500 -> ₹4,500, Reserved ₹5,000)", async () => {
+    currentAuthUser = clientUser;
+    const res = await paymentsActions.fundMilestoneFromWallet(createdMilestoneId);
+    assert.strictEqual(res.success, true);
+    assert.strictEqual(res.newAvailableBalance, 4500);
+
+    const walletData = await paymentsActions.getClientWalletData();
+    assert.strictEqual(walletData.data.availableBalance, 4500);
+    assert.strictEqual(walletData.data.reservedBalance, 5000);
+
+    // Duplicate funding must fail
+    const dupFund = await paymentsActions.fundMilestoneFromWallet(createdMilestoneId);
+    assert(dupFund.error && dupFund.error.includes("already in 'funded'"));
+  });
+
+  await test("8. Freelancer picks up funded milestone & submits deliverable", async () => {
+    currentAuthUser = flUser;
+    const subRes = await freelancerActions.submitMilestoneDeliverable(
+      createdMilestoneId,
+      "https://github.com/workora/wallet-pr-1",
+      "Implemented double-entry wallet and escrow tests."
+    );
+    assert.strictEqual(subRes.error, null);
+    assert.strictEqual(subRes.success, true);
+
+    const ms = db.milestones.find((m) => m.id === createdMilestoneId);
+    assert.strictEqual(ms.status, "submitted");
+  });
+
+  await test("9. Client approves submitted milestone -> Escrow releases ₹4,750 (95%) to Freelancer & ₹250 (5%) commission", async () => {
+    currentAuthUser = clientUser;
+    const appRes = await clientActions.approveMilestone(createdMilestoneId);
+    assert.strictEqual(appRes.success, true);
+
+    const clientWallet = await paymentsActions.getClientWalletData();
+    assert.strictEqual(clientWallet.data.availableBalance, 4500);
+    assert.strictEqual(clientWallet.data.reservedBalance, 0);
+    assert.strictEqual(clientWallet.data.totalSpent, 5000);
+
+    currentAuthUser = flUser;
+    const flWallet = await paymentsActions.getFreelancerEarningsData();
+    assert.strictEqual(flWallet.data.availableBalance, 4750);
+    assert.strictEqual(flWallet.data.totalEarned, 4750);
+
+    // Double approval must fail
+    currentAuthUser = clientUser;
+    await assert.rejects(() => clientActions.approveMilestone(createdMilestoneId), /already been approved/i);
+  });
+
+  await test("10. Freelancer adds bank account, requests ₹2,000 withdrawal, and Super Admin rejection restores ₹4,750", async () => {
+    currentAuthUser = flUser;
+    const bankRes = await bankActions.addBankAccount({
+      accountHolderName: "Riya Freelancer",
+      accountNumber: "123456789012",
+      ifscCode: "HDFC0001234",
+      bankName: "HDFC Bank",
+    });
+    assert.strictEqual(bankRes.success, true);
+
+    const wdRes = await paymentsActions.requestFreelancerWithdrawal(
+      2000,
+      "bank_wire",
+      "9012",
+      bankRes.data.id
+    );
+    assert.strictEqual(wdRes.error, null);
+    assert.strictEqual(wdRes.newBalance, 2750);
+    assert.strictEqual(wdRes.status, "pending");
+
+    const wdRow = db.withdrawal_requests[0];
+    assert(wdRow, "Withdrawal request should exist");
+
+    // Super Admin rejects withdrawal -> double-entry reversal restores ₹4,750
+    const rejRes = await financial.WithdrawalService.processWithdrawalDecision(
+      wdRow.id,
+      "rejected",
+      "Beneficiary IFSC verification mismatch",
+      adminUser.id
+    );
+    assert.strictEqual(rejRes.status, "rejected");
+
+    const flAfter = await paymentsActions.getFreelancerEarningsData();
+    assert.strictEqual(flAfter.data.availableBalance, 4750);
+  });
+
+  await test("11. Global Double-Entry Ledger Invariant: Sum(All Debits) === Sum(All Credits)", async () => {
+    let totalDebitsPaise = 0;
+    let totalCreditsPaise = 0;
+
+    for (const entry of db.ledger_entries) {
+      const paise = Math.round(Number(entry.amount) * 100);
+      if (entry.entry_type === "debit") totalDebitsPaise += paise;
+      else if (entry.entry_type === "credit") totalCreditsPaise += paise;
+    }
+
+    assert(db.ledger_entries.length >= 10, "Expected at least 10 double-entry rows");
+    assert.strictEqual(totalDebitsPaise, totalCreditsPaise);
+  });
+
+  console.log("\n======================================================================");
+  console.log(`  INTEGRATION TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
+  console.log("======================================================================\n");
+
+  if (failed > 0) process.exit(1);
+}
+
+runSuite().catch((err) => {
+  console.error("Fatal suite error:", err);
+  process.exit(1);
+});

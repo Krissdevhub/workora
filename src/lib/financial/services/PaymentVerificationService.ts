@@ -224,7 +224,10 @@ export class PaymentVerificationService {
     const feeMinor = feeCalculation.platformFeeMinor;
     const netCreditMinor = feeCalculation.netWalletCreditMinor;
 
-    // 4. ATOMIC DOUBLE-ENTRY SETTLEMENT
+    // 4. Fetch or initialize wallet BEFORE inserting deposit ledger entry to prevent double-counting
+    const wallet = await getOrCreateWallet(order.user_id, "client", currency);
+
+    // 5. ATOMIC DOUBLE-ENTRY SETTLEMENT
     // Debit: payment_gateway (manual_upi_collection) for full payment amount (e.g. ₹1,000)
     // Credit: client_wallet for net credit (e.g. ₹950)
     // Credit: platform_revenue for platform fee (e.g. ₹50)
@@ -279,8 +282,7 @@ export class PaymentVerificationService {
       ],
     });
 
-    // 5. Update client wallet balance
-    const wallet = await getOrCreateWallet(order.user_id, "client", currency);
+    // 6. Update client wallet balance
     const newAvailable = wallet.availableBalance + netCreditAmount;
     const newDeposited = wallet.totalDeposited + paymentAmount;
     const newPlatformFees = (wallet.totalPlatformFees || 0) + feeAmount;
@@ -291,7 +293,7 @@ export class PaymentVerificationService {
       platformFees: newPlatformFees,
     });
 
-    // 6. Update payment order status to verified / paid
+    // 7. Update payment order status to verified / paid
     await adminClient
       .from("payment_orders")
       .update({

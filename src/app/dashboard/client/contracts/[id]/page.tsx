@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
+import { getClientWalletData } from "@/app/actions/payments";
 import ContractDetailView from "./ContractDetailView";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 
@@ -25,7 +26,7 @@ export default async function ClientContractDetailPage({
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect(`/login?redirectTo=/dashboard/client/contracts/${id}`);
   }
 
   const { clientProfile, user, adminClient } = clientData;
@@ -110,27 +111,48 @@ export default async function ClientContractDetailPage({
     );
   }
 
-  // Fetch any existing review left for this contract
-  const { data: existingReview } = await adminClient
-    .from("reviews")
-    .select("id, rating, title, comment, created_at")
-    .eq("contract_id", id)
-    .eq("reviewer_id", user.id)
-    .maybeSingle();
+  // Fetch any existing review left for this contract, funding transactions, and wallet balance
+  const [reviewRes, fundingTxsRes, walletRes] = await Promise.all([
+    adminClient
+      .from("reviews")
+      .select("id, rating, title, comment, created_at")
+      .eq("contract_id", id)
+      .eq("reviewer_id", user.id)
+      .maybeSingle(),
+    adminClient
+      .from("transactions")
+      .select("milestone_id")
+      .eq("contract_id", id)
+      .eq("type", "milestone_funding")
+      .eq("status", "completed"),
+    getClientWalletData(),
+  ]);
+
+  const existingReview = reviewRes.data || null;
+  const fundedMilestoneIds = new Set<string>(
+    (fundingTxsRes.data || []).map((t: any) => t.milestone_id).filter(Boolean)
+  );
 
   const formattedContract = {
     ...contract,
     project: contract.projects,
     freelancer: contract.freelancer_profiles,
-    milestones: (contract.milestones || []).sort(
-      (a: any, b: any) => (a.display_order || 0) - (b.display_order || 0)
-    ),
+    milestones: (contract.milestones || [])
+      .map((m: any) => ({
+        ...m,
+        is_funded: m.status === "funded" || fundedMilestoneIds.has(m.id),
+      }))
+      .sort((a: any, b: any) => (a.display_order || 0) - (b.display_order || 0)),
     existingReview: existingReview || null,
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <ContractDetailView contract={formattedContract} />
+      <ContractDetailView
+        contract={formattedContract}
+        walletBalance={walletRes.data?.availableBalance ?? 0}
+        walletCurrency={walletRes.data?.currency || contract.currency || "INR"}
+      />
     </div>
   );
 }

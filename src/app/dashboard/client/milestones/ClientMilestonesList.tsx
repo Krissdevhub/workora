@@ -17,11 +17,14 @@ import {
   ExternalLink,
   MessageSquare,
   ShieldCheck,
+  Wallet,
+  Lock,
 } from "lucide-react";
 import {
   approveMilestone,
   requestMilestoneRevision,
 } from "@/app/actions/client";
+import { fundMilestoneFromWallet } from "@/app/actions/payments";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 
 export interface ClientMilestoneItem {
@@ -32,7 +35,8 @@ export interface ClientMilestoneItem {
   amount: number;
   currency: string;
   due_date?: string;
-  status: "pending" | "in_progress" | "submitted" | "revision_requested" | "approved";
+  status: "pending" | "funded" | "in_progress" | "submitted" | "revision_requested" | "approved";
+  is_funded?: boolean;
   deliverables?: string;
   submission_notes?: string;
   submitted_at?: string;
@@ -55,11 +59,15 @@ export interface ClientMilestoneItem {
 interface ClientMilestonesListProps {
   initialMilestones: ClientMilestoneItem[];
   selectedContractId?: string;
+  walletBalance?: number;
+  walletCurrency?: string;
 }
 
 export default function ClientMilestonesList({
   initialMilestones,
   selectedContractId,
+  walletBalance = 0,
+  walletCurrency = "INR",
 }: ClientMilestonesListProps) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
@@ -72,10 +80,35 @@ export default function ClientMilestonesList({
   const [revisionNotes, setRevisionNotes] = useState("");
   const [isSubmittingRevision, setIsSubmittingRevision] = useState(false);
 
-  // Approval Loading State
+  // Approval & Wallet Funding Loading State
   const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [fundingId, setFundingId] = useState<string | null>(null);
+  const [needsDepositPrompt, setNeedsDepositPrompt] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const handleFundFromWallet = async (milestoneId: string) => {
+    setFundingId(milestoneId);
+    setErrorMsg("");
+    setSuccessMsg("");
+    setNeedsDepositPrompt(false);
+    try {
+      const res = await fundMilestoneFromWallet(milestoneId);
+      if (res?.error) {
+        setErrorMsg(res.error);
+        if (res.needsDeposit) {
+          setNeedsDepositPrompt(true);
+        }
+        return;
+      }
+      setSuccessMsg(`Milestone funded from Client Wallet (${res.referenceId}).`);
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to fund milestone.");
+    } finally {
+      setFundingId(null);
+    }
+  };
 
   const filteredMilestones = initialMilestones.filter((m) => {
     if (selectedContractId && m.contract_id !== selectedContractId) {
@@ -176,6 +209,13 @@ export default function ClientMilestonesList({
             Revision Requested
           </span>
         );
+      case "funded":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            Escrow Funded
+          </span>
+        );
       case "in_progress":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
@@ -195,11 +235,40 @@ export default function ClientMilestonesList({
     <div className="space-y-6">
       {/* Notifications */}
       {errorMsg && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 shrink-0" />
-          <span>{errorMsg}</span>
+        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          {needsDepositPrompt && (
+            <Link
+              href="/dashboard/client/billing"
+              className="px-3 py-1.5 bg-[#1B3A6B] text-white rounded-lg text-xs font-semibold hover:bg-[#152e55] transition-colors"
+            >
+              Add Funds to Wallet →
+            </Link>
+          )}
         </div>
       )}
+
+      {/* Wallet Balance Bar */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 text-slate-700">
+          <Wallet className="w-4 h-4 text-[#1B3A6B]" />
+          <span>
+            Client Wallet Available Balance:{" "}
+            <strong className="font-mono text-slate-900">
+              {walletCurrency} {walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </strong>
+          </span>
+        </div>
+        <Link
+          href="/dashboard/client/billing"
+          className="font-semibold text-[#1B3A6B] hover:underline"
+        >
+          Manage Wallet &amp; Add Funds →
+        </Link>
+      </div>
       {successMsg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-800 flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
@@ -326,6 +395,7 @@ export default function ClientMilestonesList({
           {filteredMilestones.map((m) => {
             const isApproved = m.status === "approved";
             const isSubmitted = m.status === "submitted";
+            const isFunded = Boolean(m.is_funded || m.status === "funded");
 
             return (
               <div
@@ -336,6 +406,16 @@ export default function ClientMilestonesList({
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {getStatusBadge(m.status)}
+                      {isFunded && !isApproved && m.status !== "funded" && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Escrow Funded
+                        </span>
+                      )}
+                      {!isFunded && !isApproved && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                          <Lock className="w-3 h-3" /> Unfunded
+                        </span>
+                      )}
                       {m.due_date && (
                         <span className="text-xs text-gray-400 flex items-center gap-1 font-medium">
                           <Calendar className="w-3.5 h-3.5" />
@@ -426,13 +506,25 @@ export default function ClientMilestonesList({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {!isApproved && (
                       <>
+                        {!isFunded && (
+                          <button
+                            onClick={() => handleFundFromWallet(m.id)}
+                            disabled={fundingId === m.id}
+                            className="px-4 py-2 bg-[#1B3A6B] text-white rounded-lg text-xs font-semibold hover:bg-[#152e55] transition-colors inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 cursor-pointer"
+                          >
+                            <Wallet className="w-3.5 h-3.5" />
+                            {fundingId === m.id ? "Funding..." : "Fund from Wallet"}
+                          </button>
+                        )}
+
                         <button
                           onClick={() => handleApprove(m.id)}
-                          disabled={approvingId === m.id}
-                          className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                          disabled={!isFunded || approvingId === m.id}
+                          title={!isFunded ? "Fund milestone from Client Wallet first" : undefined}
+                          className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {approvingId === m.id
@@ -445,7 +537,7 @@ export default function ClientMilestonesList({
                             setActiveRevisionMilestone(m);
                             setRevisionNotes("");
                           }}
-                          className="px-3.5 py-2 border border-gray-200 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
+                          className="px-3.5 py-2 border border-gray-200 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                           Request Revision

@@ -10,6 +10,7 @@ import {
   getOrCreateWallet,
   syncWalletBalances,
   executeLedgerTransaction,
+  getConfiguredDepositFeePercentage,
   razorpayProvider,
   SupportedCurrency,
   DEFAULT_CURRENCY,
@@ -168,6 +169,8 @@ export async function getClientWalletData() {
     // ignore
   }
 
+  const depositFeePercentage = await getConfiguredDepositFeePercentage();
+
   return {
     error: null,
     data: {
@@ -176,6 +179,7 @@ export async function getClientWalletData() {
       totalDeposited: wallet.totalDeposited,
       totalPlatformFees: wallet.totalPlatformFees || 0,
       totalSpent: wallet.totalSpent,
+      depositFeePercentage,
       currency,
       transactions: transactions || [],
       depositOrders,
@@ -332,7 +336,18 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
     return { error: "Authentication required." };
   }
 
-  // 1. Fetch milestone
+  // Verify client ownership profile
+  const { data: clientProfile } = await adminClient
+    .from("client_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!clientProfile?.id) {
+    return { error: "Only registered hiring clients can fund milestones." };
+  }
+
+  // 1. Fetch milestone & verify contract ownership
   const { data: milestone, error: mErr } = await adminClient
     .from("milestones")
     .select("*, contracts(id, client_id, title)")
@@ -343,11 +358,31 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
     return { error: "Milestone not found." };
   }
 
-  if (milestone.status === "funded" || milestone.status === "approved") {
+  if (milestone.contracts?.client_id !== clientProfile.id) {
+    return { error: "Unauthorized: You do not own this contract." };
+  }
+
+  if (["funded", "approved", "cancelled", "disputed"].includes(milestone.status)) {
     return { error: `Milestone is already in '${milestone.status}' status.` };
   }
 
+  // Idempotency guard: prevent funding an already-funded milestone
+  const { data: existingFunding } = await adminClient
+    .from("transactions")
+    .select("id, reference_id")
+    .eq("milestone_id", milestoneId)
+    .eq("type", "milestone_funding")
+    .eq("status", "completed")
+    .maybeSingle();
+
+  if (existingFunding) {
+    return { error: `Milestone is already funded in escrow (${existingFunding.reference_id}).` };
+  }
+
   const amount = Number(milestone.amount);
+  if (isNaN(amount) || amount <= 0) {
+    return { error: "Invalid milestone amount." };
+  }
   const currency = (milestone.currency || DEFAULT_CURRENCY) as SupportedCurrency;
 
   // 2. Check wallet available balance
@@ -358,7 +393,7 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
 
   if (amount > wallet.availableBalance) {
     return {
-      error: `Insufficient wallet balance. You have ${currency} ${wallet.availableBalance.toFixed(2)}, but milestone requires ${currency} ${amount.toFixed(2)}. Please add funds or pay via payment gateway.`,
+      error: `Insufficient wallet balance. You have ${currency} ${wallet.availableBalance.toFixed(2)}, but milestone requires ${currency} ${amount.toFixed(2)}. Please add funds to your Client Wallet first.`,
       needsDeposit: true,
       requiredAmount: amount - wallet.availableBalance,
     };
@@ -395,16 +430,18 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
     ],
   });
 
-  // 4. Update milestone status to funded
-  await adminClient
-    .from("milestones")
-    .update({
-      status: "funded",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", milestone.id);
+  // 4. Preserve submitted/revision workflow states if work was already submitted; otherwise set 'funded'
+  if (!["submitted", "revision_requested"].includes(milestone.status)) {
+    await adminClient
+      .from("milestones")
+      .update({
+        status: "funded",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", milestone.id);
+  }
 
-  // 5. Update wallet
+  // 5. Update client wallet available -> reserved escrow
   const newAvailable = wallet.availableBalance - amount;
   const newReserved = wallet.reservedBalance + amount;
   await syncWalletBalances(user.id, "client", newAvailable, currency, {
@@ -413,6 +450,9 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
   });
 
   revalidatePath("/dashboard/client/milestones");
+  revalidatePath("/dashboard/client/contracts");
+  revalidatePath(`/dashboard/client/contracts/${milestone.contract_id}`);
+  revalidatePath(`/dashboard/freelancer/contracts/${milestone.contract_id}`);
   revalidatePath("/dashboard/client/billing");
 
   return { success: true, referenceId: refId, newAvailableBalance: newAvailable };

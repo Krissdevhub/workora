@@ -19,12 +19,15 @@ import {
   Star,
   Download,
   AlertTriangle,
+  Wallet,
+  Lock,
 } from "lucide-react";
 import {
   approveMilestone,
   requestMilestoneRevision,
   submitFreelancerReview,
 } from "@/app/actions/client";
+import { fundMilestoneFromWallet } from "@/app/actions/payments";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 
 interface MilestoneItem {
@@ -34,7 +37,8 @@ interface MilestoneItem {
   amount: number;
   currency: string;
   due_date?: string;
-  status: "pending" | "in_progress" | "submitted" | "revision_requested" | "approved";
+  status: "pending" | "funded" | "in_progress" | "submitted" | "revision_requested" | "approved";
+  is_funded?: boolean;
   deliverables?: string;
   submission_notes?: string;
   submitted_at?: string;
@@ -43,6 +47,8 @@ interface MilestoneItem {
 }
 
 interface ContractDetailViewProps {
+  walletBalance?: number;
+  walletCurrency?: string;
   contract: {
     id: string;
     project_id: string;
@@ -91,6 +97,8 @@ interface ContractDetailViewProps {
 
 export default function ContractDetailView({
   contract,
+  walletBalance = 0,
+  walletCurrency = "INR",
 }: ContractDetailViewProps) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
@@ -112,8 +120,37 @@ export default function ContractDetailView({
   const [approvingMilestoneId, setApprovingMilestoneId] = useState<string | null>(
     null
   );
+  const [fundingMilestoneId, setFundingMilestoneId] = useState<string | null>(
+    null
+  );
+  const [needsDepositPrompt, setNeedsDepositPrompt] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const handleFundMilestone = async (milestoneId: string) => {
+    setFundingMilestoneId(milestoneId);
+    setErrorMsg("");
+    setSuccessMsg("");
+    setNeedsDepositPrompt(false);
+    try {
+      const res = await fundMilestoneFromWallet(milestoneId);
+      if (res?.error) {
+        setErrorMsg(res.error);
+        if (res.needsDeposit) {
+          setNeedsDepositPrompt(true);
+        }
+        return;
+      }
+      setSuccessMsg(
+        `Milestone funded into escrow from Client Wallet (${res.referenceId}).`
+      );
+      router.refresh();
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to fund milestone from wallet.");
+    } finally {
+      setFundingMilestoneId(null);
+    }
+  };
 
   const handleApproveMilestone = async (milestoneId: string) => {
     if (
@@ -372,6 +409,7 @@ export default function ContractDetailView({
                   const isSubmitted = milestone.status === "submitted";
                   const isApproved = milestone.status === "approved";
                   const isRevision = milestone.status === "revision_requested";
+                  const isFunded = Boolean(milestone.is_funded || milestone.status === "funded");
 
                   return (
                     <div
@@ -417,9 +455,24 @@ export default function ContractDetailView({
                               Revision Active
                             </span>
                           )}
+                          {isFunded && !isApproved && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <ShieldCheck className="w-3.5 h-3.5" /> Escrow Funded
+                            </span>
+                          )}
+                          {!isFunded && !isApproved && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                              <Lock className="w-3 h-3" /> Unfunded
+                            </span>
+                          )}
                           {milestone.status === "in_progress" && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
                               In Progress
+                            </span>
+                          )}
+                          {milestone.status === "funded" && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">
+                              Active &amp; Funded
                             </span>
                           )}
                         </div>
@@ -450,30 +503,62 @@ export default function ContractDetailView({
                         </div>
                       )}
 
-                      {/* Client Approval / Revision Action Bar */}
+                      {/* Client Wallet Funding / Approval / Revision Action Bar */}
                       {!isApproved && (
-                        <div className="pt-2 pl-10 flex flex-wrap items-center gap-3">
-                          <button
-                            onClick={() => handleApproveMilestone(milestone.id)}
-                            disabled={approvingMilestoneId === milestone.id}
-                            className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            {approvingMilestoneId === milestone.id
-                              ? "Releasing Funds..."
-                              : "Approve & Release Payment"}
-                          </button>
+                        <div className="pt-2 pl-10 space-y-2">
+                          <div className="flex flex-wrap items-center gap-3">
+                            {!isFunded && (
+                              <button
+                                onClick={() => handleFundMilestone(milestone.id)}
+                                disabled={fundingMilestoneId === milestone.id}
+                                className="px-4 py-2 bg-[#1B3A6B] text-white rounded-lg text-xs font-semibold hover:bg-[#152e55] transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 shadow-sm cursor-pointer"
+                              >
+                                <Wallet className="w-3.5 h-3.5" />
+                                {fundingMilestoneId === milestone.id
+                                  ? "Funding Escrow..."
+                                  : "Fund Milestone from Wallet"}
+                              </button>
+                            )}
 
-                          <button
-                            onClick={() => {
-                              setActiveRevisionMilestone(milestone);
-                              setRevisionNotes("");
-                            }}
-                            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
-                          >
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                            Request Revision
-                          </button>
+                            <button
+                              onClick={() => handleApproveMilestone(milestone.id)}
+                              disabled={!isFunded || approvingMilestoneId === milestone.id}
+                              title={!isFunded ? "Fund milestone from Client Wallet first" : undefined}
+                              className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 shadow-sm cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {approvingMilestoneId === milestone.id
+                                ? "Releasing Funds..."
+                                : "Approve & Release Payment"}
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setActiveRevisionMilestone(milestone);
+                                setRevisionNotes("");
+                              }}
+                              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                              Request Revision
+                            </button>
+                          </div>
+
+                          {!isFunded && (
+                            <p className="text-[11px] text-amber-800 flex flex-wrap items-center gap-2">
+                              <span>
+                                Wallet Available: <strong>{walletCurrency} {walletBalance.toFixed(2)}</strong>. Fund this milestone from your Client Wallet before releasing payout.
+                              </span>
+                              {(needsDepositPrompt || walletBalance < Number(milestone.amount)) && (
+                                <Link
+                                  href="/dashboard/client/billing"
+                                  className="font-bold text-[#1B3A6B] underline hover:text-blue-800"
+                                >
+                                  Add Funds to Wallet →
+                                </Link>
+                              )}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>

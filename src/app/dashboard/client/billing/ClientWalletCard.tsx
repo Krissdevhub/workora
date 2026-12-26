@@ -13,6 +13,7 @@ interface ClientWalletCardProps {
   totalDeposited: number;
   totalPlatformFees?: number;
   totalSpent: number;
+  depositFeePercentage?: number;
   currency: string;
   isFrozen?: boolean;
 }
@@ -23,6 +24,7 @@ export function ClientWalletCard({
   totalDeposited,
   totalPlatformFees = 0,
   totalSpent,
+  depositFeePercentage = 5.0,
   currency = "INR",
   isFrozen = false,
 }: ClientWalletCardProps) {
@@ -116,7 +118,7 @@ export function ClientWalletCard({
 
           <div>
             <span className="text-[11px] font-medium text-blue-200/80 uppercase tracking-wider block">
-              Platform Fees Paid (5%)
+              Platform Fees Paid ({depositFeePercentage}%)
             </span>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-xl sm:text-2xl font-bold font-mono text-amber-300">
@@ -124,7 +126,7 @@ export function ClientWalletCard({
               </span>
             </div>
             <span className="text-[10px] text-amber-200/70 font-medium block mt-0.5">
-              5% top-up fee retained
+              {depositFeePercentage}% top-up fee retained
             </span>
           </div>
 
@@ -149,6 +151,7 @@ export function ClientWalletCard({
         onClose={() => setModalOpen(false)}
         currency={currency}
         currentBalance={availableBalance}
+        depositFeePercentage={depositFeePercentage}
       />
     </>
   );

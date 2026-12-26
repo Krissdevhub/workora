@@ -37,6 +37,7 @@ interface AddFundsModalProps {
   onClose: () => void;
   currency: string;
   currentBalance: number;
+  depositFeePercentage?: number;
   onSuccess?: () => void;
 }
 
@@ -45,6 +46,7 @@ export function AddFundsModal({
   onClose,
   currency = "INR",
   currentBalance = 0,
+  depositFeePercentage = 5.0,
   onSuccess,
 }: AddFundsModalProps) {
   const isINR = currency === "INR";
@@ -66,10 +68,14 @@ export function AddFundsModal({
   const numericAmount = parseFloat(amount) || 0;
   const currencySym = getCurrencySymbol(currency);
 
-  // Exact 5% platform fee calculation
-  const platformFeePercentage = 5.0;
-  const platformFeeAmount = Math.round(numericAmount * 0.05 * 100) / 100;
-  const netWalletCreditAmount = Math.max(0, Math.round((numericAmount - platformFeeAmount) * 100) / 100);
+  // Configured platform fee calculation using minor-unit integer precision
+  const platformFeePercentage = Number(depositFeePercentage ?? 5.0);
+  const minorMultiplier = currency === "JPY" ? 1 : 100;
+  const numericAmountMinor = Math.round(numericAmount * minorMultiplier);
+  const platformFeeMinor = Math.round(numericAmountMinor * (platformFeePercentage / 100));
+  const netWalletCreditMinor = Math.max(0, numericAmountMinor - platformFeeMinor);
+  const platformFeeAmount = platformFeeMinor / minorMultiplier;
+  const netWalletCreditAmount = netWalletCreditMinor / minorMultiplier;
 
   const handleSelectPreset = (presetVal: number) => {
     setAmount(String(presetVal));
@@ -179,7 +185,7 @@ export function AddFundsModal({
             Add Funds to Client Wallet
           </DialogTitle>
           <DialogDescription className="text-xs text-blue-100/90 mt-1">
-            Deposit cash into your Workora wallet to immediately fund milestones. 5% platform fee is deducted upon verified wallet credit.
+            Deposit cash into your Workora wallet to immediately fund milestones. {platformFeePercentage}% platform fee is deducted upon verified wallet credit.
           </DialogDescription>
         </div>
 
@@ -250,7 +256,7 @@ export function AddFundsModal({
                   </span>
                 </div>
                 <div className="flex justify-between text-amber-800">
-                  <span>Workora Platform Fee (5%):</span>
+                  <span>Workora Platform Fee ({platformFeePercentage}%):</span>
                   <span className="font-mono font-bold text-amber-700">
                     -{currencySym}{platformFeeAmount.toFixed(2)}
                   </span>
@@ -262,7 +268,7 @@ export function AddFundsModal({
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Formula: <code>wallet_credit = payment_amount - 5% fee</code>. Minor units (paise) integer math with zero floating drift.
+                  Formula: <code>wallet_credit = payment_amount - {platformFeePercentage}% fee</code>. Minor units (paise) integer math with zero floating drift.
                 </p>
               </div>
 
