@@ -730,6 +730,96 @@ async function runSuite() {
     assert.strictEqual(authedFl.flProfile.id, "fp-pending");
   });
 
+  await test("14. Client onboarding persists full profile into Company Profile without option mismatch", async () => {
+    const clientUtils = require(path.join(SCRATCH_DIR, "lib/client-utils.js"));
+    const onbClientUser = {
+      id: "cli-onb-persist-1",
+      email: "shreya.onb@workora.test",
+      user_metadata: { full_name: "Shreya Pandey" },
+    };
+    currentAuthUser = onbClientUser;
+
+    const prevStorage = mockSupabaseClient.storage;
+    mockSupabaseClient.storage = {
+      from: (bucket) => ({
+        upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
+        getPublicUrl: (key) => ({
+          data: { publicUrl: `https://storage.workora.test/avatars/${key}` },
+        }),
+      }),
+    };
+
+    try {
+      const sampleTinyPng =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+      const saveRes = await profileActions.updateClientProfile(9, {
+        full_name: "Shreya Pandey",
+        avatar_url: sampleTinyPng,
+        phone: "+91 9876543210",
+        company_name: "ABC well",
+        company_website: "https://abcwell.in",
+        industry: "Healthcare & Life Sciences",
+        company_size: "Small Team (3-10 employees)",
+        hiring_requirements: "Hiring senior React and Healthcare integration engineers.",
+        country: "India",
+        timezone: "Asia/Kolkata",
+      });
+      assert.strictEqual(saveRes.error, null);
+
+      const savedProfile = db.client_profiles.find((p) => p.user_id === onbClientUser.id);
+      assert(savedProfile, "client_profiles row should exist immediately after onboarding");
+      assert.strictEqual(savedProfile.full_name, "Shreya Pandey");
+      assert.strictEqual(savedProfile.company_name, "ABC well");
+      assert.strictEqual(savedProfile.company_website, "https://abcwell.in");
+      assert.strictEqual(savedProfile.industry, "Healthcare & Life Sciences");
+      assert.strictEqual(savedProfile.company_size, "1-10 employees");
+      assert.strictEqual(
+        savedProfile.company_description,
+        "Hiring senior React and Healthcare integration engineers."
+      );
+      assert.strictEqual(savedProfile.country, "India");
+      assert.strictEqual(savedProfile.timezone, "Asia/Kolkata");
+      assert(
+        savedProfile.avatar_url.startsWith("https://storage.workora.test/avatars/"),
+        "Onboarding avatar should be stored as a Storage URL"
+      );
+      assert.strictEqual(savedProfile.profile_completion, 100);
+
+      const parsedMeta = clientUtils.parseHiringMetadata(savedProfile.hiring_requirements);
+      assert.strictEqual(parsedMeta.phone, "+91 9876543210");
+      assert.strictEqual(
+        parsedMeta.hiring_summary,
+        "Hiring senior React and Healthcare integration engineers."
+      );
+
+      // Reload via getClientOnboardingData and check normalization
+      const reloaded = await profileActions.getClientOnboardingData();
+      assert.strictEqual(reloaded.companyName, "ABC well");
+      assert.strictEqual(reloaded.phone, "+91 9876543210");
+      assert.strictEqual(reloaded.industry, "Healthcare & Life Sciences");
+      assert.strictEqual(reloaded.companySize, "1-10 employees");
+      assert.strictEqual(
+        reloaded.hiringRequirements,
+        "Hiring senior React and Healthcare integration engineers."
+      );
+
+      // Verify legacy plain-text hiring_requirements fallback also preserves summary & normalizes options
+      const legacyMeta = clientUtils.parseHiringMetadata("Legacy plain text requirements");
+      assert.strictEqual(legacyMeta.hiring_summary, "Legacy plain text requirements");
+      assert.strictEqual(
+        clientUtils.normalizeClientIndustry("Information Technology & Software"),
+        "Software & Technology"
+      );
+      assert.strictEqual(
+        clientUtils.normalizeClientCompanySize("Growing Business (11-50 employees)"),
+        "11-50 employees"
+      );
+    } finally {
+      mockSupabaseClient.storage = prevStorage;
+    }
+  });
+
   console.log("\n======================================================================");
   console.log(`  INTEGRATION TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
   console.log("======================================================================\n");

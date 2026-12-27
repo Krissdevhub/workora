@@ -35,6 +35,7 @@ import {
   updateFreelancerProfile,
   completeOnboarding,
   getFreelancerOnboardingData,
+  uploadOnboardingAvatar,
 } from "@/app/actions/profile";
 
 export interface ExperienceItem {
@@ -180,7 +181,7 @@ export default function FreelancerOnboardingWizard() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -189,17 +190,38 @@ export default function FreelancerOnboardingWizard() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      if (event.target?.result) {
-        setFormData((prev) => ({
-          ...prev,
-          avatarUrl: event.target?.result as string,
-        }));
-        toast.success("Profile photo uploaded from disk!");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadOnboardingAvatar(fd, "freelancer");
+      if (res?.url) {
+        setFormData((prev) => ({ ...prev, avatarUrl: res.url as string }));
+        toast.success("Profile photo uploaded successfully!");
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      if (res?.error && file.size > 150 * 1024) {
+        toast.error(res.error);
+        return;
+      }
+    } catch {
+      // Fallback below for small local previews
+    }
+
+    if (file.size <= 150 * 1024) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          setFormData((prev) => ({
+            ...prev,
+            avatarUrl: event.target?.result as string,
+          }));
+          toast.success("Profile photo uploaded from disk!");
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      toast.error("Could not upload photo. Please try a smaller image (under 150KB).");
+    }
   }
 
   function handleIdDocSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -369,9 +391,8 @@ export default function FreelancerOnboardingWizard() {
 
     setSaving(true);
     try {
-      await updateFreelancerProfile(step + 1, {
+      const savePayload: Record<string, unknown> = {
         full_name: formData.fullName.trim(),
-        avatar_url: formData.avatarUrl,
         professional_headline: formData.headline.trim(),
         bio: formData.bio.trim(),
         skills: formData.skills,
@@ -384,9 +405,26 @@ export default function FreelancerOnboardingWizard() {
         timezone: formData.timezone,
         languages: formData.languages,
         identityDocUploaded: formData.identityDocUploaded,
-      });
+      };
+      if (
+        formData.avatarUrl &&
+        (!formData.avatarUrl.startsWith("data:") || formData.avatarUrl.length < 200_000)
+      ) {
+        savePayload.avatar_url = formData.avatarUrl;
+      }
+
+      const saveRes = await updateFreelancerProfile(
+        step < totalSteps ? step + 1 : totalSteps,
+        savePayload
+      );
+      if (saveRes?.error) {
+        toast.error(saveRes.error);
+        return;
+      }
     } catch (e: any) {
       console.error("Save step error:", e);
+      toast.error(e?.message || "Failed to save onboarding progress. Please try again.");
+      return;
     } finally {
       setSaving(false);
     }
@@ -403,8 +441,8 @@ export default function FreelancerOnboardingWizard() {
           toast.success("Profile submitted for Super Admin review!");
           window.location.href = "/pending-review";
         }
-      } catch {
-        window.location.href = "/pending-review";
+      } catch (e: any) {
+        toast.error(e?.message || "Failed to submit profile for review.");
       } finally {
         setSaving(false);
       }

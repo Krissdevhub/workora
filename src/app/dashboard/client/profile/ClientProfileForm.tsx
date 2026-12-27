@@ -21,7 +21,13 @@ import {
 } from "lucide-react";
 import { updateClientProfile, uploadClientMedia } from "@/app/actions/client";
 import { formatCurrency } from "@/lib/currency";
-import { calculateClientProfileCompletion } from "@/lib/client-utils";
+import {
+  CLIENT_COMPANY_SIZE_OPTIONS,
+  CLIENT_INDUSTRY_OPTIONS,
+  calculateClientProfileCompletion,
+  normalizeClientCompanySize,
+  normalizeClientIndustry,
+} from "@/lib/client-utils";
 import { TimezoneSelect } from "@/components/ui/TimezoneSelect";
 
 interface ClientProfileFormProps {
@@ -68,9 +74,15 @@ export default function ClientProfileForm({
   const [fullName, setFullName] = React.useState(profile?.full_name || "");
   const [companyName, setCompanyName] = React.useState(profile?.company_name || "");
   const [companyWebsite, setCompanyWebsite] = React.useState(profile?.company_website || "");
-  const [companyDescription, setCompanyDescription] = React.useState(profile?.company_description || "");
-  const [industry, setIndustry] = React.useState(profile?.industry || "Software & Technology");
-  const [companySize, setCompanySize] = React.useState(profile?.company_size || "1-10 employees");
+  const [companyDescription, setCompanyDescription] = React.useState(
+    profile?.company_description || meta?.hiring_summary || ""
+  );
+  const [industry, setIndustry] = React.useState(
+    normalizeClientIndustry(profile?.industry)
+  );
+  const [companySize, setCompanySize] = React.useState(
+    normalizeClientCompanySize(profile?.company_size)
+  );
   const [country, setCountry] = React.useState(profile?.country || "");
   const [state, setState] = React.useState(meta?.state || "");
   const [city, setCity] = React.useState(meta?.city || "");
@@ -498,13 +510,11 @@ export default function ClientProfileForm({
                   }}
                   className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-blue-500"
                 >
-                  <option value="Software & Technology">Software &amp; Technology</option>
-                  <option value="FinTech & Banking">FinTech &amp; Banking</option>
-                  <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
-                  <option value="Healthcare & Life Sciences">Healthcare &amp; Life Sciences</option>
-                  <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
-                  <option value="Media & Creative Agency">Media &amp; Creative Agency</option>
-                  <option value="Consulting & Professional Services">Consulting &amp; Professional Services</option>
+                  {CLIENT_INDUSTRY_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -522,11 +532,11 @@ export default function ClientProfileForm({
                   }}
                   className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-blue-500"
                 >
-                  <option value="1-10 employees">1-10 employees (Startup / Boutique)</option>
-                  <option value="11-50 employees">11-50 employees (Growth Stage)</option>
-                  <option value="51-200 employees">51-200 employees (Mid-Market)</option>
-                  <option value="201-1000 employees">201-1000 employees (Enterprise)</option>
-                  <option value="1000+ employees">1000+ employees (Global Enterprise)</option>
+                  {CLIENT_COMPANY_SIZE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 

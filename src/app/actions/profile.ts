@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { generateSlug } from "@/lib/utils";
-import { calculateClientProfileCompletion } from "@/lib/client-utils";
+import {
+  calculateClientProfileCompletion,
+  normalizeClientCompanySize,
+  normalizeClientIndustry,
+  parseHiringMetadata,
+} from "@/lib/client-utils";
 import {
   calculateFreelancerProfileCompletion,
   isGenuinePortfolioProject,
@@ -266,6 +271,112 @@ export async function updateFreelancerProfile(step: number, data: Record<string,
   return { error: null };
 }
 
+async function persistOnboardingAvatarToStorage(
+  adminClient: any,
+  userId: string,
+  avatarDataOrUrl: unknown
+): Promise<string | undefined> {
+  if (typeof avatarDataOrUrl !== "string") return undefined;
+  const trimmed = avatarDataOrUrl.trim();
+  if (!trimmed) return undefined;
+
+  if (!trimmed.startsWith("data:")) {
+    return trimmed;
+  }
+
+  // Convert base64 data URI uploaded from onboarding into a real Supabase Storage object
+  const match = trimmed.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (!match) {
+    return trimmed.length < 200_000 ? trimmed : undefined;
+  }
+
+  const mime = match[1];
+  const base64Body = match[2];
+  const extRaw = mime.split("/")[1]?.toLowerCase() || "png";
+  const ext = extRaw === "jpeg" ? "jpg" : extRaw.replace(/[^a-z0-9]/g, "") || "png";
+  const uniqueKey = `${userId}/onboarding-${Date.now()}.${ext}`;
+
+  try {
+    const buffer = Buffer.from(base64Body, "base64");
+    const { error: uploadError } = await adminClient.storage
+      .from("avatars")
+      .upload(uniqueKey, buffer, {
+        contentType: mime,
+        upsert: true,
+      });
+
+    if (!uploadError) {
+      const { data: publicUrlData } = adminClient.storage
+        .from("avatars")
+        .getPublicUrl(uniqueKey);
+      if (publicUrlData?.publicUrl) {
+        return publicUrlData.publicUrl;
+      }
+    }
+  } catch {
+    // Fallback below if storage bucket is unavailable in local/test runs
+  }
+
+  return trimmed.length < 200_000 ? trimmed : undefined;
+}
+
+export async function uploadOnboardingAvatar(
+  formData: FormData,
+  role: "client" | "freelancer" = "client"
+) {
+  const supabase = (await createClient()) as any;
+  const adminClient = (await createAdminClient()) as any;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Authentication required to upload photo.", url: null };
+
+  const file = formData.get("file") as File | null;
+  if (!file) return { error: "No image file provided.", url: null };
+
+  if (file.size > 5 * 1024 * 1024) {
+    return { error: "Avatar image must be under 5MB.", url: null };
+  }
+
+  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
+  const uniqueKey = `${user.id}/onboarding-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+
+  const { error: uploadError } = await adminClient.storage
+    .from("avatars")
+    .upload(uniqueKey, buffer, {
+      contentType: file.type || "image/jpeg",
+      upsert: true,
+    });
+
+  if (uploadError) {
+    return { error: `Upload failed: ${uploadError.message}`, url: null };
+  }
+
+  const { data: publicUrlData } = adminClient.storage
+    .from("avatars")
+    .getPublicUrl(uniqueKey);
+  const publicUrl = publicUrlData?.publicUrl || null;
+
+  if (publicUrl) {
+    const table = role === "freelancer" ? "freelancer_profiles" : "client_profiles";
+    await adminClient
+      .from(table)
+      .update({ avatar_url: publicUrl, updated_at: new Date().toISOString() })
+      .eq("user_id", user.id);
+
+    try {
+      await supabase.auth.updateUser({ data: { avatar_url: publicUrl } });
+    } catch {}
+  }
+
+  return { error: null, url: publicUrl };
+}
+
 export async function updateClientProfile(step: number, data: Record<string, unknown>) {
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
@@ -273,22 +384,40 @@ export async function updateClientProfile(step: number, data: Record<string, unk
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: null };
+  if (!user) return { error: "Session expired. Please sign in again." };
 
-  const { gender, ...clientData } = data;
+  const {
+    gender,
+    phone,
+    state,
+    city,
+    address,
+    linkedin,
+    language,
+    hiring_requirements,
+    company_description,
+    avatar_url,
+    ...restClientData
+  } = data;
+
+  const resolvedAvatarUrl = await persistOnboardingAvatarToStorage(
+    adminClient,
+    user.id,
+    avatar_url
+  );
 
   // Update user_metadata in Supabase Auth (avoid saving massive base64 in JWT cookies!)
   const safeClientAvatar =
-    typeof clientData.avatar_url === "string" &&
-    clientData.avatar_url.length < 500 &&
-    !clientData.avatar_url.startsWith("data:")
-      ? clientData.avatar_url
+    typeof resolvedAvatarUrl === "string" &&
+    resolvedAvatarUrl.length < 500 &&
+    !resolvedAvatarUrl.startsWith("data:")
+      ? resolvedAvatarUrl
       : undefined;
 
   try {
     await supabase.auth.updateUser({
       data: {
-        ...(clientData.full_name ? { full_name: clientData.full_name } : {}),
+        ...(restClientData.full_name ? { full_name: restClientData.full_name } : {}),
         ...(safeClientAvatar ? { avatar_url: safeClientAvatar } : {}),
         ...(gender ? { gender } : {}),
       },
@@ -296,7 +425,7 @@ export async function updateClientProfile(step: number, data: Record<string, unk
   } catch {}
 
   // Ensure record in users exists and has role client using adminClient
-  await adminClient.from("users").upsert(
+  const { error: userUpsertErr } = await adminClient.from("users").upsert(
     {
       id: user.id,
       email: user.email,
@@ -305,13 +434,87 @@ export async function updateClientProfile(step: number, data: Record<string, unk
     },
     { onConflict: "id" }
   );
+  if (userUpsertErr) return { error: userUpsertErr.message };
 
   // Check if client profile exists, upsert if missing
   const { data: existing } = await adminClient
     .from("client_profiles")
-    .select("id")
+    .select(
+      "id, full_name, avatar_url, company_name, company_website, company_description, industry, company_size, hiring_requirements, country, timezone"
+    )
     .eq("user_id", user.id)
     .maybeSingle();
+
+  const existingMeta = parseHiringMetadata(existing?.hiring_requirements);
+  const hiringText =
+    typeof hiring_requirements === "string" ? hiring_requirements.trim() : "";
+  const descriptionText =
+    typeof company_description === "string" ? company_description.trim() : "";
+
+  const updatedMeta = {
+    ...existingMeta,
+    ...(typeof phone === "string" && phone.trim() ? { phone: phone.trim() } : {}),
+    ...(typeof state === "string" && state.trim() ? { state: state.trim() } : {}),
+    ...(typeof city === "string" && city.trim() ? { city: city.trim() } : {}),
+    ...(typeof address === "string" && address.trim() ? { address: address.trim() } : {}),
+    ...(typeof linkedin === "string" && linkedin.trim() ? { linkedin: linkedin.trim() } : {}),
+    ...(typeof language === "string" && language.trim() ? { language: language.trim() } : {}),
+    ...(hiringText ? { hiring_summary: hiringText } : {}),
+  };
+
+  const clientData: Record<string, unknown> = {
+    ...restClientData,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (typeof restClientData.full_name === "string" && restClientData.full_name.trim()) {
+    clientData.full_name = restClientData.full_name.trim();
+  }
+  if (typeof restClientData.company_name === "string" && restClientData.company_name.trim()) {
+    clientData.company_name = restClientData.company_name.trim();
+  }
+  if (typeof restClientData.company_website === "string") {
+    clientData.company_website = restClientData.company_website.trim();
+  }
+  if (typeof restClientData.industry === "string" && restClientData.industry.trim()) {
+    clientData.industry = normalizeClientIndustry(restClientData.industry);
+  }
+  if (typeof restClientData.company_size === "string" && restClientData.company_size.trim()) {
+    clientData.company_size = normalizeClientCompanySize(restClientData.company_size);
+  }
+  if (resolvedAvatarUrl) {
+    clientData.avatar_url = resolvedAvatarUrl;
+  }
+
+  // Persist structured JSON metadata AND populate company_description so Company Profile shows onboarding text
+  clientData.hiring_requirements = JSON.stringify(updatedMeta);
+  if (descriptionText) {
+    clientData.company_description = descriptionText;
+  } else if (hiringText) {
+    clientData.company_description = hiringText;
+  }
+
+  const effectiveProfile = {
+    full_name: (clientData.full_name as string | undefined) ?? existing?.full_name,
+    company_name: (clientData.company_name as string | undefined) ?? existing?.company_name,
+    company_website:
+      clientData.company_website !== undefined
+        ? (clientData.company_website as string)
+        : existing?.company_website,
+    company_description:
+      clientData.company_description !== undefined
+        ? (clientData.company_description as string)
+        : existing?.company_description,
+    industry: (clientData.industry as string | undefined) ?? existing?.industry,
+    country:
+      clientData.country !== undefined ? (clientData.country as string) : existing?.country,
+    timezone:
+      clientData.timezone !== undefined ? (clientData.timezone as string) : existing?.timezone,
+  };
+  clientData.profile_completion = calculateClientProfileCompletion(
+    effectiveProfile,
+    updatedMeta
+  ).score;
 
   if (existing) {
     const { error } = await adminClient
@@ -323,14 +526,19 @@ export async function updateClientProfile(step: number, data: Record<string, unk
     const { error } = await adminClient.from("client_profiles").insert({
       user_id: user.id,
       full_name:
-        user.user_metadata?.full_name || user.email?.split("@")[0] || "Client",
+        (clientData.full_name as string | undefined) ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "Client",
       ...clientData,
     });
     if (error) return { error: error.message };
   }
 
   revalidatePath("/onboarding");
-  return { error: null };
+  revalidatePath("/dashboard/client");
+  revalidatePath("/dashboard/client/profile");
+  return { error: null, avatarUrl: resolvedAvatarUrl || existing?.avatar_url || null };
 }
 
 export async function completeOnboarding(explicitRole?: "client" | "freelancer") {
@@ -613,14 +821,17 @@ export async function getClientOnboardingData() {
     .eq("user_id", user.id)
     .maybeSingle();
 
+  const meta = parseHiringMetadata(profile?.hiring_requirements);
+
   return {
     fullName: profile?.full_name || user.user_metadata?.full_name || "",
-    avatarUrl: profile?.avatar_url || "",
+    avatarUrl: profile?.avatar_url || user.user_metadata?.avatar_url || "",
+    phone: meta.phone || "",
     companyName: profile?.company_name || "",
     companyWebsite: profile?.company_website || "",
-    industry: profile?.industry || "Information Technology & Software",
-    companySize: profile?.company_size || "11-50 employees",
-    hiringRequirements: profile?.hiring_requirements || "",
+    industry: normalizeClientIndustry(profile?.industry),
+    companySize: normalizeClientCompanySize(profile?.company_size),
+    hiringRequirements: meta.hiring_summary || profile?.company_description || "",
     country: profile?.country || "",
     timezone: profile?.timezone || "",
     currentStep:

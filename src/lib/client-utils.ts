@@ -6,9 +6,66 @@ export interface ClientHiringMetadata {
   address?: string;
   linkedin?: string;
   language?: string;
+  logo_url?: string;
+  hiring_summary?: string;
   contact_email?: string;
   date_format?: string;
   currency_preference?: string;
+}
+
+export const CLIENT_INDUSTRY_OPTIONS = [
+  "Software & Technology",
+  "FinTech & Banking",
+  "AI & Machine Learning",
+  "Healthcare & Life Sciences",
+  "E-Commerce & Retail",
+  "Media & Creative Agency",
+  "Consulting & Professional Services",
+  "Education & EdTech",
+  "Hardware & IoT Engineering",
+] as const;
+
+export const CLIENT_COMPANY_SIZE_OPTIONS = [
+  { value: "1-10 employees", label: "1-10 employees (Startup / Boutique)" },
+  { value: "11-50 employees", label: "11-50 employees (Growth Stage)" },
+  { value: "51-200 employees", label: "51-200 employees (Mid-Market)" },
+  { value: "201-1000 employees", label: "201-1000 employees (Enterprise)" },
+  { value: "1000+ employees", label: "1000+ employees (Global Enterprise)" },
+] as const;
+
+const LEGACY_INDUSTRY_MAP: Record<string, string> = {
+  "Information Technology & Software": "Software & Technology",
+  "Financial Services & Fintech": "FinTech & Banking",
+  "E-commerce & Retail": "E-Commerce & Retail",
+  "Media, Entertainment & Gaming": "Media & Creative Agency",
+};
+
+const LEGACY_COMPANY_SIZE_MAP: Record<string, string> = {
+  "Solo Entrepreneur / Startup (1-2)": "1-10 employees",
+  "Small Team (3-10 employees)": "1-10 employees",
+  "Growing Business (11-50 employees)": "11-50 employees",
+  "Mid-Market (51-200 employees)": "51-200 employees",
+  "Enterprise (201+ employees)": "201-1000 employees",
+};
+
+export function normalizeClientIndustry(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "Software & Technology";
+  if (LEGACY_INDUSTRY_MAP[trimmed]) return LEGACY_INDUSTRY_MAP[trimmed];
+  if ((CLIENT_INDUSTRY_OPTIONS as readonly string[]).includes(trimmed)) {
+    return trimmed;
+  }
+  return "Software & Technology";
+}
+
+export function normalizeClientCompanySize(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return "1-10 employees";
+  if (LEGACY_COMPANY_SIZE_MAP[trimmed]) return LEGACY_COMPANY_SIZE_MAP[trimmed];
+  if (CLIENT_COMPANY_SIZE_OPTIONS.some((o) => o.value === trimmed)) {
+    return trimmed;
+  }
+  return "1-10 employees";
 }
 
 export function parseHiringMetadata(raw?: string | object | null): ClientHiringMetadata {
@@ -20,16 +77,19 @@ export function parseHiringMetadata(raw?: string | object | null): ClientHiringM
     }
     return obj;
   }
+  const trimmed = raw.trim();
+  if (!trimmed) return { saved_freelancer_ids: [] };
   try {
-    const parsed = JSON.parse(raw);
-    if (typeof parsed === "object" && parsed !== null) {
+    const parsed = JSON.parse(trimmed);
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
       if (!Array.isArray(parsed.saved_freelancer_ids)) {
         parsed.saved_freelancer_ids = [];
       }
       return parsed;
     }
   } catch {
-    // If raw was a plain string, keep default
+    // Preserve legacy plain-text onboarding hiring_requirements instead of dropping it
+    return { saved_freelancer_ids: [], hiring_summary: trimmed };
   }
   return { saved_freelancer_ids: [] };
 }

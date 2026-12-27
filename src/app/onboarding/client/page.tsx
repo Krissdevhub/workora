@@ -29,7 +29,14 @@ import {
   updateClientProfile,
   completeOnboarding,
   getClientOnboardingData,
+  uploadOnboardingAvatar,
 } from "@/app/actions/profile";
+import {
+  CLIENT_COMPANY_SIZE_OPTIONS,
+  CLIENT_INDUSTRY_OPTIONS,
+  normalizeClientCompanySize,
+  normalizeClientIndustry,
+} from "@/lib/client-utils";
 import { TimezoneSelect } from "@/components/ui/TimezoneSelect";
 import { useTimezoneDetector } from "@/lib/timezone/useTimezoneDetector";
 
@@ -47,8 +54,9 @@ export default function ClientOnboardingWizard() {
     gender: "male" as "male" | "female",
     companyName: "",
     companyWebsite: "",
-    industry: "Information Technology & Software",
+    industry: "Software & Technology",
     companySize: "11-50 employees",
+    phone: "",
     hiringRequirements: "",
     country: "United States",
     timezone: "",
@@ -72,8 +80,9 @@ export default function ClientOnboardingWizard() {
             fullName: data.fullName || prev.fullName,
             companyName: data.companyName || prev.companyName,
             companyWebsite: data.companyWebsite || prev.companyWebsite,
-            industry: data.industry || prev.industry,
-            companySize: data.companySize || prev.companySize,
+            industry: data.industry ? normalizeClientIndustry(data.industry) : prev.industry,
+            companySize: data.companySize ? normalizeClientCompanySize(data.companySize) : prev.companySize,
+            phone: data.phone || prev.phone,
             hiringRequirements: data.hiringRequirements || prev.hiringRequirements,
             country: data.country || prev.country,
             timezone: data.timezone || prev.timezone,
@@ -112,8 +121,8 @@ export default function ClientOnboardingWizard() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  // Handle avatar photo selection from local disk
-  function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  // Handle avatar photo selection from local disk and upload directly to Supabase Storage
+  async function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -122,13 +131,34 @@ export default function ClientOnboardingWizard() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (uploadEvent) => {
-      const dataUrl = uploadEvent.target?.result as string;
-      setFormData((prev) => ({ ...prev, avatarUrl: dataUrl }));
-      toast.success("Profile photo loaded successfully!");
-    };
-    reader.readAsDataURL(file);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadOnboardingAvatar(fd);
+      if (res?.url) {
+        setFormData((prev) => ({ ...prev, avatarUrl: res.url as string }));
+        toast.success("Profile photo uploaded successfully!");
+        return;
+      }
+      if (res?.error && file.size > 150 * 1024) {
+        toast.error(res.error);
+        return;
+      }
+    } catch {
+      // Fallback below for small local previews
+    }
+
+    if (file.size <= 150 * 1024) {
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        const dataUrl = uploadEvent.target?.result as string;
+        setFormData((prev) => ({ ...prev, avatarUrl: dataUrl }));
+        toast.success("Profile photo loaded successfully!");
+      };
+      reader.readAsDataURL(file);
+    } else {
+      toast.error("Could not upload photo. Please try a smaller image (under 150KB) or upload from Company Profile later.");
+    }
   }
 
   // Real native file picker handler
@@ -204,20 +234,40 @@ export default function ClientOnboardingWizard() {
 
     setSaving(true);
     try {
-      await updateClientProfile(step + 1, {
+      const profilePayload: Record<string, unknown> = {
         full_name: formData.fullName,
-        avatar_url: formData.avatarUrl,
         gender: formData.gender,
+        phone: formData.phone,
         company_name: formData.companyName,
         company_website: formData.companyWebsite,
-        industry: formData.industry,
-        company_size: formData.companySize,
+        industry: normalizeClientIndustry(formData.industry),
+        company_size: normalizeClientCompanySize(formData.companySize),
+        company_description: formData.hiringRequirements,
         hiring_requirements: formData.hiringRequirements,
         country: formData.country,
         timezone: formData.timezone,
-      });
-    } catch {
-      // In case offline, continue
+      };
+      if (
+        formData.avatarUrl &&
+        (!formData.avatarUrl.startsWith("data:") || formData.avatarUrl.length < 200_000)
+      ) {
+        profilePayload.avatar_url = formData.avatarUrl;
+      }
+
+      const saveRes = await updateClientProfile(
+        step < totalSteps ? step + 1 : totalSteps,
+        profilePayload
+      );
+      if (saveRes?.error) {
+        toast.error(saveRes.error);
+        return;
+      }
+      if (saveRes?.avatarUrl && formData.avatarUrl.startsWith("data:")) {
+        setFormData((prev) => ({ ...prev, avatarUrl: saveRes.avatarUrl as string }));
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save your onboarding progress. Please try again.");
+      return;
     } finally {
       setSaving(false);
     }
@@ -236,8 +286,8 @@ export default function ClientOnboardingWizard() {
           // Use hard redirect to bypass client router cache and guarantee fresh session
           window.location.href = "/pending-review";
         }
-      } catch {
-        window.location.href = "/pending-review";
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to submit profile for review.");
       } finally {
         setSaving(false);
       }
@@ -328,6 +378,17 @@ export default function ClientOnboardingWizard() {
                   placeholder="e.g. Sarah Jenkins"
                   className="input"
                   autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="label">Phone Number (Optional)</label>
+                <input
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => handleChange("phone", e.target.value)}
+                  placeholder="e.g. +91 98765 43210"
+                  className="input"
                 />
               </div>
 
@@ -518,14 +579,11 @@ export default function ClientOnboardingWizard() {
                   onChange={(e) => handleChange("industry", e.target.value)}
                   className="input cursor-pointer"
                 >
-                  <option>Information Technology & Software</option>
-                  <option>Financial Services & Fintech</option>
-                  <option>Healthcare & Life Sciences</option>
-                  <option>E-commerce & Retail</option>
-                  <option>Media, Entertainment & Gaming</option>
-                  <option>Education & EdTech</option>
-                  <option>Hardware & IoT Engineering</option>
-                  <option>Consulting & Professional Services</option>
+                  {CLIENT_INDUSTRY_OPTIONS.map((ind) => (
+                    <option key={ind} value={ind}>
+                      {ind}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -545,30 +603,24 @@ export default function ClientOnboardingWizard() {
               </div>
 
               <div className="space-y-2">
-                {[
-                  "Solo Entrepreneur / Startup (1-2)",
-                  "Small Team (3-10 employees)",
-                  "Growing Business (11-50 employees)",
-                  "Mid-Market (51-200 employees)",
-                  "Enterprise (201+ employees)",
-                ].map((size) => (
+                {CLIENT_COMPANY_SIZE_OPTIONS.map((opt) => (
                   <label
-                    key={size}
-                    onClick={() => handleChange("companySize", size)}
+                    key={opt.value}
+                    onClick={() => handleChange("companySize", opt.value)}
                     className={`flex items-center justify-between p-3.5 rounded-lg border cursor-pointer transition-colors ${
-                      formData.companySize === size
+                      formData.companySize === opt.value
                         ? "border-[#1B3A6B] bg-[#F0F4FA]"
                         : "border-[#E5E3DC] hover:border-[#1B3A6B]/50"
                     }`}
                   >
                     <span className="text-xs font-semibold text-[#1A1915]">
-                      {size}
+                      {opt.label}
                     </span>
                     <input
                       type="radio"
                       name="companySize"
-                      checked={formData.companySize === size}
-                      onChange={() => handleChange("companySize", size)}
+                      checked={formData.companySize === opt.value}
+                      onChange={() => handleChange("companySize", opt.value)}
                       className="text-[#1B3A6B]"
                     />
                   </label>
