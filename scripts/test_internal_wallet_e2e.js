@@ -41,6 +41,7 @@ fs.writeFileSync(
       include: [
         path.join(ROOT_DIR, "src/lib/financial/**/*.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/admin/**/*.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/email/**/*.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/currency.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/client-utils.ts").replace(/\\/g, "/"),
@@ -345,9 +346,26 @@ const mockSupabaseClient = {
   },
 };
 
+const sentResendEmails = [];
+class MockResend {
+  constructor(apiKey) {
+    this.apiKey = apiKey;
+    this.emails = {
+      send: async (payload) => {
+        const msgId = `re_test_${sentResendEmails.length + 1}`;
+        sentResendEmails.push({ apiKey: this.apiKey, payload, msgId });
+        return { data: { id: msgId }, error: null };
+      },
+    };
+  }
+}
+
 // 3. Hook Node require() so @/* resolves to scratch/wallet_test_dist/* and Next/Supabase stubs apply
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
+  if (request === "resend") {
+    return { Resend: MockResend };
+  }
   if (request === "next/cache") {
     return { revalidatePath: () => {} };
   }
@@ -817,6 +835,93 @@ async function runSuite() {
       );
     } finally {
       mockSupabaseClient.storage = prevStorage;
+    }
+  });
+
+  await test("15. Super Admin approval triggers Resend confirmation email and gracefully skips if key missing", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const emailClientUser = {
+      id: "cli-email-user-1",
+      email: "testmail@gmail.com",
+      role: "client",
+      onboarding_completed: true,
+      profile_status: "pending_review",
+      is_active: false,
+      created_at: new Date().toISOString(),
+    };
+    const emailClientProfile = {
+      id: "cp-email-1",
+      user_id: emailClientUser.id,
+      full_name: "ASD",
+      company_name: "ASD Labs",
+      business_verification_status: "pending",
+      created_at: new Date().toISOString(),
+    };
+    db.users.push(emailClientUser);
+    db.client_profiles.push(emailClientProfile);
+
+    try {
+      // Case A: Missing RESEND_API_KEY still activates user without crashing
+      delete process.env.RESEND_API_KEY;
+      currentAuthUser = adminUser;
+      const resNoKey = await superAdminActions.verifyClientBusinessStatus(
+        emailClientProfile.id,
+        "verified",
+        "Approved in staging without Resend key"
+      );
+      assert.strictEqual(resNoKey.success, true);
+      assert.strictEqual(resNoKey.emailDelivery.sent, false);
+      assert(resNoKey.emailDelivery.skippedReason.includes("RESEND_API_KEY"));
+      assert.strictEqual(
+        db.users.find((u) => u.id === emailClientUser.id).profile_status,
+        "active"
+      );
+
+      // Case B: Configured RESEND_API_KEY dispatches approval email to user
+      process.env.RESEND_API_KEY = "re_test_dummy_key";
+      process.env.NEXT_PUBLIC_APP_URL = "https://workora-two-steel.vercel.app";
+      sentResendEmails.length = 0;
+
+      const emailFlUser = {
+        id: "fl-email-user-1",
+        email: "freelancer.approved@gmail.com",
+        role: "freelancer",
+        onboarding_completed: true,
+        profile_status: "pending_review",
+        is_active: false,
+        created_at: new Date().toISOString(),
+      };
+      const emailFlProfile = {
+        id: "fp-email-1",
+        user_id: emailFlUser.id,
+        full_name: "Riya Sharma",
+        identity_verification_status: "pending",
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(emailFlUser);
+      db.freelancer_profiles.push(emailFlProfile);
+
+      const resWithKey = await superAdminActions.verifyFreelancerIdentityStatus(
+        emailFlProfile.id,
+        "verified",
+        "KYC documents verified"
+      );
+      assert.strictEqual(resWithKey.success, true);
+      assert.strictEqual(resWithKey.emailDelivery.sent, true);
+      assert.strictEqual(sentResendEmails.length, 1);
+      assert.deepStrictEqual(sentResendEmails[0].payload.to, ["freelancer.approved@gmail.com"]);
+      assert(sentResendEmails[0].payload.subject.includes("Approved & Activated"));
+      assert(
+        sentResendEmails[0].payload.html.includes(
+          "https://workora-two-steel.vercel.app/dashboard/freelancer"
+        )
+      );
+    } finally {
+      if (prevKey === undefined) delete process.env.RESEND_API_KEY;
+      else process.env.RESEND_API_KEY = prevKey;
+      if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+      else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
     }
   });
 

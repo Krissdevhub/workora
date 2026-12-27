@@ -10,6 +10,10 @@ import {
   AdminSession,
 } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
+import {
+  EmailSendResult,
+  sendAccountVerificationDecisionEmail,
+} from "@/lib/email/resend";
 
 // ==========================================
 // 1. EXECUTIVE DASHBOARD & OVERVIEW
@@ -371,6 +375,18 @@ export async function updateClientAccountStatus(
 
   if (error) throw new Error(error.message);
 
+  let emailDelivery: EmailSendResult | null = null;
+  if (newStatus === "active" && userBefore.profile_status !== "active" && userBefore.email) {
+    emailDelivery = await sendAccountVerificationDecisionEmail({
+      toEmail: userBefore.email,
+      recipientName: userBefore.email.split("@")[0] || "Client",
+      role: "client",
+      decision: "verified",
+      notes: reason,
+      dashboardPath: "/dashboard/client",
+    });
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `USER_STATUS_CHANGE:${newStatus.toUpperCase()}`,
@@ -383,7 +399,7 @@ export async function updateClientAccountStatus(
 
   revalidatePath("/super-admin/clients");
   revalidatePath("/super-admin/accounts");
-  return { success: true, updated };
+  return { success: true, updated, emailDelivery };
 }
 
 export async function verifyClientBusinessStatus(
@@ -396,7 +412,7 @@ export async function verifyClientBusinessStatus(
 
   const { data: before } = await adminClient
     .from("client_profiles")
-    .select("id, user_id, business_verification_status")
+    .select("id, user_id, full_name, company_name, business_verification_status")
     .eq("id", profileId)
     .single();
 
@@ -443,13 +459,34 @@ export async function verifyClientBusinessStatus(
     }
   }
 
+  let emailDelivery: EmailSendResult | null = null;
+  if ((newStatus === "verified" || newStatus === "rejected") && before.user_id) {
+    const { data: targetUser } = await adminClient
+      .from("users")
+      .select("email")
+      .eq("id", before.user_id)
+      .maybeSingle();
+
+    if (targetUser?.email) {
+      emailDelivery = await sendAccountVerificationDecisionEmail({
+        toEmail: targetUser.email,
+        recipientName:
+          before.company_name || before.full_name || targetUser.email.split("@")[0] || "Client",
+        role: "client",
+        decision: newStatus,
+        notes,
+        dashboardPath: "/dashboard/client",
+      });
+    }
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `VERIFY_CLIENT_BUSINESS:${newStatus.toUpperCase()}`,
     resourceType: "client_profile",
     resourceId: profileId,
     oldValues: { business_verification_status: before.business_verification_status },
-    newValues: updates,
+    newValues: { ...updates, emailDelivery },
     notes: notes || `Business verification updated to ${newStatus}`,
   });
 
@@ -458,7 +495,7 @@ export async function verifyClientBusinessStatus(
   revalidatePath("/super-admin");
   revalidatePath("/dashboard/client");
   revalidatePath("/pending-review");
-  return { success: true, updated };
+  return { success: true, updated, emailDelivery };
 }
 
 // ==========================================
@@ -821,6 +858,18 @@ export async function updateFreelancerAccountStatus(
 
   if (error) throw new Error(error.message);
 
+  let emailDelivery: EmailSendResult | null = null;
+  if (newStatus === "active" && userBefore.profile_status !== "active" && userBefore.email) {
+    emailDelivery = await sendAccountVerificationDecisionEmail({
+      toEmail: userBefore.email,
+      recipientName: userBefore.email.split("@")[0] || "Freelancer",
+      role: "freelancer",
+      decision: "verified",
+      notes: reason,
+      dashboardPath: "/dashboard/freelancer",
+    });
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `FREELANCER_STATUS_CHANGE:${newStatus.toUpperCase()}`,
@@ -833,7 +882,7 @@ export async function updateFreelancerAccountStatus(
 
   revalidatePath("/super-admin/freelancers");
   revalidatePath("/super-admin/accounts");
-  return { success: true, updated };
+  return { success: true, updated, emailDelivery };
 }
 
 export async function verifyFreelancerIdentityStatus(
@@ -846,7 +895,7 @@ export async function verifyFreelancerIdentityStatus(
 
   const { data: before } = await adminClient
     .from("freelancer_profiles")
-    .select("id, user_id, identity_verification_status")
+    .select("id, user_id, full_name, identity_verification_status")
     .eq("id", profileId)
     .single();
 
@@ -893,13 +942,33 @@ export async function verifyFreelancerIdentityStatus(
     }
   }
 
+  let emailDelivery: EmailSendResult | null = null;
+  if ((newStatus === "verified" || newStatus === "rejected") && before.user_id) {
+    const { data: targetUser } = await adminClient
+      .from("users")
+      .select("email")
+      .eq("id", before.user_id)
+      .maybeSingle();
+
+    if (targetUser?.email) {
+      emailDelivery = await sendAccountVerificationDecisionEmail({
+        toEmail: targetUser.email,
+        recipientName: before.full_name || targetUser.email.split("@")[0] || "Freelancer",
+        role: "freelancer",
+        decision: newStatus,
+        notes,
+        dashboardPath: "/dashboard/freelancer",
+      });
+    }
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `VERIFY_FREELANCER_IDENTITY:${newStatus.toUpperCase()}`,
     resourceType: "freelancer_profile",
     resourceId: profileId,
     oldValues: { identity_verification_status: before.identity_verification_status },
-    newValues: updates,
+    newValues: { ...updates, emailDelivery },
     notes: notes || `Identity verification updated to ${newStatus}`,
   });
 
@@ -908,7 +977,7 @@ export async function verifyFreelancerIdentityStatus(
   revalidatePath("/super-admin");
   revalidatePath("/dashboard/freelancer");
   revalidatePath("/pending-review");
-  return { success: true, updated };
+  return { success: true, updated, emailDelivery };
 }
 
 // ==========================================

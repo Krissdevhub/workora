@@ -164,7 +164,7 @@ export default async function PendingReviewPage() {
             <div className="flex items-start gap-2.5 text-left p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900">
               <Mail className="h-4 w-4 text-[#1B3A6B] shrink-0 mt-0.5" />
               <span>
-                Marketplace access, project posting, and bidding remain locked until a Workora Super Administrator reviews and approves your profile.
+                Marketplace access, project posting, and bidding remain locked until a Workora Super Administrator reviews and approves your profile. Once approved, we will notify you via email at <strong className="font-mono">{user.email}</strong>.
               </span>
             </div>
           )}

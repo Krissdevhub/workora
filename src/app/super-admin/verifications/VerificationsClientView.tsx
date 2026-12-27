@@ -48,14 +48,21 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
     setSuccessMsg("");
 
     try {
-      if (targetItem.type === "freelancer") {
-        await verifyFreelancerIdentityStatus(targetItem.item.id, decision, notes);
-      } else {
-        await verifyClientBusinessStatus(targetItem.item.id, decision, notes);
-      }
+      const result =
+        targetItem.type === "freelancer"
+          ? await verifyFreelancerIdentityStatus(targetItem.item.id, decision, notes)
+          : await verifyClientBusinessStatus(targetItem.item.id, decision, notes);
+
+      const emailNote = result?.emailDelivery?.sent
+        ? " Confirmation email sent to user."
+        : result?.emailDelivery?.skippedReason
+        ? ` Email skipped (${result.emailDelivery.skippedReason}).`
+        : result?.emailDelivery?.error
+        ? ` Email failed (${result.emailDelivery.error}).`
+        : "";
 
       setSuccessMsg(
-        `Verification status for ${targetItem.item.full_name || targetItem.item.company_name} updated to ${decision.toUpperCase()}.`
+        `Verification status for ${targetItem.item.full_name || targetItem.item.company_name} updated to ${decision.toUpperCase()}.${emailNote}`
       );
       setTargetItem(null);
       setDecision(null);
