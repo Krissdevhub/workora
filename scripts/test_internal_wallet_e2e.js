@@ -984,6 +984,103 @@ async function runSuite() {
     }
   });
 
+  await test("17. Client onboarding uploads company document to Storage and surfaces signed doc URL + full dossier & activity in Super Admin", async () => {
+    const docClientUser = {
+      id: "cli-doc-user-1",
+      email: "docclient@workora.test",
+      role: "client",
+      onboarding_completed: false,
+      onboarding_step: 8,
+      profile_status: "incomplete",
+      is_active: true,
+      created_at: new Date().toISOString(),
+    };
+    const docClientProfile = {
+      id: "cp-doc-1",
+      user_id: docClientUser.id,
+      full_name: "Shreya Docs",
+      company_name: "ASD Incorporation",
+      company_website: "https://asdlabs.io",
+      industry: "Healthcare & Life Sciences",
+      company_size: "1-10 employees",
+      company_description: "Digital health APIs and compliance tools.",
+      hiring_requirements: JSON.stringify({
+        phone: "+91 9988776655",
+        hiring_summary: "Digital health APIs and compliance tools.",
+      }),
+      country: "India",
+      timezone: "Asia/Kolkata",
+      business_verification_status: "pending",
+      created_at: new Date().toISOString(),
+    };
+    db.users.push(docClientUser);
+    db.client_profiles.push(docClientProfile);
+
+    const prevStorage = mockSupabaseClient.storage;
+    mockSupabaseClient.storage = {
+      getBucket: async () => ({ data: { name: "verification-docs" }, error: null }),
+      from: (bucket) => ({
+        upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
+        createSignedUrl: async (key) => ({
+          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}?token=abc` },
+          error: null,
+        }),
+      }),
+    };
+
+    try {
+      currentAuthUser = docClientUser;
+      const pdfBytes = Buffer.from("%PDF-1.4\n%Workora Test Certificate\n%%EOF");
+      const mockForm = {
+        get: (field) =>
+          field === "file"
+            ? {
+                name: "incorporation-certificate.pdf",
+                size: pdfBytes.length,
+                type: "application/pdf",
+                arrayBuffer: async () => pdfBytes,
+              }
+            : null,
+      };
+
+      const uploadRes = await profileActions.uploadOnboardingVerificationDoc(mockForm, "client");
+      assert.strictEqual(uploadRes.error, null);
+      assert(uploadRes.doc, "Uploaded document metadata should be returned");
+      assert.strictEqual(uploadRes.doc.fileName, "incorporation-certificate.pdf");
+
+      const onbReload = await profileActions.getClientOnboardingData();
+      assert.strictEqual(onbReload.businessDocUploaded, true);
+      assert.strictEqual(onbReload.uploadedDocName, "incorporation-certificate.pdf");
+
+      await profileActions.completeOnboarding("client");
+      const updatedDocUser = db.users.find((u) => u.id === docClientUser.id);
+      assert.strictEqual(updatedDocUser.profile_status, "pending_verification");
+
+      // Super Admin inspects queue + full client dossier
+      currentAuthUser = adminUser;
+      const queue = await superAdminActions.getAdminVerificationQueue();
+      const queuedClient = queue.clients.find((c) => c.id === docClientProfile.id);
+      assert(queuedClient, "Client should appear in verification queue");
+      assert(queuedClient.verificationDocument, "Queue should attach verificationDocument");
+      assert(
+        queuedClient.verificationDocument.signedUrl.includes("incorporation-certificate.pdf"),
+        "Queue should provide signed preview URL"
+      );
+
+      const details = await superAdminActions.getAdminClientDetails(docClientProfile.id);
+      assert.strictEqual(details.onboardingMetadata.phone, "+91 9988776655");
+      assert(details.verificationDocument, "Client detail dossier must include uploaded document");
+      assert(
+        details.verificationDocument.signedUrl.includes("https://signed.workora.test/"),
+        "Client detail dossier must include signed download link"
+      );
+      assert(Array.isArray(details.paymentOrders), "Post-verification chittha includes paymentOrders");
+      assert(Array.isArray(details.reviews), "Post-verification chittha includes reviews");
+    } finally {
+      mockSupabaseClient.storage = prevStorage;
+    }
+  });
+
   console.log("\n======================================================================");
   console.log(`  INTEGRATION TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
   console.log("======================================================================\n");

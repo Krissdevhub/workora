@@ -36,6 +36,7 @@ import {
   completeOnboarding,
   getFreelancerOnboardingData,
   uploadOnboardingAvatar,
+  uploadOnboardingVerificationDoc,
 } from "@/app/actions/profile";
 
 export interface ExperienceItem {
@@ -139,8 +140,8 @@ export default function FreelancerOnboardingWizard() {
             languages: data.languages || [],
             identityDocUploaded: Boolean(data.identityDocUploaded),
             avatarUrl: data.avatarUrl || "",
-            uploadedIdDocName: "",
-            uploadedIdDocSize: "",
+            uploadedIdDocName: data.uploadedIdDocName || "",
+            uploadedIdDocSize: data.uploadedIdDocSize || "",
           });
           if (data.currentStep && data.currentStep > 1 && data.currentStep <= totalSteps) {
             setStep(data.currentStep);
@@ -224,7 +225,7 @@ export default function FreelancerOnboardingWizard() {
     }
   }
 
-  function handleIdDocSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleIdDocSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -233,18 +234,27 @@ export default function FreelancerOnboardingWizard() {
       return;
     }
 
-    const formattedSize =
-      file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-
-    setFormData((prev) => ({
-      ...prev,
-      identityDocUploaded: true,
-      uploadedIdDocName: file.name,
-      uploadedIdDocSize: formattedSize,
-    }));
-    toast.success(`ID Document attached: ${file.name} (${formattedSize})`);
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadOnboardingVerificationDoc(fd, "freelancer");
+      if (res?.error || !res?.doc) {
+        toast.error(res?.error || "Failed to upload identity document.");
+        return;
+      }
+      setFormData((prev) => ({
+        ...prev,
+        identityDocUploaded: true,
+        uploadedIdDocName: res.doc.fileName,
+        uploadedIdDocSize: res.doc.fileSize,
+      }));
+      toast.success(`ID Document uploaded securely: ${res.doc.fileName} (${res.doc.fileSize})`);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload identity document.");
+    } finally {
+      setSaving(false);
+    }
   }
 
 

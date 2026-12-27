@@ -12,6 +12,9 @@ import {
   Clock,
   ShieldCheck,
   Eye,
+  FileText,
+  ExternalLink,
+  AlertTriangle,
 } from "lucide-react";
 import {
   verifyClientBusinessStatus,
@@ -150,7 +153,8 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
               <thead className="bg-[#070B14] border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-4">Freelancer</th>
-                  <th className="py-3 px-4">Headline</th>
+                  <th className="py-3 px-4">Headline &amp; Region</th>
+                  <th className="py-3 px-4">ID / KYC Document</th>
                   <th className="py-3 px-4">KYC Status</th>
                   <th className="py-3 px-4">Submitted</th>
                   <th className="py-3 px-4 text-right">Review Actions</th>
@@ -159,7 +163,7 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
               <tbody className="divide-y divide-slate-800/80 text-slate-300">
                 {queue.freelancers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-500">
+                    <td colSpan={6} className="py-12 text-center text-slate-500">
                       No pending freelancer identity verification requests.
                     </td>
                   </tr>
@@ -173,8 +177,36 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
                         <div className="text-[10px] font-mono text-slate-500 mt-0.5">{f.user?.email}</div>
                       </td>
 
-                      <td className="py-3 px-4 text-slate-300 truncate max-w-xs">
-                        {f.professional_headline || "Freelancer Profile"}
+                      <td className="py-3 px-4 text-slate-300 max-w-xs">
+                        <div className="truncate">{f.professional_headline || "Freelancer Profile"}</div>
+                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                          {f.country || "Country not set"} · {f.hourly_rate ? `$${f.hourly_rate}/hr` : "Rate unset"}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        {f.verificationDocument ? (
+                          <div className="space-y-0.5">
+                            <div className="text-[11px] font-mono text-emerald-300 flex items-center gap-1 truncate max-w-[180px]">
+                              <FileText className="h-3 w-3 shrink-0" />
+                              <span className="truncate">{f.verificationDocument.fileName}</span>
+                            </div>
+                            {f.verificationDocument.signedUrl && (
+                              <a
+                                href={f.verificationDocument.signedUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-400 hover:underline"
+                              >
+                                View ID File <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-400">
+                            <AlertTriangle className="h-3 w-3" /> No file uploaded
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3 px-4">
@@ -234,7 +266,8 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
               <thead className="bg-[#070B14] border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3 px-4">Client / Company</th>
-                  <th className="py-3 px-4">Website</th>
+                  <th className="py-3 px-4">Industry &amp; Website</th>
+                  <th className="py-3 px-4">Company Document</th>
                   <th className="py-3 px-4">Business Status</th>
                   <th className="py-3 px-4">Submitted</th>
                   <th className="py-3 px-4 text-right">Review Actions</th>
@@ -243,7 +276,7 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
               <tbody className="divide-y divide-slate-800/80 text-slate-300">
                 {queue.clients.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-500">
+                    <td colSpan={6} className="py-12 text-center text-slate-500">
                       No pending client corporate verification requests.
                     </td>
                   </tr>
@@ -254,11 +287,39 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
                         <div className="font-medium text-white">
                           {c.company_name || c.full_name || "Company"}
                         </div>
-                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">{c.user?.email}</div>
+                        <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                          {c.full_name} · {c.user?.email}
+                        </div>
                       </td>
 
-                      <td className="py-3 px-4 text-slate-400 font-mono truncate max-w-xs">
-                        {c.company_website || "None"}
+                      <td className="py-3 px-4 text-slate-400 text-[11px] max-w-xs">
+                        <div className="text-slate-300 truncate">{c.industry || "Industry unset"} · {c.country || "Country unset"}</div>
+                        <div className="font-mono truncate mt-0.5">{c.company_website || "No website"}</div>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        {c.verificationDocument ? (
+                          <div className="space-y-0.5">
+                            <div className="text-[11px] font-mono text-emerald-300 flex items-center gap-1 truncate max-w-[180px]">
+                              <FileText className="h-3 w-3 shrink-0" />
+                              <span className="truncate">{c.verificationDocument.fileName}</span>
+                            </div>
+                            {c.verificationDocument.signedUrl && (
+                              <a
+                                href={c.verificationDocument.signedUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-400 hover:underline"
+                              >
+                                View Doc ({c.verificationDocument.fileSize}) <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-400">
+                            <AlertTriangle className="h-3 w-3" /> No doc uploaded
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3 px-4">

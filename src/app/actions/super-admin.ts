@@ -10,10 +10,59 @@ import {
   AdminSession,
 } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
+import { parseHiringMetadata } from "@/lib/client-utils";
 import {
   EmailSendResult,
   sendAccountVerificationDecisionEmail,
 } from "@/lib/email/resend";
+
+async function resolveSignedVerificationDoc(
+  adminClient: any,
+  role: "client" | "freelancer",
+  userId: string,
+  fallbackDoc?: any
+) {
+  let docMeta = fallbackDoc && fallbackDoc.path ? fallbackDoc : null;
+
+  try {
+    const { data: settingRow } = await adminClient
+      .from("platform_settings")
+      .select("value_json")
+      .eq("key", `verification_doc:${role}:${userId}`)
+      .maybeSingle();
+
+    if (settingRow?.value_json?.path) {
+      docMeta = settingRow.value_json;
+    }
+  } catch {
+    // Non-blocking fallback
+  }
+
+  if (!docMeta?.path) return null;
+
+  let signedUrl: string | null = null;
+  try {
+    const bucket = docMeta.bucket || "verification-docs";
+    const { data: signed } = await adminClient.storage
+      .from(bucket)
+      .createSignedUrl(docMeta.path, 3600);
+    if (signed?.signedUrl) {
+      signedUrl = signed.signedUrl;
+    }
+  } catch {
+    signedUrl = null;
+  }
+
+  return {
+    fileName: docMeta.fileName || "Verification Document",
+    fileSize: docMeta.fileSize || "",
+    mimeType: docMeta.mimeType || "",
+    uploadedAt: docMeta.uploadedAt || null,
+    bucket: docMeta.bucket || "verification-docs",
+    path: docMeta.path,
+    signedUrl,
+  };
+}
 
 // ==========================================
 // 1. EXECUTIVE DASHBOARD & OVERVIEW
@@ -262,7 +311,7 @@ export async function getAdminClientDetails(clientId: string) {
     .select(
       `
       *,
-      user:users!client_profiles_user_id_fkey(id, email, role, profile_status, is_active, created_at, last_seen_at)
+      user:users!client_profiles_user_id_fkey(id, email, role, profile_status, is_active, is_verified, onboarding_completed, onboarding_step, created_at, last_seen_at)
     `
     )
     .eq("id", clientId)
@@ -272,42 +321,71 @@ export async function getAdminClientDetails(clientId: string) {
     throw new Error("Client record not found");
   }
 
-  // Resilient ownership query: match client_profiles.id OR users.id
-  const [projectsRes, contractsRes, auditRes, clientTxsRes] = await Promise.all([
-    adminClient
-      .from("projects")
-      .select("id, title, status, budget_min, budget_max, currency, created_at, proposal_count")
-      .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
-      .order("created_at", { ascending: false }),
-    adminClient
-      .from("contracts")
-      .select(`
-        id,
-        title,
-        total_amount,
-        currency,
-        status,
-        created_at,
-        freelancer:freelancer_profiles(id, full_name)
-      `)
-      .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
-      .order("created_at", { ascending: false }),
-    adminClient
-      .from("admin_audit_logs")
-      .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
-      .eq("resource_id", client.user_id)
-      .order("created_at", { ascending: false }),
-    adminClient
-      .from("transactions")
-      .select("*")
-      .or(`from_user_id.eq.${client.user_id},from_user_id.eq.${client.id}`)
-      .order("created_at", { ascending: false }),
-  ]);
+  // Resilient ownership query: match client_profiles.id OR users.id + full post-verification activity
+  const [projectsRes, contractsRes, auditRes, clientTxsRes, walletRes, paymentOrdersRes, reviewsRes] =
+    await Promise.all([
+      adminClient
+        .from("projects")
+        .select("id, title, status, budget_min, budget_max, currency, created_at, proposal_count")
+        .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
+        .order("created_at", { ascending: false }),
+      adminClient
+        .from("contracts")
+        .select(`
+          id,
+          title,
+          total_amount,
+          currency,
+          status,
+          created_at,
+          freelancer:freelancer_profiles(id, full_name)
+        `)
+        .or(`client_id.eq.${client.id},client_id.eq.${client.user_id}`)
+        .order("created_at", { ascending: false }),
+      adminClient
+        .from("admin_audit_logs")
+        .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
+        .or(`resource_id.eq.${client.user_id},resource_id.eq.${client.id}`)
+        .order("created_at", { ascending: false }),
+      adminClient
+        .from("transactions")
+        .select("*")
+        .or(`from_user_id.eq.${client.user_id},from_user_id.eq.${client.id}`)
+        .order("created_at", { ascending: false }),
+      adminClient
+        .from("wallets")
+        .select("*")
+        .eq("user_id", client.user_id)
+        .maybeSingle(),
+      adminClient
+        .from("payment_orders")
+        .select("id, order_reference, amount_minor, platform_fee_minor, wallet_credit_minor, currency, status, utr_reference, created_at, verified_at")
+        .eq("user_id", client.user_id)
+        .order("created_at", { ascending: false })
+        .limit(25),
+      adminClient
+        .from("reviews")
+        .select("id, rating, title, comment, is_public, created_at, contract:contracts(id, title)")
+        .or(`reviewer_id.eq.${client.user_id},reviewee_id.eq.${client.user_id}`)
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ]);
+
+  const onboardingMetadata = parseHiringMetadata(client.hiring_requirements);
+  const verificationDocument = await resolveSignedVerificationDoc(
+    adminClient,
+    "client",
+    client.user_id,
+    onboardingMetadata.verification_doc
+  );
 
   const projects = projectsRes.data || [];
   const contracts = contractsRes.data || [];
   const auditLogs = auditRes.data || [];
   const transactions = clientTxsRes.data || [];
+  const wallet = walletRes.data || null;
+  const paymentOrders = paymentOrdersRes.data || [];
+  const reviews = reviewsRes.data || [];
 
   // Fetch milestones for all contracts
   const contractIds = contracts.map((c: any) => c.id);
@@ -342,6 +420,11 @@ export async function getAdminClientDetails(clientId: string) {
 
   return {
     client,
+    onboardingMetadata,
+    verificationDocument,
+    wallet,
+    paymentOrders,
+    reviews,
     projects,
     contracts,
     milestones,
@@ -654,7 +737,7 @@ export async function getAdminFreelancerDetails(freelancerId: string) {
     .select(
       `
       *,
-      user:users!freelancer_profiles_user_id_fkey(id, email, role, profile_status, is_active, created_at, last_seen_at)
+      user:users!freelancer_profiles_user_id_fkey(id, email, role, profile_status, is_active, is_verified, onboarding_completed, onboarding_step, created_at, last_seen_at)
     `
     )
     .eq("id", freelancerId)
@@ -664,7 +747,20 @@ export async function getAdminFreelancerDetails(freelancerId: string) {
     throw new Error("Freelancer record not found");
   }
 
-  const [skillsRes, certificatesRes, attemptsRes, contractsRes, auditRes, withdrawalsRes] = await Promise.all([
+  const [
+    skillsRes,
+    certificatesRes,
+    attemptsRes,
+    contractsRes,
+    auditRes,
+    withdrawalsRes,
+    experiencesRes,
+    educationRes,
+    portfoliosRes,
+    proposalsRes,
+    walletRes,
+    reviewsRes,
+  ] = await Promise.all([
     adminClient
       .from("freelancer_skills")
       .select("*, skill:skills(name, slug)")
@@ -696,14 +792,52 @@ export async function getAdminFreelancerDetails(freelancerId: string) {
     adminClient
       .from("admin_audit_logs")
       .select("*, admin:users!admin_audit_logs_admin_id_fkey(email)")
-      .eq("resource_id", freelancer.user_id)
+      .or(`resource_id.eq.${freelancer.user_id},resource_id.eq.${freelancer.id}`)
       .order("created_at", { ascending: false }),
     adminClient
       .from("withdrawal_requests")
       .select("*")
       .eq("freelancer_id", freelancer.id)
       .order("created_at", { ascending: false }),
+    adminClient
+      .from("work_experience")
+      .select("*")
+      .eq("freelancer_id", freelancer.id)
+      .order("created_at", { ascending: true }),
+    adminClient
+      .from("education")
+      .select("*")
+      .eq("freelancer_id", freelancer.id)
+      .order("created_at", { ascending: true }),
+    adminClient
+      .from("portfolios")
+      .select("*")
+      .eq("freelancer_id", freelancer.id)
+      .order("created_at", { ascending: true }),
+    adminClient
+      .from("proposals")
+      .select("id, proposed_rate, currency, status, created_at, project:projects(id, title, status)")
+      .eq("freelancer_id", freelancer.id)
+      .order("created_at", { ascending: false })
+      .limit(30),
+    adminClient
+      .from("wallets")
+      .select("*")
+      .eq("user_id", freelancer.user_id)
+      .maybeSingle(),
+    adminClient
+      .from("reviews")
+      .select("id, rating, title, comment, is_public, created_at, contract:contracts(id, title)")
+      .or(`reviewer_id.eq.${freelancer.user_id},reviewee_id.eq.${freelancer.user_id}`)
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
+
+  const verificationDocument = await resolveSignedVerificationDoc(
+    adminClient,
+    "freelancer",
+    freelancer.user_id
+  );
 
   const contracts = contractsRes.data || [];
   const contractIds = contracts.map((c: any) => c.id);
@@ -814,6 +948,13 @@ export async function getAdminFreelancerDetails(freelancerId: string) {
 
   return {
     freelancer,
+    verificationDocument,
+    experiences: experiencesRes.data || [],
+    education: educationRes.data || [],
+    portfolio: portfoliosRes.data || [],
+    proposals: proposalsRes.data || [],
+    wallet: walletRes.data || null,
+    reviews: reviewsRes.data || [],
     skills: skillsRes.data || [],
     certificates: certificatesRes.data || [],
     assessmentAttempts: attemptsRes.data || [],
@@ -2167,35 +2308,82 @@ export async function getAdminVerificationQueue() {
   await requireAdminPermission("verifications:read");
   const adminClient = (await createAdminClient()) as any;
 
-  const [freelancersRes, clientsRes, pendingUsersRes] = await Promise.all([
+  const [freelancersRes, clientsRes, pendingUsersRes, docSettingsRes] = await Promise.all([
     adminClient
       .from("freelancer_profiles")
-      .select("id, user_id, full_name, professional_headline, identity_verification_status, created_at, user:users!freelancer_profiles_user_id_fkey(email, profile_status)")
+      .select("id, user_id, full_name, professional_headline, country, hourly_rate, preferred_currency, identity_verification_status, created_at, user:users!freelancer_profiles_user_id_fkey(email, profile_status)")
       .order("created_at", { ascending: true }),
     adminClient
       .from("client_profiles")
-      .select("id, user_id, full_name, company_name, company_website, business_verification_status, created_at, user:users!client_profiles_user_id_fkey(email, profile_status)")
+      .select("id, user_id, full_name, company_name, company_website, industry, company_size, country, hiring_requirements, business_verification_status, created_at, user:users!client_profiles_user_id_fkey(email, profile_status)")
       .order("created_at", { ascending: true }),
     adminClient
       .from("users")
       .select("id, role, profile_status")
       .eq("profile_status", "pending_verification"),
+    adminClient
+      .from("platform_settings")
+      .select("key, value_json")
+      .like("key", "verification_doc:%"),
   ]);
 
   const pendingUserIds = new Set((pendingUsersRes.data || []).map((u: any) => u.id));
+  const docSettings = docSettingsRes.data || [];
 
-  const freelancers = (freelancersRes.data || []).filter(
+  const findDocSetting = (role: "client" | "freelancer", userId: string) =>
+    docSettings.find((d: any) => d.key === `verification_doc:${role}:${userId}`)?.value_json || null;
+
+  const rawFreelancers = (freelancersRes.data || []).filter(
     (f: any) =>
       f.identity_verification_status === "pending" ||
       pendingUserIds.has(f.user_id) ||
       f.user?.profile_status === "pending_verification"
   );
 
-  const clients = (clientsRes.data || []).filter(
+  const rawClients = (clientsRes.data || []).filter(
     (c: any) =>
       c.business_verification_status === "pending" ||
       pendingUserIds.has(c.user_id) ||
       c.user?.profile_status === "pending_verification"
+  );
+
+  const freelancers = await Promise.all(
+    rawFreelancers.map(async (f: any) => {
+      const docMeta = findDocSetting("freelancer", f.user_id);
+      let signedUrl: string | null = null;
+      if (docMeta?.path) {
+        try {
+          const { data: signed } = await adminClient.storage
+            .from(docMeta.bucket || "verification-docs")
+            .createSignedUrl(docMeta.path, 3600);
+          signedUrl = signed?.signedUrl || null;
+        } catch {}
+      }
+      return {
+        ...f,
+        verificationDocument: docMeta ? { ...docMeta, signedUrl } : null,
+      };
+    })
+  );
+
+  const clients = await Promise.all(
+    rawClients.map(async (c: any) => {
+      const meta = parseHiringMetadata(c.hiring_requirements);
+      const docMeta = meta.verification_doc || findDocSetting("client", c.user_id);
+      let signedUrl: string | null = null;
+      if (docMeta?.path) {
+        try {
+          const { data: signed } = await adminClient.storage
+            .from(docMeta.bucket || "verification-docs")
+            .createSignedUrl(docMeta.path, 3600);
+          signedUrl = signed?.signedUrl || null;
+        } catch {}
+      }
+      return {
+        ...c,
+        verificationDocument: docMeta ? { ...docMeta, signedUrl } : null,
+      };
+    })
   );
 
   return {

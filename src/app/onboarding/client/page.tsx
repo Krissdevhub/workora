@@ -30,6 +30,8 @@ import {
   completeOnboarding,
   getClientOnboardingData,
   uploadOnboardingAvatar,
+  uploadOnboardingVerificationDoc,
+  removeOnboardingVerificationDoc,
 } from "@/app/actions/profile";
 import {
   CLIENT_COMPANY_SIZE_OPTIONS,
@@ -86,6 +88,9 @@ export default function ClientOnboardingWizard() {
             hiringRequirements: data.hiringRequirements || prev.hiringRequirements,
             country: data.country || prev.country,
             timezone: data.timezone || prev.timezone,
+            businessDocUploaded: Boolean(data.businessDocUploaded),
+            uploadedDocName: data.uploadedDocName || prev.uploadedDocName,
+            uploadedDocSize: data.uploadedDocSize || prev.uploadedDocSize,
           }));
           if (data.currentStep && data.currentStep > 1 && data.currentStep <= totalSteps) {
             setStep(data.currentStep);
@@ -161,52 +166,47 @@ export default function ClientOnboardingWizard() {
     }
   }
 
-  // Real native file picker handler
-  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  // Real native file picker handler — uploads straight to Supabase Storage verification-docs
+  async function uploadClientVerificationFile(file: File) {
     if (file.size > 15 * 1024 * 1024) {
       toast.error("File size exceeds 15MB limit. Please choose a smaller file.");
       return;
     }
 
-    const formattedSize =
-      file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-
-    setFormData((prev) => ({
-      ...prev,
-      businessDocUploaded: true,
-      uploadedDocName: file.name,
-      uploadedDocSize: formattedSize,
-    }));
-    toast.success(`Attached from local disk: ${file.name} (${formattedSize})`);
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadOnboardingVerificationDoc(fd, "client");
+      if (res?.error || !res?.doc) {
+        toast.error(res?.error || "Failed to upload business document.");
+        return;
+      }
+      setFormData((prev) => ({
+        ...prev,
+        businessDocUploaded: true,
+        uploadedDocName: res.doc.fileName,
+        uploadedDocSize: res.doc.fileSize,
+      }));
+      toast.success(`Uploaded securely: ${res.doc.fileName} (${res.doc.fileSize})`);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to upload business document.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadClientVerificationFile(file);
+  }
+
+  async function handleDrop(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
-
-    if (file.size > 15 * 1024 * 1024) {
-      toast.error("File size exceeds 15MB limit.");
-      return;
-    }
-
-    const formattedSize =
-      file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-
-    setFormData((prev) => ({
-      ...prev,
-      businessDocUploaded: true,
-      uploadedDocName: file.name,
-      uploadedDocSize: formattedSize,
-    }));
-    toast.success(`Attached from local disk: ${file.name} (${formattedSize})`);
+    await uploadClientVerificationFile(file);
   }
 
 
@@ -797,15 +797,16 @@ export default function ClientOnboardingWizard() {
                       </Button>
                       <button
                         type="button"
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
+                          await removeOnboardingVerificationDoc("client");
                           setFormData((prev) => ({
                             ...prev,
                             businessDocUploaded: false,
                             uploadedDocName: "",
                             uploadedDocSize: "",
                           }));
-                          toast.info("Document cleared");
+                          toast.info("Document removed");
                         }}
                         className="text-xs text-red-600 hover:underline px-2 py-1"
                       >

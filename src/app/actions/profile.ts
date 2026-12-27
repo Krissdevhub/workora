@@ -377,6 +377,181 @@ export async function uploadOnboardingAvatar(
   return { error: null, url: publicUrl };
 }
 
+async function ensureVerificationDocsBucket(adminClient: any) {
+  try {
+    const { data: bucket } = await adminClient.storage.getBucket("verification-docs");
+    if (!bucket) {
+      await adminClient.storage.createBucket("verification-docs", {
+        public: false,
+        fileSizeLimit: 15 * 1024 * 1024,
+      });
+    }
+  } catch {
+    try {
+      await adminClient.storage.createBucket("verification-docs", {
+        public: false,
+        fileSizeLimit: 15 * 1024 * 1024,
+      });
+    } catch {
+      // Bucket may already exist
+    }
+  }
+}
+
+export async function uploadOnboardingVerificationDoc(
+  formData: FormData,
+  role: "client" | "freelancer"
+) {
+  const supabase = (await createClient()) as any;
+  const adminClient = (await createAdminClient()) as any;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Session expired. Please sign in again.", doc: null };
+
+  const file = formData.get("file") as File | null;
+  if (!file) return { error: "No document file provided.", doc: null };
+
+  if (file.size > 15 * 1024 * 1024) {
+    return { error: "Document size exceeds 15MB limit.", doc: null };
+  }
+
+  const ext = file.name.split(".").pop()?.toLowerCase() || "pdf";
+  const allowedExts = ["pdf", "png", "jpg", "jpeg", "webp"];
+  if (!allowedExts.includes(ext)) {
+    return { error: "Please upload a PDF, PNG, JPG, or WebP document.", doc: null };
+  }
+
+  const formattedSize =
+    file.size > 1024 * 1024
+      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+  const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+  const uniqueKey = `${role}/${user.id}/${Date.now()}-${cleanFileName}`;
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+
+  await ensureVerificationDocsBucket(adminClient);
+
+  let storageBucket = "verification-docs";
+  let uploadError: any = null;
+
+  const primaryUpload = await adminClient.storage
+    .from("verification-docs")
+    .upload(uniqueKey, buffer, {
+      contentType: file.type || "application/octet-stream",
+      upsert: true,
+    });
+  uploadError = primaryUpload.error;
+
+  // Fallback to existing project-attachments bucket only if private bucket creation is blocked
+  if (uploadError) {
+    const fallbackUpload = await adminClient.storage
+      .from("project-attachments")
+      .upload(`verification-docs/${uniqueKey}`, buffer, {
+        contentType: file.type || "application/octet-stream",
+        upsert: true,
+      });
+    if (!fallbackUpload.error) {
+      storageBucket = "project-attachments";
+      uploadError = null;
+    }
+  }
+
+  if (uploadError) {
+    return { error: `Document upload failed: ${uploadError.message}`, doc: null };
+  }
+
+  const storedPath =
+    storageBucket === "project-attachments" ? `verification-docs/${uniqueKey}` : uniqueKey;
+
+  const docMeta = {
+    bucket: storageBucket,
+    path: storedPath,
+    fileName: file.name,
+    fileSize: formattedSize,
+    mimeType: file.type || "application/octet-stream",
+    uploadedAt: new Date().toISOString(),
+  };
+
+  // Persist canonically in platform_settings for both clients and freelancers
+  await adminClient.from("platform_settings").upsert({
+    key: `verification_doc:${role}:${user.id}`,
+    value: file.name,
+    value_json: docMeta,
+    description: `Uploaded ${role} verification document metadata`,
+    updated_by: user.id,
+    updated_at: new Date().toISOString(),
+  });
+
+  // Also mirror into client_profiles.hiring_requirements JSON if client
+  if (role === "client") {
+    const { data: existingClient } = await adminClient
+      .from("client_profiles")
+      .select("id, hiring_requirements")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const currentMeta = parseHiringMetadata(existingClient?.hiring_requirements);
+    const nextMeta = { ...currentMeta, verification_doc: docMeta };
+
+    if (existingClient) {
+      await adminClient
+        .from("client_profiles")
+        .update({
+          hiring_requirements: JSON.stringify(nextMeta),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+    }
+  }
+
+  revalidatePath("/onboarding");
+  revalidatePath("/super-admin/verifications");
+  revalidatePath("/super-admin/clients");
+  revalidatePath("/super-admin/freelancers");
+  return { error: null, doc: docMeta };
+}
+
+export async function removeOnboardingVerificationDoc(role: "client" | "freelancer") {
+  const supabase = (await createClient()) as any;
+  const adminClient = (await createAdminClient()) as any;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Session expired." };
+
+  await adminClient
+    .from("platform_settings")
+    .delete()
+    .eq("key", `verification_doc:${role}:${user.id}`);
+
+  if (role === "client") {
+    const { data: existingClient } = await adminClient
+      .from("client_profiles")
+      .select("id, hiring_requirements")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (existingClient) {
+      const currentMeta = parseHiringMetadata(existingClient.hiring_requirements);
+      delete currentMeta.verification_doc;
+      await adminClient
+        .from("client_profiles")
+        .update({
+          hiring_requirements: JSON.stringify(currentMeta),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+    }
+  }
+
+  return { error: null };
+}
+
 export async function updateClientProfile(step: number, data: Record<string, unknown>) {
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
@@ -821,7 +996,14 @@ export async function getClientOnboardingData() {
     .eq("user_id", user.id)
     .maybeSingle();
 
+  const { data: docSetting } = await adminClient
+    .from("platform_settings")
+    .select("value_json")
+    .eq("key", `verification_doc:client:${user.id}`)
+    .maybeSingle();
+
   const meta = parseHiringMetadata(profile?.hiring_requirements);
+  const storedDoc = meta.verification_doc || docSetting?.value_json || null;
 
   return {
     fullName: profile?.full_name || user.user_metadata?.full_name || "",
@@ -834,6 +1016,9 @@ export async function getClientOnboardingData() {
     hiringRequirements: meta.hiring_summary || profile?.company_description || "",
     country: profile?.country || "",
     timezone: profile?.timezone || "",
+    businessDocUploaded: Boolean(storedDoc?.fileName),
+    uploadedDocName: storedDoc?.fileName || "",
+    uploadedDocSize: storedDoc?.fileSize || "",
     currentStep:
       userRecord?.onboarding_step &&
       userRecord.onboarding_step > 0 &&
@@ -943,6 +1128,13 @@ export async function getFreelancerOnboardingData() {
       .eq("id", profile.id);
   }
 
+  const { data: flDocSetting } = await adminClient
+    .from("platform_settings")
+    .select("value_json")
+    .eq("key", `verification_doc:freelancer:${user.id}`)
+    .maybeSingle();
+  const storedFlDoc = flDocSetting?.value_json || null;
+
   return {
     fullName: profile?.full_name || user.user_metadata?.full_name || "",
     avatarUrl: profile?.avatar_url || "",
@@ -957,8 +1149,11 @@ export async function getFreelancerOnboardingData() {
     completionScore,
     missingFields: completionResult.missingFields,
     identityDocUploaded:
+      Boolean(storedFlDoc?.fileName) ||
       profile?.identity_verification_status === "verified" ||
       profile?.identity_verification_status === "pending",
+    uploadedIdDocName: storedFlDoc?.fileName || "",
+    uploadedIdDocSize: storedFlDoc?.fileSize || "",
     skills,
     experiences,
     education,

@@ -1,3 +1,12 @@
+export interface VerificationDocumentMetadata {
+  bucket: string;
+  path: string;
+  fileName: string;
+  fileSize: string;
+  mimeType?: string;
+  uploadedAt: string;
+}
+
 export interface ClientHiringMetadata {
   saved_freelancer_ids?: string[];
   phone?: string;
@@ -8,6 +17,7 @@ export interface ClientHiringMetadata {
   language?: string;
   logo_url?: string;
   hiring_summary?: string;
+  verification_doc?: VerificationDocumentMetadata;
   contact_email?: string;
   date_format?: string;
   currency_preference?: string;
