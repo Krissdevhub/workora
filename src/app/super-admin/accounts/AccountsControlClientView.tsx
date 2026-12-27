@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ShieldAlert,
@@ -16,35 +17,49 @@ import {
   Users,
   Shield,
   Activity,
+  Eye,
+  Clock,
 } from "lucide-react";
 import { applyAccountControlAction } from "@/app/actions/super-admin";
 
 interface AccountsControlClientViewProps {
   initialUsers: any[];
   restrictions: any[];
+  profileMap?: Record<string, { type: "client" | "freelancer"; profileId: string }>;
 }
 
 export function AccountsControlClientView({
   initialUsers,
   restrictions,
+  profileMap = {},
 }: AccountsControlClientViewProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [selectedAction, setSelectedAction] = useState<
-    "suspend" | "ban" | "reactivate" | "freeze_payouts" | "unfreeze_payouts" | null
+    "suspend" | "ban" | "reactivate" | "approve_activate" | "freeze_payouts" | "unfreeze_payouts" | null
   >(null);
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const filteredUsers = initialUsers.filter(
-    (u) =>
-      u.email?.toLowerCase().includes(search.toLowerCase()) ||
-      u.id?.toLowerCase().includes(search.toLowerCase()) ||
-      u.role?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredUsers = initialUsers.filter((u) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      !q ||
+      u.email?.toLowerCase().includes(q) ||
+      u.id?.toLowerCase().includes(q) ||
+      u.role?.toLowerCase().includes(q);
+    const status = u.profile_status || "incomplete";
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "restricted"
+        ? status === "suspended" || status === "banned"
+        : status === statusFilter);
+    return matchesSearch && matchesStatus;
+  });
 
   const isPayoutFrozen = (userId: string) => {
     const key = `restriction:payout_freeze:${userId}`;
@@ -53,8 +68,9 @@ export function AccountsControlClientView({
   };
 
   const totalUsers = initialUsers.length;
-  const activeCount = initialUsers.filter(
-    (u) => !u.profile_status || u.profile_status === "active" || u.profile_status === "complete"
+  const activeCount = initialUsers.filter((u) => u.profile_status === "active").length;
+  const pendingCount = initialUsers.filter(
+    (u) => u.profile_status === "pending_verification" || u.profile_status === "incomplete"
   ).length;
   const restrictedCount = initialUsers.filter(
     (u) => u.profile_status === "suspended" || u.profile_status === "banned"
@@ -73,8 +89,15 @@ export function AccountsControlClientView({
     setSuccessMsg("");
 
     try {
-      await applyAccountControlAction(selectedUser.id, selectedAction, reason);
-      setSuccessMsg(`Action ${selectedAction.toUpperCase().replace("_", " ")} committed successfully for ${selectedUser.email}.`);
+      const res: any = await applyAccountControlAction(selectedUser.id, selectedAction, reason);
+      const emailNote = res?.emailDelivery?.sent
+        ? " Confirmation email sent."
+        : res?.emailDelivery?.skippedReason
+        ? ` Email skipped (${res.emailDelivery.skippedReason}).`
+        : "";
+      setSuccessMsg(
+        `Action ${selectedAction.toUpperCase().replace(/_/g, " ")} committed successfully for ${selectedUser.email}.${emailNote}`
+      );
       setSelectedUser(null);
       setSelectedAction(null);
       setReason("");
@@ -125,11 +148,13 @@ export function AccountsControlClientView({
 
         <div className="p-4 rounded-xl bg-[#0A0E1A] border border-slate-800">
           <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-            <span>Good Standing</span>
+            <span>Active Accounts</span>
             <CheckCircle className="h-4 w-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-400 mt-1.5">{activeCount}</div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Fully operational accounts</div>
+          <div className="text-[10px] text-slate-500 mt-0.5">
+            {pendingCount} pending review / incomplete
+          </div>
         </div>
 
         <div className="p-4 rounded-xl bg-[#0A0E1A] border border-slate-800">
@@ -159,9 +184,9 @@ export function AccountsControlClientView({
         </div>
       )}
 
-      {/* Search Input Bar */}
-      <div className="bg-[#0A0E1A] border border-slate-800 rounded-xl p-3">
-        <div className="relative">
+      {/* Search Input & Status Filter Bar */}
+      <div className="bg-[#0A0E1A] border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
           <input
             type="text"
@@ -171,6 +196,17 @@ export function AccountsControlClientView({
             className="w-full pl-9 pr-4 py-2 bg-[#070B14] border border-slate-800 rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500 text-white placeholder-slate-500"
           />
         </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-3 py-2 bg-[#070B14] border border-slate-800 rounded-lg text-xs font-mono text-slate-300 focus:outline-none focus:border-blue-500"
+        >
+          <option value="all">All Standings</option>
+          <option value="pending_verification">Pending Verification</option>
+          <option value="active">Active</option>
+          <option value="incomplete">Incomplete</option>
+          <option value="restricted">Suspended / Banned</option>
+        </select>
       </div>
 
       {/* Accounts Directory Table */}
@@ -196,9 +232,13 @@ export function AccountsControlClientView({
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
-                  const isSuspended = u.profile_status === "suspended";
-                  const isBanned = u.profile_status === "banned";
+                  const status = u.profile_status || "incomplete";
+                  const isSuspended = status === "suspended";
+                  const isBanned = status === "banned";
+                  const isPending = status === "pending_verification";
+                  const isIncomplete = status === "incomplete";
                   const frozen = isPayoutFrozen(u.id);
+                  const profileRef = profileMap[u.id];
 
                   return (
                     <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
@@ -219,11 +259,15 @@ export function AccountsControlClientView({
                             isBanned
                               ? "bg-rose-950/70 text-rose-300 border border-rose-800"
                               : isSuspended
+                              ? "bg-rose-950/50 text-rose-300 border border-rose-800/80"
+                              : isPending
                               ? "bg-amber-950/60 text-amber-300 border border-amber-800"
+                              : isIncomplete
+                              ? "bg-slate-800 text-slate-300 border border-slate-700"
                               : "bg-emerald-950/60 text-emerald-300 border border-emerald-800"
                           }`}
                         >
-                          {u.profile_status || "active"}
+                          {status}
                         </span>
                       </td>
 
@@ -244,7 +288,34 @@ export function AccountsControlClientView({
                       </td>
 
                       <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          {profileRef && (
+                            <Link
+                              href={
+                                profileRef.type === "client"
+                                  ? `/super-admin/clients/${profileRef.profileId}`
+                                  : `/super-admin/freelancers/${profileRef.profileId}`
+                              }
+                              className="px-2 py-1 bg-[#070B14] hover:bg-slate-800 text-slate-300 border border-slate-700 rounded text-[11px] font-mono inline-flex items-center gap-1 transition-colors"
+                            >
+                              <Eye className="h-3 w-3" />
+                              Inspect
+                            </Link>
+                          )}
+
+                          {(isPending || isIncomplete) && (
+                            <button
+                              onClick={() => {
+                                setSelectedUser(u);
+                                setSelectedAction("approve_activate");
+                                setReason("");
+                              }}
+                              className="px-2.5 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded text-[11px] font-semibold transition-colors"
+                            >
+                              Approve &amp; Activate
+                            </button>
+                          )}
+
                           {isSuspended || isBanned ? (
                             <button
                               onClick={() => {

@@ -24,8 +24,10 @@ import {
   Shield,
   Radio,
   ExternalLink,
+  ShoppingBag,
 } from "lucide-react";
-import { AdminSession, NavItem, NavGroup } from "@/lib/admin/types";
+import { AdminSession, NavGroup } from "@/lib/admin/types";
+import { Logo } from "@/components/ui/Logo";
 
 interface SuperAdminSidebarProps {
   session: AdminSession;
@@ -74,6 +76,11 @@ export function SuperAdminSidebar({ session }: SuperAdminSidebarProps) {
           name: "Projects",
           href: "/super-admin/projects",
           icon: FolderGit2,
+        },
+        {
+          name: "Service Categories",
+          href: "/super-admin/services",
+          icon: ShoppingBag,
         },
         {
           name: "Contracts",
@@ -158,18 +165,16 @@ export function SuperAdminSidebar({ session }: SuperAdminSidebarProps) {
       {/* Top Branding */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-[#1E293B]">
         <Link href="/super-admin" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-black text-sm tracking-tighter shadow-md shadow-blue-600/30 flex-shrink-0">
-            W
-          </div>
-          {!collapsed && (
+          {collapsed ? (
+            <img
+              src="/images/logo-icon.png"
+              alt="Workora Logo"
+              className="h-7 w-auto object-contain flex-shrink-0"
+            />
+          ) : (
             <div className="flex flex-col min-w-0">
-              <span className="font-bold text-white tracking-tight text-sm leading-none flex items-center gap-1.5">
-                Workora
-                <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded">
-                  OPS
-                </span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1 uppercase">
+              <Logo size="sm" light showTagline={false} href="" />
+              <span className="text-[10px] text-blue-400 font-mono tracking-wider uppercase pl-9 -mt-0.5">
                 Super Admin
               </span>
             </div>
@@ -253,13 +258,18 @@ export function SuperAdminSidebar({ session }: SuperAdminSidebarProps) {
         {!collapsed && (
           <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <Link
-              href="/dashboard"
+              href="/"
               className="hover:text-slate-200 transition-colors flex items-center gap-1"
             >
-              <span>User Portal</span>
+              <span>Marketplace Home</span>
               <ExternalLink className="h-3 w-3" />
             </Link>
-            <span className="font-mono text-[10px] text-slate-400">v2.4-PROD</span>
+            <Link
+              href="/super-admin/audit-logs"
+              className="font-mono text-[10px] text-blue-400 hover:text-blue-300"
+            >
+              Audit Logs
+            </Link>
           </div>
         )}
       </div>

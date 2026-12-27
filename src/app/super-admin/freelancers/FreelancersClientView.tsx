@@ -124,7 +124,9 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
+            <option value="pending_verification">Pending Review</option>
             <option value="suspended">Suspended</option>
+            <option value="banned">Banned</option>
             <option value="incomplete">Incomplete</option>
           </select>
 
@@ -136,6 +138,7 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
             <option value="all">All Verifications</option>
             <option value="verified">Verified Identity KYC</option>
             <option value="pending">Pending Review</option>
+            <option value="rejected">Rejected</option>
             <option value="unverified">Unverified</option>
           </select>
 
@@ -172,7 +175,9 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
                 </tr>
               ) : (
                 initialData.freelancers.map((freelancer) => {
-                  const isSuspended = freelancer.user?.profile_status === "suspended";
+                  const accountStatus = freelancer.user?.profile_status || "incomplete";
+                  const isSuspended = accountStatus === "suspended" || accountStatus === "banned";
+                  const isPendingReview = accountStatus === "pending_verification";
                   const isVerified = freelancer.identity_verification_status === "verified";
 
                   return (
@@ -192,10 +197,14 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
                           className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono uppercase ${
                             isSuspended
                               ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                              : isPendingReview
+                              ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                              : accountStatus === "incomplete"
+                              ? "bg-slate-800 text-slate-300 border border-slate-700"
                               : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                           }`}
                         >
-                          {isSuspended ? "Suspended" : "Active"}
+                          {accountStatus}
                         </span>
                       </td>
 
@@ -244,6 +253,19 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
                             Inspect
                           </Link>
 
+                          {(!isVerified || isPendingReview) && (
+                            <button
+                              onClick={() => {
+                                setTargetFreelancer(freelancer);
+                                setActionType("verify");
+                                setReason("");
+                              }}
+                              className="px-2 py-1 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 rounded text-[11px] font-mono transition-colors"
+                            >
+                              Approve
+                            </button>
+                          )}
+
                           {isSuspended ? (
                             <button
                               onClick={() => {
@@ -286,7 +308,12 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
             <div className="flex items-center gap-1.5">
               {initialData.page > 1 && (
                 <Link
-                  href={`/super-admin/freelancers?page=${initialData.page - 1}`}
+                  href={`/super-admin/freelancers?${new URLSearchParams({
+                    page: String(initialData.page - 1),
+                    ...(search ? { search } : {}),
+                    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+                    ...(verificationFilter !== "all" ? { verification: verificationFilter } : {}),
+                  }).toString()}`}
                   className="px-2.5 py-1 bg-[#0F172A] border border-[#1E293B] hover:bg-slate-800 rounded text-slate-300"
                 >
                   Previous
@@ -294,7 +321,12 @@ export function FreelancersClientView({ initialData }: FreelancersClientViewProp
               )}
               {initialData.page < initialData.totalPages && (
                 <Link
-                  href={`/super-admin/freelancers?page=${initialData.page + 1}`}
+                  href={`/super-admin/freelancers?${new URLSearchParams({
+                    page: String(initialData.page + 1),
+                    ...(search ? { search } : {}),
+                    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+                    ...(verificationFilter !== "all" ? { verification: verificationFilter } : {}),
+                  }).toString()}`}
                   className="px-2.5 py-1 bg-[#0F172A] border border-[#1E293B] hover:bg-slate-800 rounded text-slate-300"
                 >
                   Next

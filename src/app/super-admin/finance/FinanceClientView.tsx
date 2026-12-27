@@ -97,12 +97,12 @@ export function FinanceClientView({
   const [freezeReason, setFreezeReason] = useState("");
   const [freezeSubmitting, setFreezeSubmitting] = useState(false);
 
-  // Settings state
+  // Settings state (only real database values, no fake fallback strings)
   const [settingsForm, setSettingsForm] = useState({
     depositFeePercentage: initialSettings.depositFeePercentage ?? 5.0,
     depositFeeRefundable: Boolean(initialSettings.depositFeeRefundable),
-    manualUpiId: initialSettings.manualUpiId || "workora@icici",
-    manualUpiName: initialSettings.manualUpiName || "Workora Escrow (KrissDevHub Technologies)",
+    manualUpiId: initialSettings.manualUpiId || "",
+    manualUpiName: initialSettings.manualUpiName || "",
     manualUpiQrUrl: initialSettings.manualUpiQrUrl || "",
     minDepositAmount: initialSettings.minDepositAmount ?? 100,
     maxDepositAmount: initialSettings.maxDepositAmount ?? 500000,
@@ -294,9 +294,19 @@ export function FinanceClientView({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-semibold px-3 py-1.5 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded-lg flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-            Testnet Rails Active
+          <span
+            className={`text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 ${
+              overview.isSandbox
+                ? "bg-amber-500/10 text-amber-300 border-amber-500/20"
+                : "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                overview.isSandbox ? "bg-amber-400" : "bg-emerald-400"
+              }`}
+            ></span>
+            {overview.isSandbox ? "Manual / Verification Mode" : "Live Collection Active"}
           </span>
           <button
             onClick={() => router.refresh()}
@@ -859,14 +869,21 @@ export function FinanceClientView({
                       </td>
 
                       <td className="py-3 px-4 font-mono font-bold text-emerald-400">
-                        ${Number(w.available_balance || 0).toFixed(2)} {w.currency || "INR"}
+                        {w.currency === "USD" ? "$" : "₹"}
+                        {Number(w.available_balance || 0).toFixed(2)} {w.currency || "INR"}
                       </td>
 
                       <td className="py-3 px-4 font-mono text-slate-300">
                         {w.wallet_type === "client" ? (
-                          <span>Spent: ${Number(w.total_spent || 0).toFixed(2)}</span>
+                          <span>
+                            Spent: {w.currency === "USD" ? "$" : "₹"}
+                            {Number(w.total_spent || 0).toFixed(2)}
+                          </span>
                         ) : (
-                          <span>Earned: ${Number(w.total_earned || 0).toFixed(2)}</span>
+                          <span>
+                            Earned: {w.currency === "USD" ? "$" : "₹"}
+                            {Number(w.total_earned || 0).toFixed(2)}
+                          </span>
                         )}
                       </td>
 
@@ -933,15 +950,31 @@ export function FinanceClientView({
               <div className="text-xl font-bold font-mono text-white">
                 {reconciliationReport ? (
                   <span>
-                    ${(reconciliationReport.totalDebitsMinor / 100).toFixed(2)} / $
-                    {(reconciliationReport.totalCreditsMinor / 100).toFixed(2)}
+                    {(reconciliationReport.totalDebitsMinor / 100).toFixed(2)} /{" "}
+                    {(reconciliationReport.totalCreditsMinor / 100).toFixed(2)}{" "}
+                    <span className="text-xs text-slate-400">
+                      {reconciliationReport.currency || "INR"}
+                    </span>
                   </span>
                 ) : (
-                  <span>$0.00 / $0.00</span>
+                  <span>0.00 / 0.00</span>
                 )}
               </div>
-              <p className="text-[11px] text-emerald-400 font-mono mt-2">
-                Variance: $0.00 (Zero Drift)
+              <p
+                className={`text-[11px] font-mono mt-2 ${
+                  reconciliationReport?.isBalanced !== false
+                    ? "text-emerald-400"
+                    : "text-rose-400"
+                }`}
+              >
+                Variance:{" "}
+                {(
+                  Math.abs(
+                    (reconciliationReport?.totalDebitsMinor || 0) -
+                      (reconciliationReport?.totalCreditsMinor || 0)
+                  ) / 100
+                ).toFixed(2)}{" "}
+                {reconciliationReport?.currency || "INR"}
               </p>
             </div>
 

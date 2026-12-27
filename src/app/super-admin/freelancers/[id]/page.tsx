@@ -83,12 +83,17 @@ export default async function AdminFreelancerDetailPage({
                 )}
                 <span
                   className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase ${
-                    freelancer.user?.profile_status === "suspended"
+                    freelancer.user?.profile_status === "suspended" ||
+                    freelancer.user?.profile_status === "banned"
                       ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                      : freelancer.user?.profile_status === "pending_verification"
+                      ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                      : freelancer.user?.profile_status === "incomplete"
+                      ? "bg-slate-800 text-slate-300 border border-slate-700"
                       : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                   }`}
                 >
-                  {freelancer.user?.profile_status === "suspended" ? "Suspended" : "Active"}
+                  {freelancer.user?.profile_status || "incomplete"}
                 </span>
               </div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">

@@ -925,6 +925,65 @@ async function runSuite() {
     }
   });
 
+  await test("16. Super Admin Account Control approve_activate activates pending user, verifies profile, sends email, and updates metrics", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    process.env.RESEND_API_KEY = "re_test_dummy_key";
+    sentResendEmails.length = 0;
+
+    const pendingCtrlUser = {
+      id: "cli-ctrl-pending-1",
+      email: "pending.ctrl@workora.test",
+      role: "client",
+      onboarding_completed: true,
+      profile_status: "pending_verification",
+      is_active: false,
+      is_verified: false,
+      created_at: new Date().toISOString(),
+    };
+    const pendingCtrlProfile = {
+      id: "cp-ctrl-pending-1",
+      user_id: pendingCtrlUser.id,
+      full_name: "Control Panel Client",
+      company_name: "Control Corp",
+      business_verification_status: "unverified",
+      created_at: new Date().toISOString(),
+    };
+    db.users.push(pendingCtrlUser);
+    db.client_profiles.push(pendingCtrlProfile);
+
+    try {
+      currentAuthUser = adminUser;
+
+      // Queue should surface user because profile_status is pending_verification even if profile row was unverified
+      const queueBefore = await superAdminActions.getAdminVerificationQueue();
+      assert(queueBefore.clients.some((c) => c.id === pendingCtrlProfile.id));
+
+      // Approve & Activate directly from Account Control Center
+      const ctrlRes = await superAdminActions.applyAccountControlAction(
+        pendingCtrlUser.id,
+        "approve_activate",
+        "Approved from Account Control Center"
+      );
+      assert.strictEqual(ctrlRes.success, true);
+      assert.strictEqual(ctrlRes.emailDelivery.sent, true);
+      assert.strictEqual(sentResendEmails.length, 1);
+      assert.deepStrictEqual(sentResendEmails[0].payload.to, ["pending.ctrl@workora.test"]);
+
+      const updatedUser = db.users.find((u) => u.id === pendingCtrlUser.id);
+      const updatedProfile = db.client_profiles.find((c) => c.id === pendingCtrlProfile.id);
+      assert.strictEqual(updatedUser.profile_status, "active");
+      assert.strictEqual(updatedUser.is_active, true);
+      assert.strictEqual(updatedProfile.business_verification_status, "verified");
+
+      const metrics = await superAdminActions.getSuperAdminDashboardMetrics();
+      assert.strictEqual(typeof metrics.finance.commissionRatePercent, "number");
+      assert.strictEqual(typeof metrics.users.pendingReview, "number");
+    } finally {
+      if (prevKey === undefined) delete process.env.RESEND_API_KEY;
+      else process.env.RESEND_API_KEY = prevKey;
+    }
+  });
+
   console.log("\n======================================================================");
   console.log(`  INTEGRATION TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
   console.log("======================================================================\n");

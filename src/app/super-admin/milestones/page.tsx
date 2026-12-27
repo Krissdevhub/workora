@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdminPermission } from "@/lib/admin/auth";
 import { Layers, Calendar, DollarSign, ShieldAlert, CheckCircle2 } from "lucide-react";
@@ -125,10 +126,21 @@ export default async function AdminMilestonesPage() {
                     </td>
 
                     <td className="py-3 px-4">
-                      <div className="text-slate-300 truncate max-w-xs font-medium">
-                        {m.contract?.title || "Contract Agreement"}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-500 mt-0.5">{m.contract_id?.slice(0, 8)}...</div>
+                      {m.contract_id ? (
+                        <Link
+                          href={`/super-admin/contracts/${m.contract_id}`}
+                          className="group inline-block"
+                        >
+                          <div className="text-blue-400 group-hover:text-blue-300 group-hover:underline truncate max-w-xs font-medium">
+                            {m.contract?.title || "Contract Agreement"}
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                            {m.contract_id.slice(0, 8)}...
+                          </div>
+                        </Link>
+                      ) : (
+                        <span className="text-slate-400">No Contract</span>
+                      )}
                     </td>
 
                     <td className="py-3 px-4 font-mono font-medium text-emerald-400">

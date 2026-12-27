@@ -68,18 +68,28 @@ export default async function SuperAdminDashboardPage() {
         </div>
       </div>
 
-      {/* Sandbox Status Bar */}
+      {/* Payment Gateway Status Bar */}
       <div className="p-3.5 rounded-lg bg-[#0F172A] border border-[#1E293B] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-1.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-400">
+          <div
+            className={`p-1.5 rounded-md border ${
+              data.finance.isSandbox
+                ? "bg-amber-500/10 border-amber-500/20 text-amber-400"
+                : "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+            }`}
+          >
             <AlertTriangle className="h-4 w-4" />
           </div>
           <div className="text-xs">
             <span className="font-semibold text-slate-200">
-              Payment Rails Active in Testnet / Sandbox Mode:
+              {data.finance.isSandbox
+                ? "Payment Gateway in Manual / Verification Mode:"
+                : "Live Payment Processing Active:"}
             </span>{" "}
             <span className="text-slate-400">
-              Contract milestones and settlements update internal balances safely without live bank debits.
+              {data.finance.isSandbox
+                ? "External automated bank gateways are disabled. Manual UPI requests & internal ledger operations require Super Admin verification."
+                : "Automated provider collection is enabled alongside double-entry wallet ledger auditing."}
             </span>
           </div>
         </div>
@@ -115,7 +125,7 @@ export default async function SuperAdminDashboardPage() {
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Platform Commission</span>
             <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">
-              5.0%
+              {Number(data.finance.commissionRatePercent || 5).toFixed(1)}%
             </span>
           </div>
           <div className="mt-3">
@@ -191,8 +201,10 @@ export default async function SuperAdminDashboardPage() {
               <span className="font-mono text-slate-300">{data.users.freelancers}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Suspended / Quarantined:</span>
-              <span className="font-mono text-rose-400 font-semibold">{data.users.suspended}</span>
+              <span className="text-slate-400">Pending Review / Suspended:</span>
+              <span className="font-mono text-amber-400 font-semibold">
+                {data.users.pendingReview} / <span className="text-rose-400">{data.users.suspended}</span>
+              </span>
             </div>
           </div>
         </div>

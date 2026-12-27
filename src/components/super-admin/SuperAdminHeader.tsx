@@ -8,9 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 
 interface SuperAdminHeaderProps {
   session: AdminSession;
+  paymentsLive?: boolean;
 }
 
-export function SuperAdminHeader({ session }: SuperAdminHeaderProps) {
+export function SuperAdminHeader({ session, paymentsLive = false }: SuperAdminHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -20,55 +21,74 @@ export function SuperAdminHeader({ session }: SuperAdminHeaderProps) {
     router.push("/login");
   };
 
-  // Generate breadcrumb items from pathname
-  const segments = pathname
-    .split("/")
-    .filter(Boolean)
-    .map((seg) => {
-      if (seg === "super-admin") return "Command Center";
-      return seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, " ");
-    });
+  // Generate clickable breadcrumb items from pathname
+  const rawSegments = pathname.split("/").filter(Boolean);
+  const breadcrumbs = rawSegments.map((seg, idx) => {
+    const href = "/" + rawSegments.slice(0, idx + 1).join("/");
+    const label =
+      seg === "super-admin"
+        ? "Command Center"
+        : seg.length > 20 && seg.includes("-")
+        ? `${seg.slice(0, 8)}...`
+        : seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, " ");
+    return { href, label };
+  });
 
   return (
     <header className="h-14 border-b border-[#1E293B] bg-[#0A0E1A]/90 backdrop-blur-md px-5 flex items-center justify-between sticky top-0 z-30 select-none">
       {/* Left: Breadcrumbs */}
-      <div className="flex items-center gap-2 text-xs">
+      <div className="flex items-center gap-2 text-xs min-w-0">
         <Link
           href="/super-admin"
-          className="font-mono text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5"
+          className="font-mono text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5 shrink-0"
         >
           <span className="font-semibold text-slate-200">Workora</span>
           <span className="text-slate-400">/</span>
         </Link>
-        {segments.map((seg, idx) => (
-          <div key={idx} className="flex items-center gap-1.5">
-            <span
-              className={
-                idx === segments.length - 1
-                  ? "font-semibold text-slate-100 font-sans"
-                  : "text-slate-400 font-sans"
-              }
-            >
-              {seg}
-            </span>
-            {idx < segments.length - 1 && <ChevronRight className="h-3 w-3 text-slate-400" />}
+        {breadcrumbs.map((bc, idx) => (
+          <div key={bc.href} className="flex items-center gap-1.5 min-w-0">
+            {idx === breadcrumbs.length - 1 ? (
+              <span className="font-semibold text-slate-100 font-sans truncate">
+                {bc.label}
+              </span>
+            ) : (
+              <Link
+                href={bc.href}
+                className="text-slate-400 hover:text-slate-200 font-sans transition-colors truncate"
+              >
+                {bc.label}
+              </Link>
+            )}
+            {idx < breadcrumbs.length - 1 && (
+              <ChevronRight className="h-3 w-3 text-slate-400 shrink-0" />
+            )}
           </div>
         ))}
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0">
         {/* Supabase Connection State */}
-        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0F172A] border border-[#1E293B] text-[11px] text-slate-300 font-mono">
+        <Link
+          href="/super-admin/audit-logs"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0F172A] border border-[#1E293B] hover:border-slate-700 text-[11px] text-slate-300 font-mono transition-colors"
+        >
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>PostgreSQL Active</span>
-        </div>
+          <span>Supabase Live</span>
+        </Link>
 
-        {/* Sandbox Indicator */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] font-mono font-medium">
-          <AlertTriangle className="h-3 w-3 text-amber-400" />
-          <span>SANDBOX RAILS</span>
-        </div>
+        {/* Real Payment Mode Indicator */}
+        <Link
+          href="/super-admin/finance"
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-medium border transition-colors ${
+            paymentsLive
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/15"
+              : "bg-amber-500/10 border-amber-500/20 text-amber-400 hover:bg-amber-500/15"
+          }`}
+        >
+          <AlertTriangle className="h-3 w-3" />
+          <span>{paymentsLive ? "PAYMENTS LIVE" : "MANUAL / TEST MODE"}</span>
+        </Link>
 
         {/* Role Badge */}
         <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] font-mono font-semibold">

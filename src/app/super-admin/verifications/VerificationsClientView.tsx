@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
@@ -10,6 +11,7 @@ import {
   User,
   Clock,
   ShieldCheck,
+  Eye,
 } from "lucide-react";
 import {
   verifyClientBusinessStatus,
@@ -187,6 +189,12 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            href={`/super-admin/freelancers/${f.id}`}
+                            className="px-2 py-1 bg-[#070B14] hover:bg-slate-800 text-slate-300 border border-slate-700 rounded text-[11px] font-mono inline-flex items-center gap-1 transition-colors"
+                          >
+                            <Eye className="h-3 w-3" /> Inspect
+                          </Link>
                           <button
                             onClick={() => {
                               setTargetItem({ type: "freelancer", item: f });
@@ -265,6 +273,12 @@ export function VerificationsClientView({ queue }: VerificationsClientViewProps)
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            href={`/super-admin/clients/${c.id}`}
+                            className="px-2 py-1 bg-[#070B14] hover:bg-slate-800 text-slate-300 border border-slate-700 rounded text-[11px] font-mono inline-flex items-center gap-1 transition-colors"
+                          >
+                            <Eye className="h-3 w-3" /> Inspect
+                          </Link>
                           <button
                             onClick={() => {
                               setTargetItem({ type: "client", item: c });

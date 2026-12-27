@@ -79,12 +79,17 @@ export default async function AdminClientDetailPage({
                 )}
                 <span
                   className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase ${
-                    client.user?.profile_status === "suspended"
+                    client.user?.profile_status === "suspended" ||
+                    client.user?.profile_status === "banned"
                       ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                      : client.user?.profile_status === "pending_verification"
+                      ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                      : client.user?.profile_status === "incomplete"
+                      ? "bg-slate-800 text-slate-300 border border-slate-700"
                       : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                   }`}
                 >
-                  {client.user?.profile_status === "suspended" ? "Suspended" : "Active"}
+                  {client.user?.profile_status || "incomplete"}
                 </span>
               </div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
@@ -169,12 +174,15 @@ export default async function AdminClientDetailPage({
               </div>
             ) : (
               contracts.map((c: any) => (
-                <div
+                <Link
                   key={c.id}
-                  className="p-3 bg-[#070B14] border border-[#1E293B] rounded-md space-y-1.5 text-xs"
+                  href={`/super-admin/contracts/${c.id}`}
+                  className="block p-3 bg-[#070B14] border border-[#1E293B] hover:border-blue-500/40 rounded-md space-y-1.5 text-xs transition-colors group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white truncate max-w-xs">{c.title}</span>
+                    <span className="font-semibold text-white truncate max-w-xs group-hover:text-blue-400 transition-colors">
+                      {c.title}
+                    </span>
                     <span
                       className={`px-1.5 py-0.2 rounded text-[10px] font-mono uppercase ${
                         c.status === "active"
@@ -194,8 +202,11 @@ export default async function AdminClientDetailPage({
                       ${Number(c.total_amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} {c.currency}
                     </span>
                   </div>
-                  <div className="text-[10px] font-mono text-slate-400">{c.id}</div>
-                </div>
+                  <div className="text-[10px] font-mono text-slate-400 flex items-center justify-between">
+                    <span>{c.id}</span>
+                    <span className="text-blue-400">Inspect Contract →</span>
+                  </div>
+                </Link>
               ))
             )}
           </div>

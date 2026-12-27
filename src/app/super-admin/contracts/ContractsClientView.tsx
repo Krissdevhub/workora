@@ -284,7 +284,11 @@ export function ContractsClientView({ initialData }: ContractsClientViewProps) {
             <div className="flex items-center gap-2">
               {initialData.page > 1 && (
                 <Link
-                  href={`/super-admin/contracts?page=${initialData.page - 1}`}
+                  href={`/super-admin/contracts?${new URLSearchParams({
+                    page: String(initialData.page - 1),
+                    ...(search ? { search } : {}),
+                    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+                  }).toString()}`}
                   className="px-3 py-1 bg-slate-800 rounded hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700"
                 >
                   Previous
@@ -292,7 +296,11 @@ export function ContractsClientView({ initialData }: ContractsClientViewProps) {
               )}
               {initialData.page < initialData.totalPages && (
                 <Link
-                  href={`/super-admin/contracts?page=${initialData.page + 1}`}
+                  href={`/super-admin/contracts?${new URLSearchParams({
+                    page: String(initialData.page + 1),
+                    ...(search ? { search } : {}),
+                    ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+                  }).toString()}`}
                   className="px-3 py-1 bg-slate-800 rounded hover:bg-slate-700 text-slate-300 font-mono text-xs border border-slate-700"
                 >
                   Next

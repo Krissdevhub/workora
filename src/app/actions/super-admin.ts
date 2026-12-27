@@ -35,6 +35,7 @@ export async function getSuperAdminDashboardMetrics() {
       verificationsClientRes,
       withdrawalsRes,
       recentAuditRes,
+      platformSettingsRes,
     ] = await Promise.all([
       adminClient.from("users").select("id, role, profile_status, is_active, created_at"),
       adminClient.from("projects").select("id, status, budget_max, created_at"),
@@ -42,14 +43,18 @@ export async function getSuperAdminDashboardMetrics() {
       adminClient.from("milestones").select("id, amount, status"),
       adminClient.from("transactions").select("id, amount, type, status, created_at"),
       adminClient.from("disputes").select("id, status"),
-      adminClient.from("freelancer_profiles").select("id, identity_verification_status"),
-      adminClient.from("client_profiles").select("id, business_verification_status"),
+      adminClient.from("freelancer_profiles").select("id, user_id, identity_verification_status"),
+      adminClient.from("client_profiles").select("id, user_id, business_verification_status"),
       adminClient.from("withdrawal_requests").select("id, amount, status"),
       adminClient
         .from("admin_audit_logs")
         .select("*, admin:users!admin_audit_logs_admin_id_fkey(id, email)")
         .order("created_at", { ascending: false })
         .limit(10),
+      adminClient
+        .from("platform_settings")
+        .select("key, value")
+        .in("key", ["commission_rate", "payment_enabled", "payment_collection_enabled"]),
     ]);
 
     const users = usersRes.data || [];
@@ -61,6 +66,18 @@ export async function getSuperAdminDashboardMetrics() {
     const freelancerProfiles = verificationsFreelancerRes.data || [];
     const clientProfiles = verificationsClientRes.data || [];
     const withdrawals = withdrawalsRes.data || [];
+    const platformSettings = platformSettingsRes.data || [];
+
+    const commissionSetting = platformSettings.find((s: any) => s.key === "commission_rate")?.value;
+    const parsedRate = commissionSetting ? Number(commissionSetting) : 0.05;
+    const commissionRatePercent = Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate * 100 : 5;
+
+    const paymentEnabledSetting = platformSettings.find(
+      (s: any) =>
+        (s.key === "payment_collection_enabled" || s.key === "payment_enabled") &&
+        s.value === "true"
+    );
+    const paymentsLive = Boolean(paymentEnabledSetting) || process.env.PAYMENT_PROVIDER_ENABLED === "true";
 
     // Financial aggregates
     const completedTx = transactions.filter((t: any) => t.status === "completed");
@@ -88,6 +105,10 @@ export async function getSuperAdminDashboardMetrics() {
       0
     );
 
+    const pendingUserIds = new Set(
+      users.filter((u: any) => u.profile_status === "pending_verification").map((u: any) => u.id)
+    );
+
     return {
       session,
       users: {
@@ -95,6 +116,7 @@ export async function getSuperAdminDashboardMetrics() {
         clients: users.filter((u: any) => u.role === "client").length,
         freelancers: users.filter((u: any) => u.role === "freelancer").length,
         admins: users.filter((u: any) => u.role === "admin").length,
+        pendingReview: pendingUserIds.size,
         suspended: users.filter((u: any) => u.profile_status === "suspended" || u.profile_status === "banned").length,
       },
       projects: {
@@ -112,18 +134,19 @@ export async function getSuperAdminDashboardMetrics() {
       finance: {
         grossVolume,
         totalCommission,
+        commissionRatePercent,
         activeEscrow,
         pendingWithdrawalsCount: pendingWithdrawals.length,
         pendingWithdrawalAmount,
-        isSandbox: true, // Sandbox mode active indicator
+        isSandbox: !paymentsLive,
       },
       trustAndSafety: {
         openDisputes: disputes.filter((d: any) => d.status === "open" || d.status === "under_review").length,
         pendingIdentityVerifications: freelancerProfiles.filter(
-          (f: any) => f.identity_verification_status === "pending"
+          (f: any) => f.identity_verification_status === "pending" || pendingUserIds.has(f.user_id)
         ).length,
         pendingBusinessVerifications: clientProfiles.filter(
-          (c: any) => c.business_verification_status === "pending"
+          (c: any) => c.business_verification_status === "pending" || pendingUserIds.has(c.user_id)
         ).length,
       },
       recentActivity: recentAuditRes.data || [],
@@ -986,7 +1009,7 @@ export async function verifyFreelancerIdentityStatus(
 
 export async function applyAccountControlAction(
   userId: string,
-  action: "suspend" | "ban" | "reactivate" | "freeze_payouts" | "unfreeze_payouts",
+  action: "suspend" | "ban" | "reactivate" | "approve_activate" | "freeze_payouts" | "unfreeze_payouts",
   reason: string
 ) {
   const session = await requireAdminPermission("users:suspend");
@@ -1009,8 +1032,8 @@ export async function applyAccountControlAction(
     updatePayload = { profile_status: "suspended", is_active: false };
   } else if (action === "ban") {
     updatePayload = { profile_status: "banned", is_active: false };
-  } else if (action === "reactivate") {
-    updatePayload = { profile_status: "active", is_active: true };
+  } else if (action === "reactivate" || action === "approve_activate") {
+    updatePayload = { profile_status: "active", is_active: true, is_verified: true };
   } else if (action === "freeze_payouts" || action === "unfreeze_payouts") {
     // Record payout freeze flag in platform_settings
     const settingKey = `restriction:payout_freeze:${userId}`;
@@ -1043,20 +1066,101 @@ export async function applyAccountControlAction(
     if (updateErr) throw new Error(updateErr.message);
   }
 
+  let emailDelivery: EmailSendResult | null = null;
+
+  if (action === "reactivate" || action === "approve_activate") {
+    const nowIso = new Date().toISOString();
+    let recipientName = userBefore.email?.split("@")[0] || "Member";
+
+    if (userBefore.role === "client") {
+      const { data: cp } = await adminClient
+        .from("client_profiles")
+        .select("id, full_name, company_name")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (cp) {
+        recipientName = cp.company_name || cp.full_name || recipientName;
+        await adminClient
+          .from("client_profiles")
+          .update({
+            business_verification_status: "verified",
+            business_verified_at: nowIso,
+            is_verified: true,
+            updated_at: nowIso,
+          })
+          .eq("id", cp.id);
+      }
+    } else if (userBefore.role === "freelancer") {
+      const { data: fp } = await adminClient
+        .from("freelancer_profiles")
+        .select("id, full_name")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (fp) {
+        recipientName = fp.full_name || recipientName;
+        await adminClient
+          .from("freelancer_profiles")
+          .update({
+            identity_verification_status: "verified",
+            identity_verified_at: nowIso,
+            updated_at: nowIso,
+          })
+          .eq("id", fp.id);
+      }
+    }
+
+    const wasPendingOrRestricted = userBefore.profile_status !== "active" || action === "approve_activate";
+    if (wasPendingOrRestricted && (userBefore.role === "client" || userBefore.role === "freelancer")) {
+      const roleTarget: "client" | "freelancer" = userBefore.role === "client" ? "client" : "freelancer";
+      const dashboardPath = roleTarget === "client" ? "/dashboard/client" : "/dashboard/freelancer";
+
+      try {
+        await adminClient.from("notifications").insert({
+          user_id: userId,
+          type: "new_message",
+          title: `${roleTarget === "client" ? "Client" : "Freelancer"} Account Approved & Activated`,
+          message: "Your Workora account has been approved by a Super Administrator and your workspace is now unlocked.",
+          action_url: dashboardPath,
+          is_read: false,
+        });
+      } catch {
+        // Non-blocking notification
+      }
+
+      if (userBefore.email) {
+        emailDelivery = await sendAccountVerificationDecisionEmail({
+          toEmail: userBefore.email,
+          recipientName,
+          role: roleTarget,
+          decision: "verified",
+          notes: reason,
+          dashboardPath,
+        });
+      }
+    }
+  }
+
   await logAdminAction({
     adminId: session.userId,
     action: `ACCOUNT_CONTROL:${action.toUpperCase()}`,
     resourceType: "user",
     resourceId: userId,
     oldValues: userBefore,
-    newValues: { action, updatePayload },
+    newValues: { action, updatePayload, emailDelivery },
     notes: reason,
   });
 
   revalidatePath("/super-admin/accounts");
   revalidatePath("/super-admin/clients");
   revalidatePath("/super-admin/freelancers");
-  return { success: true };
+  revalidatePath("/super-admin/verifications");
+  revalidatePath("/super-admin");
+  revalidatePath("/pending-review");
+  revalidatePath("/dashboard/client");
+  revalidatePath("/dashboard/freelancer");
+  return { success: true, emailDelivery };
 }
 
 // ==========================================
@@ -1315,12 +1419,16 @@ export async function getAdminFinanceOverview() {
   await requireAdminPermission("finance:read");
   const adminClient = (await createAdminClient()) as any;
 
-  const [txRes, contractsRes, milestonesRes, withdrawalsRes, ledgerRes] = await Promise.all([
+  const [txRes, contractsRes, milestonesRes, withdrawalsRes, ledgerRes, settingsRes] = await Promise.all([
     adminClient.from("transactions").select("id, amount, type, status, created_at"),
     adminClient.from("contracts").select("id, status, total_amount, platform_commission_amount"),
     adminClient.from("milestones").select("id, amount, status"),
     adminClient.from("withdrawal_requests").select("id, amount, status, created_at"),
     adminClient.from("ledger_entries").select("id, entry_type, amount, balance_after"),
+    adminClient
+      .from("platform_settings")
+      .select("key, value")
+      .in("key", ["payment_enabled", "payment_collection_enabled"]),
   ]);
 
   const txs = txRes.data || [];
@@ -1328,6 +1436,14 @@ export async function getAdminFinanceOverview() {
   const milestones = milestonesRes.data || [];
   const withdrawals = withdrawalsRes.data || [];
   const ledger = ledgerRes.data || [];
+  const settings = settingsRes.data || [];
+
+  const paymentsLive =
+    settings.some(
+      (s: any) =>
+        (s.key === "payment_collection_enabled" || s.key === "payment_enabled") &&
+        s.value === "true"
+    ) || process.env.PAYMENT_PROVIDER_ENABLED === "true";
 
   const completedTxs = txs.filter((t: any) => t.status === "completed");
   const grossVolume = completedTxs.reduce((sum: number, t: any) => sum + Number(t.amount || 0), 0);
@@ -1358,7 +1474,7 @@ export async function getAdminFinanceOverview() {
     pendingWithdrawalsCount: pendingWithdrawals.length,
     pendingWithdrawalAmount,
     totalLedgerEntries: ledger.length,
-    isSandbox: true,
+    isSandbox: !paymentsLive,
   };
 }
 
@@ -2051,22 +2167,40 @@ export async function getAdminVerificationQueue() {
   await requireAdminPermission("verifications:read");
   const adminClient = (await createAdminClient()) as any;
 
-  const [freelancersRes, clientsRes] = await Promise.all([
+  const [freelancersRes, clientsRes, pendingUsersRes] = await Promise.all([
     adminClient
       .from("freelancer_profiles")
-      .select("id, user_id, full_name, professional_headline, identity_verification_status, created_at, user:users!freelancer_profiles_user_id_fkey(email)")
-      .eq("identity_verification_status", "pending")
+      .select("id, user_id, full_name, professional_headline, identity_verification_status, created_at, user:users!freelancer_profiles_user_id_fkey(email, profile_status)")
       .order("created_at", { ascending: true }),
     adminClient
       .from("client_profiles")
-      .select("id, user_id, full_name, company_name, company_website, business_verification_status, created_at, user:users!client_profiles_user_id_fkey(email)")
-      .eq("business_verification_status", "pending")
+      .select("id, user_id, full_name, company_name, company_website, business_verification_status, created_at, user:users!client_profiles_user_id_fkey(email, profile_status)")
       .order("created_at", { ascending: true }),
+    adminClient
+      .from("users")
+      .select("id, role, profile_status")
+      .eq("profile_status", "pending_verification"),
   ]);
 
+  const pendingUserIds = new Set((pendingUsersRes.data || []).map((u: any) => u.id));
+
+  const freelancers = (freelancersRes.data || []).filter(
+    (f: any) =>
+      f.identity_verification_status === "pending" ||
+      pendingUserIds.has(f.user_id) ||
+      f.user?.profile_status === "pending_verification"
+  );
+
+  const clients = (clientsRes.data || []).filter(
+    (c: any) =>
+      c.business_verification_status === "pending" ||
+      pendingUserIds.has(c.user_id) ||
+      c.user?.profile_status === "pending_verification"
+  );
+
   return {
-    freelancers: freelancersRes.data || [],
-    clients: clientsRes.data || [],
+    freelancers,
+    clients,
   };
 }
 
@@ -2101,10 +2235,10 @@ export async function sendAdminBroadcastNotification(params: {
 
   const notificationPayloads = targetUsers.map((u: any) => ({
     user_id: u.id,
-    type: "system",
+    type: "new_message",
     title: params.title,
     message: params.message,
-    read: false,
+    is_read: false,
     created_at: new Date().toISOString(),
   }));
 
@@ -2270,4 +2404,78 @@ export async function updateAdminUserRole(
 
   revalidatePath("/super-admin/admins");
   return { success: true };
+}
+
+// ==========================================
+// 14. SERVICE CATEGORIES GOVERNANCE
+// ==========================================
+
+export async function toggleAdminCategoryStatus(categoryId: string, isActive: boolean) {
+  const session = await requireAdminPermission("projects:moderate");
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: before } = await adminClient
+    .from("categories")
+    .select("id, name, is_active")
+    .eq("id", categoryId)
+    .single();
+
+  if (!before) throw new Error("Category not found");
+
+  const { data: updated, error } = await adminClient
+    .from("categories")
+    .update({ is_active: isActive })
+    .eq("id", categoryId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: `CATEGORY_STATUS:${isActive ? "ACTIVE" : "DISABLED"}`,
+    resourceType: "category",
+    resourceId: categoryId,
+    oldValues: { is_active: before.is_active },
+    newValues: { is_active: isActive },
+    notes: `Category "${before.name}" set to ${isActive ? "Active" : "Disabled"}`,
+  });
+
+  revalidatePath("/super-admin/services");
+  return { success: true, updated };
+}
+
+export async function createAdminCategory(name: string) {
+  const session = await requireAdminPermission("projects:moderate");
+  const adminClient = (await createAdminClient()) as any;
+
+  const trimmed = (name || "").trim();
+  if (trimmed.length < 2) {
+    throw new Error("Category name must be at least 2 characters.");
+  }
+
+  const slug = trimmed
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  const { data: created, error } = await adminClient
+    .from("categories")
+    .insert({ name: trimmed, slug, is_active: true })
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  await logAdminAction({
+    adminId: session.userId,
+    action: "CREATE_CATEGORY",
+    resourceType: "category",
+    resourceId: created.id,
+    newValues: created,
+    notes: `Created marketplace service category: ${trimmed}`,
+  });
+
+  revalidatePath("/super-admin/services");
+  return { success: true, created };
 }

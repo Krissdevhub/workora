@@ -120,7 +120,7 @@ export function PlatformSettingsClientView({ settings }: PlatformSettingsClientV
                   type="number"
                   value={minWithdrawal}
                   onChange={(e) => setMinWithdrawal(e.target.value)}
-                  placeholder="20"
+                  placeholder="50"
                   className="w-full pl-7 pr-3 py-2 bg-[#070B14] border border-slate-800 rounded-lg text-xs font-mono font-bold text-white focus:outline-none focus:border-blue-500"
                 />
                 <span className="absolute left-3 top-2.5 text-xs text-slate-500 font-bold">$</span>
