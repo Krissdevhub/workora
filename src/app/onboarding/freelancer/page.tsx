@@ -38,6 +38,7 @@ import {
   getFreelancerOnboardingData,
   uploadOnboardingAvatar,
   uploadOnboardingVerificationDoc,
+  removeOnboardingVerificationDoc,
 } from "@/app/actions/profile";
 
 export interface ExperienceItem {
@@ -398,6 +399,10 @@ export default function FreelancerOnboardingWizard() {
         toast.error("Please add at least one language you communicate in");
         return;
       }
+    }
+    if ((step === 9 || step === totalSteps) && !formData.identityDocUploaded) {
+      toast.error("Identity verification document is required. Please upload your government-issued ID to continue.");
+      return;
     }
 
     setSaving(true);
@@ -1335,12 +1340,12 @@ export default function FreelancerOnboardingWizard() {
                 className="hidden"
               />
               <div>
-                <Badge variant="blue" size="sm">Step 9 of 10 (Optional)</Badge>
+                <Badge variant="blue" size="sm">Step 9 of 10 · Required</Badge>
                 <h2 className="text-xl font-bold text-[#1A1915] mt-2">
-                  Identity Verification
+                  Identity Verification *
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) to earn the Workora Verified Pro badge. You can also complete this later from your dashboard.
+                  Required: Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) for Super Admin KYC review and account activation.
                 </p>
               </div>
 
@@ -1359,9 +1364,9 @@ export default function FreelancerOnboardingWizard() {
                       {formData.uploadedIdDocName || "Official ID Document"}
                     </span>
                     <span className="text-[11px] text-green-700 font-semibold block mt-0.5">
-                      ✓ Attached from disk ({formData.uploadedIdDocSize || "Encrypted"}) • Ready for verification review
+                      ✓ Uploaded securely ({formData.uploadedIdDocSize || "Stored"}) • Ready for verification review
                     </span>
-                    <div className="pt-2">
+                    <div className="pt-2 flex justify-center gap-2">
                       <Button
                         type="button"
                         variant="secondary"
@@ -1373,6 +1378,23 @@ export default function FreelancerOnboardingWizard() {
                       >
                         Change File
                       </Button>
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          await removeOnboardingVerificationDoc("freelancer");
+                          setFormData((prev) => ({
+                            ...prev,
+                            identityDocUploaded: false,
+                            uploadedIdDocName: "",
+                            uploadedIdDocSize: "",
+                          }));
+                          toast.info("Document removed");
+                        }}
+                        className="text-xs text-red-600 hover:underline px-2 py-1"
+                      >
+                        Remove
+                      </button>
                     </div>
                   </div>
                 ) : (

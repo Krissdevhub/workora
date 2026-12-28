@@ -736,6 +736,45 @@ export async function completeOnboarding(explicitRole?: "client" | "freelancer")
     .maybeSingle();
 
   const finalRole = explicitRole || existingUser?.role || "client";
+
+  // Enforce mandatory verification document upload before queuing for Super Admin review
+  if (existingUser?.profile_status !== "active") {
+    if (finalRole === "client") {
+      const [{ data: clientDocSetting }, { data: cpDocRow }] = await Promise.all([
+        adminClient
+          .from("platform_settings")
+          .select("value_json")
+          .eq("key", `verification_doc:client:${user.id}`)
+          .maybeSingle(),
+        adminClient
+          .from("client_profiles")
+          .select("hiring_requirements")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+      ]);
+      const metaDoc = parseHiringMetadata(cpDocRow?.hiring_requirements).verification_doc;
+      const hasClientDoc = Boolean(clientDocSetting?.value_json?.path || metaDoc?.path);
+      if (!hasClientDoc) {
+        return {
+          error:
+            "Business verification document is required. Please upload your incorporation certificate, GST/tax document, or corporate proof to submit.",
+        };
+      }
+    } else if (finalRole === "freelancer") {
+      const { data: flDocSetting } = await adminClient
+        .from("platform_settings")
+        .select("value_json")
+        .eq("key", `verification_doc:freelancer:${user.id}`)
+        .maybeSingle();
+      if (!flDocSetting?.value_json?.path) {
+        return {
+          error:
+            "Government-issued identity document is required. Please upload your Passport, National ID, or Driver's License to submit.",
+        };
+      }
+    }
+  }
+
   const nextProfileStatus =
     existingUser?.profile_status === "active"
       ? "active"
@@ -1148,10 +1187,7 @@ export async function getFreelancerOnboardingData() {
     identityVerificationStatus: profile?.identity_verification_status || "unverified",
     completionScore,
     missingFields: completionResult.missingFields,
-    identityDocUploaded:
-      Boolean(storedFlDoc?.fileName) ||
-      profile?.identity_verification_status === "verified" ||
-      profile?.identity_verification_status === "pending",
+    identityDocUploaded: Boolean(storedFlDoc?.fileName),
     uploadedIdDocName: storedFlDoc?.fileName || "",
     uploadedIdDocSize: storedFlDoc?.fileSize || "",
     skills,

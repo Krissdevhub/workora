@@ -681,9 +681,43 @@ async function runSuite() {
     });
 
     currentAuthUser = newClientUser;
-    const compRes = await profileActions.completeOnboarding("client");
-    assert.strictEqual(compRes.error, null);
-    assert.strictEqual(compRes.profileStatus, "pending_verification");
+    // Submitting without uploading a business document must be rejected
+    const blockedRes = await profileActions.completeOnboarding("client");
+    assert(blockedRes.error && /document is required/i.test(blockedRes.error));
+
+    const prevStorage = mockSupabaseClient.storage;
+    mockSupabaseClient.storage = {
+      getBucket: async () => ({ data: { name: "verification-docs" }, error: null }),
+      from: (bucket) => ({
+        upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
+        createSignedUrl: async (key) => ({
+          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}` },
+          error: null,
+        }),
+      }),
+    };
+    try {
+      const pdfBytes = Buffer.from("%PDF-1.4\n%Test Client Doc\n%%EOF");
+      await profileActions.uploadOnboardingVerificationDoc(
+        {
+          get: (f) =>
+            f === "file"
+              ? {
+                  name: "company-proof.pdf",
+                  size: pdfBytes.length,
+                  type: "application/pdf",
+                  arrayBuffer: async () => pdfBytes,
+                }
+              : null,
+        },
+        "client"
+      );
+      const compRes = await profileActions.completeOnboarding("client");
+      assert.strictEqual(compRes.error, null);
+      assert.strictEqual(compRes.profileStatus, "pending_verification");
+    } finally {
+      mockSupabaseClient.storage = prevStorage;
+    }
 
     const pendingUser = db.users.find((u) => u.id === newClientUser.id);
     assert.strictEqual(pendingUser.onboarding_completed, true);
@@ -729,9 +763,43 @@ async function runSuite() {
     });
 
     currentAuthUser = newFlUser;
-    const compRes = await profileActions.completeOnboarding("freelancer");
-    assert.strictEqual(compRes.error, null);
-    assert.strictEqual(compRes.profileStatus, "pending_verification");
+    // Submitting without uploading an identity ID document must be rejected
+    const blockedFlRes = await profileActions.completeOnboarding("freelancer");
+    assert(blockedFlRes.error && /identity document is required/i.test(blockedFlRes.error));
+
+    const prevStorageFl = mockSupabaseClient.storage;
+    mockSupabaseClient.storage = {
+      getBucket: async () => ({ data: { name: "verification-docs" }, error: null }),
+      from: (bucket) => ({
+        upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
+        createSignedUrl: async (key) => ({
+          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}` },
+          error: null,
+        }),
+      }),
+    };
+    try {
+      const pngBytes = Buffer.from("89504e470d0a1a0a", "hex");
+      await profileActions.uploadOnboardingVerificationDoc(
+        {
+          get: (f) =>
+            f === "file"
+              ? {
+                  name: "gov-id.png",
+                  size: pngBytes.length,
+                  type: "image/png",
+                  arrayBuffer: async () => pngBytes,
+                }
+              : null,
+        },
+        "freelancer"
+      );
+      const compRes = await profileActions.completeOnboarding("freelancer");
+      assert.strictEqual(compRes.error, null);
+      assert.strictEqual(compRes.profileStatus, "pending_verification");
+    } finally {
+      mockSupabaseClient.storage = prevStorageFl;
+    }
 
     await assert.rejects(() => freelancerActions.getAuthenticatedFreelancer(), /Pending Review/i);
 

@@ -231,6 +231,10 @@ export default function ClientOnboardingWizard() {
         return;
       }
     }
+    if ((step === 8 || step === totalSteps) && !formData.businessDocUploaded) {
+      toast.error("Business verification document is required. Please upload a document to continue.");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -746,16 +750,16 @@ export default function ClientOnboardingWizard() {
             </div>
           )}
 
-          {/* STEP 8: Real File Upload & Approval Workflow Explanation */}
+          {/* STEP 8: Mandatory Business Verification Document Upload */}
           {step === 8 && (
             <div className="space-y-5">
               <div>
-                <Badge variant="blue" size="sm">Step 8 of 9 (Optional)</Badge>
+                <Badge variant="blue" size="sm">Step 8 of 9 · Required</Badge>
                 <h2 className="text-xl font-bold text-[#1A1915] mt-2">
-                  Business Verification Document
+                  Business Verification Document *
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Attach your company incorporation certificate, GST/VAT tax document, or corporate identity proof to earn the verified business badge.
+                  Required: Attach your company incorporation certificate, GST/VAT tax document, or corporate identity proof for Super Admin review.
                 </p>
               </div>
 
@@ -822,7 +826,7 @@ export default function ClientOnboardingWizard() {
                         Click to browse local files or drag &amp; drop document here
                       </span>
                       <span className="text-[11px] text-[#7A7670]">
-                        Supported formats: PDF, PNG, JPG, DOCX (Max 15MB)
+                        Supported formats: PDF, PNG, JPG, WebP (Max 15MB)
                       </span>
                     </div>
                     <Button
