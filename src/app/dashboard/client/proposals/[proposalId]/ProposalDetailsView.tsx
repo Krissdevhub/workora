@@ -160,7 +160,7 @@ export default function ProposalDetailsView({
             </div>
             <p className="text-xs text-gray-600 font-medium">{freelancer.professional_headline}</p>
             <p className="text-xs text-gray-400">
-              {freelancer.country || "Global Remote"} • ★ {freelancer.rating ? freelancer.rating.toFixed(2) : "4.98"} ({freelancer.review_count || 32} reviews) • {formatCurrency(freelancer.hourly_rate || 85, { fromCurrency: freelancer.currency || "USD" })}/hr
+              {freelancer.country || "Global Remote"} • ★ {freelancer.rating ? Number(freelancer.rating).toFixed(1) : "5.0"} ({freelancer.review_count || 0} reviews) • {formatCurrency(freelancer.hourly_rate || 85, { fromCurrency: freelancer.currency || "USD" })}/hr
             </p>
           </div>
         </div>
@@ -325,13 +325,15 @@ export default function ProposalDetailsView({
             )}
 
             <div className="pt-3 border-t border-gray-100 space-y-2">
-              <Link
-                href="/dashboard/client/messages"
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
-              >
-                <MessageSquare className="h-3.5 w-3.5 text-gray-500" />
-                <span>Message Candidate</span>
-              </Link>
+              {status !== "withdrawn" && (
+                <Link
+                  href={`/dashboard/client/messages?proposalId=${proposal.id}`}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                >
+                  <MessageSquare className="h-3.5 w-3.5 text-gray-500" />
+                  <span>Message Candidate</span>
+                </Link>
+              )}
 
               <button
                 type="button"

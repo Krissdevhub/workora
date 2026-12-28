@@ -47,12 +47,14 @@ fs.writeFileSync(
         path.join(ROOT_DIR, "src/lib/validations.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/client-utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/freelancer-utils.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/privacy/**/*.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/bidsConfig.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/projectEligibility.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/sampleListings.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/payments.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/bids.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/projects.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/messages.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/client.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/freelancer.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/bank-accounts.ts").replace(/\\/g, "/"),
@@ -90,6 +92,8 @@ const db = {
   financial_audit_logs: [],
   admin_audit_logs: [],
   notifications: [],
+  conversations: [],
+  messages: [],
   platform_settings: [
     { key: "financial:deposit_fee_percentage", value: "5.0" },
     { key: "financial:deposit_fee_refundable", value: "false" },
@@ -109,7 +113,10 @@ function resolveRelations(table, row) {
     copy.contracts = c ? { ...c } : null;
   } else if (table === "proposals") {
     const p = db.projects.find((x) => x.id === row.project_id);
+    const fl = db.freelancer_profiles.find((f) => f.id === row.freelancer_id);
     copy.projects = p ? { ...p } : null;
+    copy.project = p ? { ...p } : null;
+    copy.freelancer = fl ? { ...fl } : null;
   } else if (table === "contracts") {
     copy.milestones = db.milestones.filter((m) => m.contract_id === row.id).map((m) => ({ ...m }));
   } else if (table === "withdrawal_requests") {
@@ -398,6 +405,7 @@ const bankActions = require(path.join(SCRATCH_DIR, "app/actions/bank-accounts.js
 const profileActions = require(path.join(SCRATCH_DIR, "app/actions/profile.js"));
 const superAdminActions = require(path.join(SCRATCH_DIR, "app/actions/super-admin.js"));
 const projectActions = require(path.join(SCRATCH_DIR, "app/actions/projects.js"));
+const messageActions = require(path.join(SCRATCH_DIR, "app/actions/messages.js"));
 
 // 5. Seed test personas, project, and proposal
 const clientUser = { id: "user-client-1", email: "client1@workora.test", user_metadata: { full_name: "Aarav Client" } };
@@ -1240,6 +1248,150 @@ async function runSuite() {
     assert.strictEqual(rebidRes.data.id, firstBid.data.id);
     assert.strictEqual(rebidRes.data.status, "pending");
     assert.strictEqual(Number(rebidRes.data.bid_amount), 2100);
+  });
+
+  await test("19. Proposal messaging enforces client-first rule, attaches project context on first message, and unlocks freelancer replies", async () => {
+    const msgClientUser = {
+      id: "cli-msg-user-1",
+      email: "client.msg@workora.test",
+      user_metadata: { full_name: "Msg Client" },
+    };
+    const msgClientProfile = {
+      id: "cp-msg-1",
+      user_id: msgClientUser.id,
+      full_name: "Msg Client",
+      company_name: "Msg Corp",
+      business_verification_status: "verified",
+      created_at: new Date().toISOString(),
+    };
+    const msgFlUser = {
+      id: "fl-msg-user-1",
+      email: "fl.msg@workora.test",
+      user_metadata: { full_name: "Msg Freelancer" },
+    };
+    const msgFlProfile = {
+      id: "fp-msg-1",
+      user_id: msgFlUser.id,
+      full_name: "Msg Freelancer",
+      professional_headline: "Next.js Specialist",
+      rating: 5,
+      review_count: 0,
+      created_at: new Date().toISOString(),
+    };
+    const msgProject = {
+      id: "proj-msg-1",
+      title: "AI Customer Support SaaS Portal",
+      project_type: "fixed",
+      status: "published",
+      client_id: msgClientProfile.id,
+      created_at: new Date().toISOString(),
+    };
+    const msgProposal = {
+      id: "prop-msg-1",
+      project_id: msgProject.id,
+      freelancer_id: msgFlProfile.id,
+      bid_amount: 1389,
+      currency: "USD",
+      delivery_days: 14,
+      status: "pending",
+      cover_letter: "Ready to build the complete Next.js + OpenAI support portal with full milestones.",
+      submitted_at: new Date().toISOString(),
+    };
+
+    db.users.push(
+      { ...msgClientUser, role: "client", profile_status: "active", onboarding_completed: true, is_active: true },
+      { ...msgFlUser, role: "freelancer", profile_status: "active", onboarding_completed: true, is_active: true }
+    );
+    db.client_profiles.push(msgClientProfile);
+    db.freelancer_profiles.push(msgFlProfile);
+    db.projects.push(msgProject);
+    db.proposals.push(msgProposal);
+
+    // 1. Even if an empty conversation exists, freelancer cannot see it or message client before client sends first message
+    const [p1, p2] = [msgClientUser.id, msgFlUser.id].sort();
+    const preConv = {
+      id: "conv-msg-pre-1",
+      project_id: msgProject.id,
+      participant_1: p1,
+      participant_2: p2,
+      last_message_at: new Date().toISOString(),
+      last_message_preview: "",
+      unread_count_1: 0,
+      unread_count_2: 0,
+    };
+    db.conversations.push(preConv);
+
+    currentAuthUser = msgFlUser;
+    const flConvBefore = await messageActions.getConversations();
+    assert.strictEqual(flConvBefore.error, null);
+    assert.strictEqual(
+      flConvBefore.data.some((c) => c.id === preConv.id),
+      false,
+      "Freelancer must not see conversation before client sends first message"
+    );
+
+    const flReadBefore = await messageActions.getConversationMessages(preConv.id);
+    assert(flReadBefore.error && /until the client/i.test(flReadBefore.error));
+
+    const flSendBefore = await messageActions.sendMessage({
+      conversationId: preConv.id,
+      content: "Trying to message client before client initiated chat",
+    });
+    assert(flSendBefore.error && /until the client sends you a message first/i.test(flSendBefore.error));
+
+    // Remove preConv to also verify fresh creation via draft proposal flow
+    db.conversations = db.conversations.filter((c) => c.id !== preConv.id);
+
+    // 2. Client resolves proposal chat context and cannot be spoofed by another user
+    currentAuthUser = msgFlUser;
+    const flCtxRes = await messageActions.resolveProposalChatContext(msgProposal.id);
+    assert(flCtxRes.error, "Freelancer must not resolve client proposal chat context");
+
+    currentAuthUser = msgClientUser;
+    const cliCtxRes = await messageActions.resolveProposalChatContext(msgProposal.id);
+    assert.strictEqual(cliCtxRes.error, null);
+    assert.strictEqual(cliCtxRes.data.projectTitle, msgProject.title);
+    assert.strictEqual(cliCtxRes.data.recipientUserId, msgFlUser.id);
+    assert.strictEqual(cliCtxRes.data.existingConversationId, null);
+
+    // 3. Client sends first message from Proposal page -> creates conversation & embeds project info
+    const initSend = await messageActions.sendProposalInitialMessage({
+      proposalId: msgProposal.id,
+      content: "Can you share your implementation timeline for Milestone 1?",
+    });
+    assert.strictEqual(initSend.error, null);
+    assert(initSend.conversationId, "Conversation ID must be returned");
+    assert(
+      initSend.data.text.includes(msgProject.title),
+      "First proposal message must include project title info for freelancer"
+    );
+    assert(
+      initSend.data.text.includes("Can you share your implementation timeline for Milestone 1?"),
+      "First proposal message must preserve client text"
+    );
+
+    // 4. Freelancer now sees conversation with project title and can reply
+    currentAuthUser = msgFlUser;
+    const flConvAfter = await messageActions.getConversations();
+    assert.strictEqual(flConvAfter.error, null);
+    const unlockedConv = flConvAfter.data.find((c) => c.id === initSend.conversationId);
+    assert(unlockedConv, "Freelancer should see conversation once client sent first message");
+    assert.strictEqual(unlockedConv.projectTitle, msgProject.title);
+
+    const flReadAfter = await messageActions.getConversationMessages(initSend.conversationId);
+    assert.strictEqual(flReadAfter.error, null);
+    assert.strictEqual(flReadAfter.data.length, 1);
+    assert(flReadAfter.data[0].text.includes(msgProject.title));
+
+    const flReply = await messageActions.sendMessage({
+      conversationId: initSend.conversationId,
+      content: "Yes! I can deliver Milestone 1 UI and auth within 4 days.",
+    });
+    assert.strictEqual(flReply.error, null);
+    assert.strictEqual(
+      flReply.data.text,
+      "Yes! I can deliver Milestone 1 UI and auth within 4 days."
+    );
   });
 
   console.log("\n======================================================================");

@@ -6,7 +6,12 @@ export const metadata = {
   title: "Specialist Messages | Workora",
 };
 
-export default async function FreelancerMessagesPage() {
+interface FreelancerMessagesPageProps {
+  searchParams: Promise<{ conversationId?: string }>;
+}
+
+export default async function FreelancerMessagesPage({ searchParams }: FreelancerMessagesPageProps) {
+  const { conversationId } = await searchParams;
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 
@@ -29,6 +34,6 @@ export default async function FreelancerMessagesPage() {
     redirect("/dashboard/client/messages");
   }
 
-  return <MessagingWorkspace role="freelancer" />;
+  return <MessagingWorkspace role="freelancer" initialConversationId={conversationId} />;
 }
 

@@ -304,11 +304,13 @@ export default async function ProposalsReviewPage({
                       </Button>
                     </Link>
 
-                    <Link href="/dashboard/client/messages">
-                      <Button variant="secondary" size="sm">
-                        <MessageSquare className="h-3.5 w-3.5 mr-1.5" /> Message
-                      </Button>
-                    </Link>
+                    {prop.status !== "withdrawn" && (
+                      <Link href={`/dashboard/client/messages?proposalId=${prop.id}`}>
+                        <Button variant="secondary" size="sm">
+                          <MessageSquare className="h-3.5 w-3.5 mr-1.5" /> Message
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

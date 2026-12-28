@@ -26,7 +26,9 @@ import {
   getConversations,
   getConversationMessages,
   sendMessage,
+  sendProposalInitialMessage,
   reportMessageAbuse,
+  type ProposalChatDraft,
 } from "@/app/actions/messages";
 import { toast } from "sonner";
 
@@ -42,6 +44,7 @@ interface ConversationItem {
   timestamp: string;
   unreadCount: number;
   role: string;
+  isDraftProposal?: boolean;
 }
 
 interface MessageItem {
@@ -62,9 +65,19 @@ interface MessageItem {
 interface MessagingWorkspaceProps {
   role: "client" | "freelancer";
   initialConversationId?: string;
+  initialProposalDraft?: ProposalChatDraft | null;
 }
 
-export function MessagingWorkspace({ role, initialConversationId }: MessagingWorkspaceProps) {
+export function MessagingWorkspace({
+  role,
+  initialConversationId,
+  initialProposalDraft,
+}: MessagingWorkspaceProps) {
+  const [proposalDraft, setProposalDraft] = React.useState<ProposalChatDraft | null>(
+    initialProposalDraft || null
+  );
+  const draftConvId = proposalDraft ? `draft-proposal-${proposalDraft.proposalId}` : null;
+
   const [conversations, setConversations] = React.useState<ConversationItem[]>([]);
   const [loadingConversations, setLoadingConversations] = React.useState(true);
   const [activeConvId, setActiveConvId] = React.useState<string | null>(null);
@@ -100,16 +113,36 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
       .then((res) => {
         if (!isMounted) return;
         if (res.data) {
-          setConversations(res.data);
-          if (res.data.length > 0) {
-            // Select requested conversation if valid, else first conversation
+          let list: ConversationItem[] = res.data;
+          let selectedId: string | null = null;
+
+          if (initialProposalDraft && !initialProposalDraft.existingConversationId) {
+            const draftKey = `draft-proposal-${initialProposalDraft.proposalId}`;
+            const draftItem: ConversationItem = {
+              id: draftKey,
+              otherUserId: initialProposalDraft.recipientUserId,
+              name: initialProposalDraft.recipientName,
+              subtitle: initialProposalDraft.recipientSubtitle,
+              avatarUrl: initialProposalDraft.recipientAvatarUrl,
+              initials: initialProposalDraft.recipientInitials,
+              projectTitle: initialProposalDraft.projectTitle,
+              lastMessage: "Start proposal conversation...",
+              timestamp: "New",
+              unreadCount: 0,
+              role: "freelancer",
+              isDraftProposal: true,
+            };
+            list = [draftItem, ...list];
+            selectedId = draftKey;
+          } else if (list.length > 0) {
             const found = initialConversationId
-              ? res.data.find((c) => c.id === initialConversationId)
+              ? list.find((c) => c.id === initialConversationId)
               : null;
-            setActiveConvId(found ? found.id : res.data[0].id);
-          } else {
-            setActiveConvId(null);
+            selectedId = found ? found.id : list[0].id;
           }
+
+          setConversations(list);
+          setActiveConvId(selectedId);
         } else if (res.error) {
           toast.error(res.error);
         }
@@ -124,11 +157,11 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
     return () => {
       isMounted = false;
     };
-  }, [initialConversationId]);
+  }, [initialConversationId, initialProposalDraft]);
 
   // 2. Fetch messages when active conversation changes
   React.useEffect(() => {
-    if (!activeConvId) {
+    if (!activeConvId || activeConvId.startsWith("draft-proposal-")) {
       setMessages([]);
       return;
     }
@@ -215,6 +248,61 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
 
     setSending(true);
     try {
+      const isDraft = Boolean(
+        proposalDraft && draftConvId && activeConvId === draftConvId
+      );
+
+      if (isDraft && proposalDraft) {
+        const res = await sendProposalInitialMessage({
+          proposalId: proposalDraft.proposalId,
+          content: textToSend || undefined,
+          fileName: currentAttachment ? currentAttachment.name : undefined,
+          fileUrl:
+            currentAttachment && currentAttachment.url && currentAttachment.url !== "#"
+              ? currentAttachment.url
+              : undefined,
+          fileSize: currentAttachment ? currentAttachment.bytes : undefined,
+        });
+
+        if (res?.error) {
+          toast.error(res.error);
+        } else if (res?.data && res.conversationId) {
+          if (res.warning) {
+            toast.warning(res.warning, { duration: 8000 });
+          }
+          const realConvId = res.conversationId;
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === activeConvId
+                ? {
+                    ...c,
+                    id: realConvId,
+                    isDraftProposal: false,
+                    lastMessage: res.data.text || `Attachment: ${currentAttachment?.name}`,
+                    timestamp: "Just now",
+                  }
+                : c
+            )
+          );
+          setProposalDraft(null);
+          setActiveConvId(realConvId);
+          setMessages([res.data]);
+          setInputMessage("");
+          setAttachedFile(null);
+          if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+          }
+          if (typeof window !== "undefined") {
+            window.history.replaceState(
+              null,
+              "",
+              `/dashboard/client/messages?conversationId=${realConvId}`
+            );
+          }
+        }
+        return;
+      }
+
       const res = await sendMessage({
         conversationId: activeConvId,
         content: textToSend || undefined,
@@ -349,8 +437,8 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
                 <p className="font-semibold text-[#1A1915]">No conversations found</p>
                 <p className="max-w-[220px] mx-auto">
                   {role === "client"
-                    ? "When you hire or invite specialists to projects, conversations will appear here."
-                    : "When clients invite you or accept your proposals, conversations will appear here."}
+                    ? "Message bidding candidates from your proposal review pages, or invite specialists directly."
+                    : "Conversations appear here once a client sends you the first message regarding a proposal, invitation, or contract."}
                 </p>
                 {role === "client" ? (
                   <Link href="/freelancers">
@@ -482,9 +570,20 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
                     Loading message history...
                   </div>
                 ) : messages.length === 0 ? (
-                  <div className="p-12 text-center text-xs text-[#7A7670] space-y-2">
+                  <div className="p-8 text-center text-xs text-[#7A7670] space-y-2 max-w-md mx-auto">
                     <MessageSquare className="h-6 w-6 text-[#A8A29E] mx-auto" />
-                    <p>No messages in this conversation yet. Send the first message below.</p>
+                    {activeConversation.isDraftProposal && proposalDraft ? (
+                      <>
+                        <p className="font-semibold text-[#1A1915]">
+                          Start conversation regarding &ldquo;{proposalDraft.projectTitle}&rdquo;
+                        </p>
+                        <p className="text-[11px] leading-relaxed">
+                          Your first message to <strong>{proposalDraft.recipientName}</strong> will automatically include the project title so they know which proposal you are messaging about.
+                        </p>
+                      </>
+                    ) : (
+                      <p>No messages in this conversation yet. Send the first message below.</p>
+                    )}
                   </div>
                 ) : (
                   messages.map((msg) => {
@@ -611,7 +710,11 @@ export function MessagingWorkspace({ role, initialConversationId }: MessagingWor
                     type="text"
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    placeholder="Type a message or milestone deliverable update..."
+                    placeholder={
+                      activeConversation.isDraftProposal && proposalDraft
+                        ? `Message ${proposalDraft.recipientName} about "${proposalDraft.projectTitle}"...`
+                        : "Type a message or milestone deliverable update..."
+                    }
                     className="flex-1 text-xs px-3 py-2 bg-[#F7F6F3] border border-[#E5E3DC] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1B3A6B]"
                   />
 

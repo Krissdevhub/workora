@@ -1,12 +1,18 @@
 import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { MessagingWorkspace } from "@/components/dashboard/MessagingWorkspace";
+import { resolveProposalChatContext } from "@/app/actions/messages";
 
 export const metadata = {
   title: "Client Messages | Workora",
 };
 
-export default async function ClientMessagesPage() {
+interface ClientMessagesPageProps {
+  searchParams: Promise<{ proposalId?: string; conversationId?: string }>;
+}
+
+export default async function ClientMessagesPage({ searchParams }: ClientMessagesPageProps) {
+  const { proposalId, conversationId } = await searchParams;
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 
@@ -29,6 +35,26 @@ export default async function ClientMessagesPage() {
     redirect("/dashboard/freelancer/messages");
   }
 
-  return <MessagingWorkspace role="client" />;
+  let resolvedConversationId = conversationId;
+  let initialProposalDraft = null;
+
+  if (proposalId) {
+    const ctxRes = await resolveProposalChatContext(proposalId);
+    if (ctxRes.data) {
+      if (ctxRes.data.existingConversationId) {
+        resolvedConversationId = ctxRes.data.existingConversationId;
+      } else {
+        initialProposalDraft = ctxRes.data;
+      }
+    }
+  }
+
+  return (
+    <MessagingWorkspace
+      role="client"
+      initialConversationId={resolvedConversationId}
+      initialProposalDraft={initialProposalDraft}
+    />
+  );
 }
 

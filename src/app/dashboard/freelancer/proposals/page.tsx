@@ -88,6 +88,30 @@ export default async function FreelancerProposalsPage() {
     : { data: [] };
 
   const proposalsList = proposals || [];
+
+  // Map project_id -> conversationId ONLY when the client has already sent at least 1 message
+  const clientInitiatedConvByProject = new Map<string, string>();
+  const { data: userConvs = [] } = await adminClient
+    .from("conversations")
+    .select("id, project_id")
+    .or(`participant_1.eq.${user.id},participant_2.eq.${user.id}`);
+
+  if (userConvs && userConvs.length > 0) {
+    const convIds = userConvs.map((c: any) => c.id);
+    const { data: clientMsgs = [] } = await adminClient
+      .from("messages")
+      .select("conversation_id")
+      .in("conversation_id", convIds)
+      .neq("sender_id", user.id);
+
+    const initiatedConvIdSet = new Set((clientMsgs || []).map((m: any) => m.conversation_id));
+    for (const c of userConvs) {
+      if (c.project_id && initiatedConvIdSet.has(c.id)) {
+        clientInitiatedConvByProject.set(c.project_id, c.id);
+      }
+    }
+  }
+
   const totalCount = proposalsList.length;
   const activeCount = proposalsList.filter((p: any) =>
     ["pending", "submitted", "under_review", "shortlisted"].includes(p.status)
@@ -254,11 +278,24 @@ export default async function FreelancerProposalsPage() {
                         projectTitle={project.title || "Project"}
                       />
                     )}
-                    <Link href="/dashboard/freelancer/messages">
-                      <Button variant="secondary" size="sm">
-                        <MessageSquare className="h-3.5 w-3.5 mr-1" /> Messages
-                      </Button>
-                    </Link>
+                    {clientInitiatedConvByProject.has(item.project_id) ? (
+                      <Link
+                        href={`/dashboard/freelancer/messages?conversationId=${clientInitiatedConvByProject.get(
+                          item.project_id
+                        )}`}
+                      >
+                        <Button variant="secondary" size="sm">
+                          <MessageSquare className="h-3.5 w-3.5 mr-1" /> Messages
+                        </Button>
+                      </Link>
+                    ) : (
+                      <span
+                        title="Clients must send the first message before you can chat"
+                        className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FAF9F5] border border-[#E5E3DC] text-[#7A7670]"
+                      >
+                        <Clock className="h-3 w-3 mr-1" /> Awaiting client message
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
