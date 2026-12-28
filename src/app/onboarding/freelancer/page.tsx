@@ -454,7 +454,7 @@ export default function FreelancerOnboardingWizard() {
         if (res?.error) {
           toast.error(res.error);
         } else {
-          toast.success("Profile submitted for Super Admin review!");
+          toast.success("Profile submitted! We are reviewing your details and will notify you soon.");
           window.location.href = "/pending-review";
         }
       } catch (e: any) {
@@ -1345,7 +1345,7 @@ export default function FreelancerOnboardingWizard() {
                   Identity Verification *
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Required: Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) for Super Admin KYC review and account activation.
+                  Required: Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) so we can verify quality and fairness for everyone on Workora.
                 </p>
               </div>
 

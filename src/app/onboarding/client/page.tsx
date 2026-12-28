@@ -286,7 +286,7 @@ export default function ClientOnboardingWizard() {
         if (res?.error) {
           toast.error(res.error);
         } else {
-          toast.success("Profile submitted for Super Admin review!");
+          toast.success("Profile submitted! We are reviewing your details and will notify you soon.");
           // Use hard redirect to bypass client router cache and guarantee fresh session
           window.location.href = "/pending-review";
         }
@@ -759,7 +759,7 @@ export default function ClientOnboardingWizard() {
                   Business Verification Document *
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Required: Attach your company incorporation certificate, GST/VAT tax document, or corporate identity proof for Super Admin review.
+                  Required: Attach your company incorporation certificate, GST/VAT tax document, or corporate identity proof so we can verify quality and fairness.
                 </p>
               </div>
 
@@ -852,13 +852,13 @@ export default function ClientOnboardingWizard() {
                 </div>
                 <ul className="space-y-1.5 text-[11px] text-blue-800 leading-relaxed list-disc list-inside">
                   <li>
-                    <strong>Where it goes:</strong> Documents are securely queued for manual compliance review in the Workora Trust &amp; Safety operations console.
+                    <strong>Where it goes:</strong> Documents are securely reviewed by the Workora Trust &amp; Quality team.
                   </li>
                   <li>
-                    <strong>Review Time:</strong> Approvals are processed within 24–48 hours to grant your company the verified blue shield badge.
+                    <strong>Quality &amp; Fairness:</strong> We review every profile before activation so clients and freelancers receive equal opportunity and high marketplace quality.
                   </li>
                   <li>
-                    <strong>No Waiting:</strong> Your client workspace and project posting capabilities are <strong>immediately unlocked</strong> upon completing this wizard. You do NOT have to wait for document approval to hire!
+                    <strong>Notification:</strong> Once approved, your workspace unlocks automatically and we notify you via email.
                   </li>
                 </ul>
               </div>
@@ -874,7 +874,7 @@ export default function ClientOnboardingWizard() {
                   Review &amp; Submit for Verification
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Confirm your company details. Your profile will be reviewed by our Super Admin team before your workspace is activated.
+                  Confirm your company details. We will review your profile to uphold marketplace quality and inform you by email once activated.
                 </p>
               </div>
 

@@ -99,7 +99,7 @@ export async function sendAccountVerificationDecisionEmail(
           </div>
           <div style="padding: 28px; line-height: 1.6; font-size: 14px;">
             <p style="margin: 0 0 14px;">Hi <strong>${safeName}</strong>,</p>
-            <p style="margin: 0 0 14px;">Great news! A Workora Super Administrator has reviewed and <strong>approved</strong> your ${safeRole} onboarding profile.</p>
+            <p style="margin: 0 0 14px;">Great news! Our Workora Trust &amp; Quality team has reviewed and <strong>approved</strong> your ${safeRole} profile.</p>
             <p style="margin: 0 0 20px;">Your workspace is now fully unlocked — you can sign in anytime to manage your projects, proposals, contracts, and wallet.</p>
             ${
               safeNotes
@@ -126,7 +126,7 @@ export async function sendAccountVerificationDecisionEmail(
           </div>
           <div style="padding: 28px; line-height: 1.6; font-size: 14px;">
             <p style="margin: 0 0 14px;">Hi <strong>${safeName}</strong>,</p>
-            <p style="margin: 0 0 14px;">Our Super Admin review team could not approve your ${safeRole} verification request at this time.</p>
+            <p style="margin: 0 0 14px;">Our Workora Trust &amp; Quality team could not approve your ${safeRole} verification request at this time.</p>
             ${
               safeNotes
                 ? `<div style="background-color: #FEF2F2; border-left: 3px solid #DC2626; padding: 12px 14px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #7F1D1D;"><strong>Reason / Reviewer Note:</strong> ${safeNotes}</div>`
@@ -139,7 +139,7 @@ export async function sendAccountVerificationDecisionEmail(
     `;
 
   const text = isApproved
-    ? `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} profile has been approved and activated by Super Admin.\n\nOpen your dashboard: ${actionUrl}${params.notes ? `\n\nReviewer Note: ${params.notes}` : ""}`
+    ? `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} profile has been reviewed and approved. Your workspace is now active.\n\nOpen your dashboard: ${actionUrl}${params.notes ? `\n\nReviewer Note: ${params.notes}` : ""}`
     : `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} verification request was not approved.${params.notes ? `\n\nReason: ${params.notes}` : ""}\n\nPlease contact compliance@workora.com for assistance.`;
 
   try {

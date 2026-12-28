@@ -6,7 +6,7 @@ import { PendingReviewActions } from "./PendingReviewActions";
 
 export const metadata = {
   title: "Thank You — Profile Under Review | Workora",
-  description: "Your Workora profile has been submitted for Super Admin review and verification.",
+  description: "Your Workora profile has been submitted for quality and verification review.",
 };
 
 export const dynamic = "force-dynamic";
@@ -110,7 +110,7 @@ export default async function PendingReviewPage() {
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
-                Pending Super Admin Review
+                Profile Under Review
               </span>
             )}
           </div>
@@ -128,10 +128,10 @@ export default async function PendingReviewPage() {
               {isSuspended ? (
                 "Your account is currently restricted and cannot access the Workora workspace. Please reach out to compliance@workora.com for assistance."
               ) : isRejected ? (
-                "Our Super Admin compliance team was unable to approve your verification request at this time. Please contact compliance@workora.com for next steps."
+                "Our Trust & Quality team was unable to approve your verification request at this time. Please contact compliance@workora.com for next steps."
               ) : (
                 <>
-                  Thank you, <strong className="text-[#1A1915]">{displayName}</strong>. Your onboarding details have been received and queued for Super Admin review. We will review your profile and connect with you shortly once your workspace is activated.
+                  Thank you, <strong className="text-[#1A1915]">{displayName}</strong>. We have received your profile and verification details. We are reviewing your profile and will inform you shortly once your workspace is activated.
                 </>
               )}
             </p>
@@ -155,7 +155,7 @@ export default async function PendingReviewPage() {
                   ? "Restricted"
                   : isRejected
                   ? "Rejected"
-                  : "Submitted to Super Admin Queue"}
+                  : "Under Quality & Verification Review"}
               </span>
             </div>
           </div>
@@ -164,7 +164,7 @@ export default async function PendingReviewPage() {
             <div className="flex items-start gap-2.5 text-left p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900">
               <Mail className="h-4 w-4 text-[#1B3A6B] shrink-0 mt-0.5" />
               <span>
-                Marketplace access, project posting, and bidding remain locked until a Workora Super Administrator reviews and approves your profile. Once approved, we will notify you via email at <strong className="font-mono">{user.email}</strong>.
+                We carefully review every profile to maintain marketplace quality and ensure equal, fair opportunity for everyone on Workora. Once approved, we will inform you via email at <strong className="font-mono">{user.email}</strong>.
               </span>
             </div>
           )}
