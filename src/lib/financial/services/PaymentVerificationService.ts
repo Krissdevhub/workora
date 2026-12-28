@@ -14,6 +14,12 @@ import {
 } from "../commission";
 import { SupportedCurrency, DEFAULT_CURRENCY, PaymentOrderRecord } from "../types";
 import { toMinorUnits } from "../currency";
+import {
+  findDuplicateUtrOrder,
+  findPaymentOrderByReference,
+  listPaymentOrderRecords,
+  updatePaymentOrderRecord,
+} from "../paymentOrdersStore";
 
 export interface SubmitPaymentVerificationInput {
   orderReference: string;
@@ -45,26 +51,15 @@ export class PaymentVerificationService {
     }
 
     // 1. DUPLICATE UTR PREVENTION
-    // Check if this UTR has already been submitted on any payment order (except rejected ones)
-    try {
-      const { data: duplicateOrder } = await adminClient
-        .from("payment_orders")
-        .select("id, order_reference, status, utr_number")
-        .eq("utr_number", cleanUtr)
-        .neq("status", "rejected")
-        .neq("order_reference", input.orderReference)
-        .maybeSingle();
-
-      if (duplicateOrder) {
-        throw new Error(
-          `Duplicate UTR detected. The reference '${cleanUtr}' has already been submitted for payment order ${duplicateOrder.order_reference}. Replay submissions are strictly blocked.`
-        );
-      }
-    } catch (err: any) {
-      if (err.message && err.message.includes("Duplicate UTR detected")) {
-        throw err;
-      }
-      // If table doesn't have utr_number yet, check transactions metadata
+    const duplicateOrder = await findDuplicateUtrOrder(
+      adminClient,
+      cleanUtr,
+      input.orderReference
+    );
+    if (duplicateOrder) {
+      throw new Error(
+        `Duplicate UTR detected. The reference '${cleanUtr}' has already been submitted for payment order ${duplicateOrder.order_reference}. Replay submissions are strictly blocked.`
+      );
     }
 
     // Check transactions table for duplicate reference
@@ -87,14 +82,13 @@ export class PaymentVerificationService {
     }
 
     // 2. Fetch the target payment order
-    const { data: order, error: orderErr } = await adminClient
-      .from("payment_orders")
-      .select("*")
-      .eq("order_reference", input.orderReference)
-      .eq("user_id", input.userId)
-      .maybeSingle();
+    const order = await findPaymentOrderByReference(
+      adminClient,
+      input.orderReference,
+      input.userId
+    );
 
-    if (orderErr || !order) {
+    if (!order) {
       throw new Error(`Payment request '${input.orderReference}' not found.`);
     }
 
@@ -119,27 +113,7 @@ export class PaymentVerificationService {
       updated_at: new Date().toISOString(),
     };
 
-    const { error: updateErr } = await adminClient
-      .from("payment_orders")
-      .update(updatePayload)
-      .eq("id", order.id);
-
-    if (updateErr) {
-      console.warn("Could not update payment_orders:", updateErr.message);
-    }
-
-    // Also update transaction status if exists
-    try {
-      await adminClient
-        .from("transactions")
-        .update({
-          status: "pending_verification",
-          metadata: { ...existingMeta, utr_number: cleanUtr },
-        })
-        .eq("reference_id", input.orderReference);
-    } catch {
-      // ignore
-    }
+    await updatePaymentOrderRecord(adminClient, order, updatePayload);
 
     return {
       success: true,
@@ -163,13 +137,9 @@ export class PaymentVerificationService {
     }
 
     // 1. Fetch target order
-    const { data: order, error: orderErr } = await adminClient
-      .from("payment_orders")
-      .select("*")
-      .eq("order_reference", input.orderReference)
-      .maybeSingle();
+    const order = await findPaymentOrderByReference(adminClient, input.orderReference);
 
-    if (orderErr || !order) {
+    if (!order) {
       throw new Error(`Payment order '${input.orderReference}' not found.`);
     }
 
@@ -182,28 +152,13 @@ export class PaymentVerificationService {
 
     // 2. Handle Rejection
     if (input.action === "reject") {
-      await adminClient
-        .from("payment_orders")
-        .update({
-          status: "rejected",
-          rejection_reason: input.adminNotes,
-          verified_by: input.adminId,
-          verified_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", order.id);
-
-      try {
-        await adminClient
-          .from("transactions")
-          .update({
-            status: "failed",
-            description: `Payment rejected by admin audit: ${input.adminNotes}`,
-          })
-          .eq("reference_id", input.orderReference);
-      } catch {
-        // ignore
-      }
+      await updatePaymentOrderRecord(adminClient, order, {
+        status: "rejected",
+        rejection_reason: input.adminNotes,
+        verified_by: input.adminId,
+        verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
 
       return {
         success: true,
@@ -294,20 +249,17 @@ export class PaymentVerificationService {
     });
 
     // 7. Update payment order status to verified / paid
-    await adminClient
-      .from("payment_orders")
-      .update({
-        status: "verified",
-        fee_amount: feeAmount,
-        fee_minor: feeMinor,
-        net_amount: netCreditAmount,
-        net_minor: netCreditMinor,
-        verified_by: input.adminId,
-        verified_at: new Date().toISOString(),
-        verification_notes: input.adminNotes,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", order.id);
+    await updatePaymentOrderRecord(adminClient, order, {
+      status: "verified",
+      fee_amount: feeAmount,
+      fee_minor: feeMinor,
+      net_amount: netCreditAmount,
+      net_minor: netCreditMinor,
+      verified_by: input.adminId,
+      verified_at: new Date().toISOString(),
+      verification_notes: input.adminNotes,
+      updated_at: new Date().toISOString(),
+    });
 
     return {
       success: true,
@@ -330,11 +282,7 @@ export class PaymentVerificationService {
   public static async refundDeposit(orderReference: string, reason: string, adminId: string) {
     const adminClient = (await createAdminClient()) as any;
 
-    const { data: order } = await adminClient
-      .from("payment_orders")
-      .select("*")
-      .eq("order_reference", orderReference)
-      .maybeSingle();
+    const order = await findPaymentOrderByReference(adminClient, orderReference);
 
     if (!order) throw new Error(`Payment order '${orderReference}' not found.`);
     if (order.status !== "verified" && order.status !== "paid") {
@@ -429,14 +377,11 @@ export class PaymentVerificationService {
     });
 
     // Update order status
-    await adminClient
-      .from("payment_orders")
-      .update({
-        status: "refunded",
-        rejection_reason: `Refunded by admin: ${reason}`,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", order.id);
+    await updatePaymentOrderRecord(adminClient, order, {
+      status: "refunded",
+      rejection_reason: `Refunded by admin: ${reason}`,
+      updated_at: new Date().toISOString(),
+    });
 
     return {
       success: true,
@@ -457,26 +402,12 @@ export class PaymentVerificationService {
     offset?: number;
   } = {}) {
     const adminClient = (await createAdminClient()) as any;
-    const limit = filters.limit || 50;
-    const offset = filters.offset || 0;
-
-    let query = adminClient
-      .from("payment_orders")
-      .select("*, user:users(id, email, role)", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
-
-    if (filters.status && filters.status !== "all") {
-      query = query.eq("status", filters.status);
-    }
-
-    const { data: orders = [], count, error } = await query;
-    if (error) {
-      console.warn("Could not query payment_orders:", error.message);
-      return { orders: [], count: 0 };
-    }
-
-    return { orders: orders || [], count: count || 0 };
+    return listPaymentOrderRecords(adminClient, {
+      status: filters.status,
+      limit: filters.limit,
+      offset: filters.offset,
+      includeUser: true,
+    });
   }
 }
 

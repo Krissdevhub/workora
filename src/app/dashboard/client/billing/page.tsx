@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
+import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
 import { parseHiringMetadata } from "@/lib/client-utils";
 import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
 import { ClientWalletCard } from "./ClientWalletCard";
@@ -50,15 +51,12 @@ export default async function ClientBillingPage() {
   );
 
   // Query completed milestone_funding transactions for this client so submitted/revision milestones remain tracked as funded
-  const { data: fundingTxs = [] } = await adminClient
-    .from("transactions")
-    .select("milestone_id")
-    .eq("from_user_id", user.id)
-    .eq("type", "milestone_funding")
-    .eq("status", "completed");
+  const fundingTxs = await fetchCompletedMilestoneFundingTxs(adminClient, {
+    fromUserId: user.id,
+  });
 
   const fundedMilestoneIds = new Set<string>(
-    (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean)
+    (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean) as string[]
   );
 
   let activeEscrowAmount = 0;
@@ -73,8 +71,8 @@ export default async function ClientBillingPage() {
     }
   });
 
-  // 2. Fetch recent transactions for this user
-  const { data: recentTransactions } = await adminClient
+  // 2. Fetch recent transactions for this user (exclude staging payment_order rows shown in Top-Up queue)
+  const { data: rawRecentTransactions } = await adminClient
     .from("transactions")
     .select(`
       id,
@@ -84,6 +82,7 @@ export default async function ClientBillingPage() {
       amount,
       currency,
       description,
+      metadata,
       created_at,
       contract_id,
       contracts (
@@ -92,7 +91,11 @@ export default async function ClientBillingPage() {
     `)
     .eq("from_user_id", user.id)
     .order("created_at", { ascending: false })
-    .limit(6);
+    .limit(15);
+
+  const recentTransactions = (rawRecentTransactions || [])
+    .filter((t: any) => t.metadata?.record_kind !== "payment_order")
+    .slice(0, 6);
 
   // 3. Fetch client wallet data
   const walletRes = await getClientWalletData();

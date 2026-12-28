@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
+import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
 import ClientMilestonesList from "./ClientMilestonesList";
 import { ListTodo } from "lucide-react";
 
@@ -40,7 +41,7 @@ export default async function ClientMilestonesPage({
 
   let milestones: any[] = [];
   if (contractIds.length > 0) {
-    const [milestonesRes, fundingTxsRes] = await Promise.all([
+    const [milestonesRes, fundingTxs] = await Promise.all([
       adminClient
         .from("milestones")
         .select(`
@@ -73,17 +74,12 @@ export default async function ClientMilestonesPage({
         `)
         .in("contract_id", contractIds)
         .order("created_at", { ascending: false }),
-      adminClient
-        .from("transactions")
-        .select("milestone_id")
-        .eq("from_user_id", user.id)
-        .eq("type", "milestone_funding")
-        .eq("status", "completed"),
+      fetchCompletedMilestoneFundingTxs(adminClient, { fromUserId: user.id }),
     ]);
 
     const { data: milestonesData, error } = milestonesRes;
     const fundedSet = new Set<string>(
-      (fundingTxsRes.data || []).map((t: any) => t.milestone_id).filter(Boolean)
+      (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean) as string[]
     );
 
     if (error) {

@@ -77,32 +77,66 @@ export async function executeLedgerTransaction(
     input.referenceId ||
     `TX-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
 
-  // 4. Create primary transaction record in transactions table
-  const { data: txRecord, error: txErr } = await adminClient
+  const LEDGER_ENUM_FALLBACK: Record<string, string> = {
+    deposit: "adjustment",
+    wallet_deposit: "adjustment",
+    milestone_funding: "project_payment",
+    milestone_settlement: "freelancer_earning",
+    commission: "commission",
+    refund: "refund",
+    withdrawal: "withdrawal",
+    reversal: "reversal",
+    adjustment: "adjustment",
+  };
+
+  const baseTxPayload = {
+    reference_id: refId,
+    status: "completed",
+    amount: totalDebits,
+    currency,
+    description: input.description,
+    from_user_id: input.fromUserId || null,
+    to_user_id: input.toUserId || null,
+    contract_id: input.contractId || null,
+    milestone_id: input.milestoneId || null,
+    metadata: {
+      ...(input.metadata || {}),
+      ledger_type: input.type,
+      idempotency_key: input.idempotencyKey || null,
+      total_debits_minor: totalDebitsMinor,
+      total_credits_minor: totalCreditsMinor,
+      double_entry_balanced: true,
+      entries_count: input.entries.length,
+      executed_at: new Date().toISOString(),
+    },
+  };
+
+  // 4. Create primary transaction record in transactions table (enum-safe on live Postgres)
+  let { data: txRecord, error: txErr } = await adminClient
     .from("transactions")
     .insert({
-      reference_id: refId,
+      ...baseTxPayload,
       type: input.type,
-      status: "completed",
-      amount: totalDebits,
-      currency,
-      description: input.description,
-      from_user_id: input.fromUserId || null,
-      to_user_id: input.toUserId || null,
-      contract_id: input.contractId || null,
-      milestone_id: input.milestoneId || null,
-      metadata: {
-        ...(input.metadata || {}),
-        idempotency_key: input.idempotencyKey || null,
-        total_debits_minor: totalDebitsMinor,
-        total_credits_minor: totalCreditsMinor,
-        double_entry_balanced: true,
-        entries_count: input.entries.length,
-        executed_at: new Date().toISOString(),
-      },
     })
     .select()
     .single();
+
+  if (
+    txErr &&
+    (txErr.code === "22P02" || String(txErr.message || "").includes("invalid input value for enum"))
+  ) {
+    const mappedType = LEDGER_ENUM_FALLBACK[input.type] || "adjustment";
+    const retry = await adminClient
+      .from("transactions")
+      .insert({
+        ...baseTxPayload,
+        type: mappedType,
+      })
+      .select()
+      .single();
+    txRecord = retry.data;
+    txErr = retry.error;
+  }
 
   if (txErr || !txRecord) {
     throw new Error(`Failed to record ledger transaction: ${txErr?.message || "Unknown error"}`);

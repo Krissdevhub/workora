@@ -11,6 +11,8 @@ import {
   syncWalletBalances,
   executeLedgerTransaction,
   getConfiguredDepositFeePercentage,
+  listPaymentOrderRecords,
+  fetchCompletedMilestoneFundingTxs,
   razorpayProvider,
   SupportedCurrency,
   DEFAULT_CURRENCY,
@@ -128,12 +130,16 @@ export async function getClientWalletData() {
   const currency = (clProfile?.hiring_requirements?.currency_preference || DEFAULT_CURRENCY) as SupportedCurrency;
   const wallet = await getOrCreateWallet(user.id, "client", currency);
 
-  // Fetch transactions
-  const { data: transactions = [] } = await adminClient
+  // Fetch transactions (exclude unverified/staging payment_order records which belong in depositOrders)
+  const { data: rawTransactions = [] } = await adminClient
     .from("transactions")
     .select("*")
     .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
     .order("created_at", { ascending: false });
+
+  const transactions = (rawTransactions || []).filter(
+    (t: any) => t.metadata?.record_kind !== "payment_order"
+  );
 
   // Fetch active contracts and reserved escrow
   let activeEscrow = 0;
@@ -154,17 +160,15 @@ export async function getClientWalletData() {
     });
   }
 
-  // Fetch recent top-up payment orders
+  // Fetch recent top-up payment orders (supports payment_orders table or live fallback)
   let depositOrders: any[] = [];
   try {
-    const { data: dOrders } = await adminClient
-      .from("payment_orders")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("order_type", "wallet_deposit")
-      .order("created_at", { ascending: false })
-      .limit(10);
-    depositOrders = dOrders || [];
+    const orderRes = await listPaymentOrderRecords(adminClient, {
+      userId: user.id,
+      orderType: "wallet_deposit",
+      limit: 10,
+    });
+    depositOrders = orderRes.orders || [];
   } catch {
     // ignore
   }
@@ -303,6 +307,7 @@ export async function submitUtrVerification(input: {
     });
 
     revalidatePath("/dashboard/client/billing");
+    revalidatePath("/super-admin/finance");
     return { error: null, data: res };
   } catch (err: any) {
     return { error: err.message || "Failed to submit UTR verification." };
@@ -367,13 +372,10 @@ export async function fundMilestoneFromWallet(milestoneId: string) {
   }
 
   // Idempotency guard: prevent funding an already-funded milestone
-  const { data: existingFunding } = await adminClient
-    .from("transactions")
-    .select("id, reference_id")
-    .eq("milestone_id", milestoneId)
-    .eq("type", "milestone_funding")
-    .eq("status", "completed")
-    .maybeSingle();
+  const existingFundingTxs = await fetchCompletedMilestoneFundingTxs(adminClient, {
+    milestoneId,
+  });
+  const existingFunding = existingFundingTxs[0];
 
   if (existingFunding) {
     return { error: `Milestone is already funded in escrow (${existingFunding.reference_id}).` };

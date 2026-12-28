@@ -917,17 +917,21 @@ export async function approveMilestone(milestoneId: string) {
   }
 
   // Ensure milestone has been funded into escrow from Client Wallet before release
+  const {
+    calculatePlatformCommission,
+    executeLedgerTransaction,
+    syncWalletBalances,
+    getOrCreateWallet,
+    fetchCompletedMilestoneFundingTxs,
+    DEFAULT_CURRENCY,
+  } = await import("@/lib/financial");
+
   let isEscrowFunded = milestone.status === "funded";
   if (!isEscrowFunded) {
-    const { data: fundingTx } = await adminClient
-      .from("transactions")
-      .select("id")
-      .eq("milestone_id", milestoneId)
-      .eq("type", "milestone_funding")
-      .eq("status", "completed")
-      .maybeSingle();
-
-    isEscrowFunded = Boolean(fundingTx?.id);
+    const fundingTxs = await fetchCompletedMilestoneFundingTxs(adminClient, {
+      milestoneId,
+    });
+    isEscrowFunded = fundingTxs.length > 0;
   }
 
   if (!isEscrowFunded) {
@@ -949,13 +953,6 @@ export async function approveMilestone(milestoneId: string) {
   if (updateErr) throw new Error(updateErr.message);
 
   // 3. Double-entry Financial Settlement (5% Workora commission, 95% Freelancer Net Take-Home)
-  const {
-    calculatePlatformCommission,
-    executeLedgerTransaction,
-    syncWalletBalances,
-    getOrCreateWallet,
-    DEFAULT_CURRENCY,
-  } = await import("@/lib/financial");
 
   const currency = (milestone.currency || DEFAULT_CURRENCY) as import("@/lib/financial").SupportedCurrency;
   const commission = calculatePlatformCommission(Number(milestone.amount), currency);

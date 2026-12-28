@@ -105,6 +105,17 @@ const db = {
 };
 
 let currentAuthUser = null;
+let simulateLiveUnmigratedFinancialSchema = false;
+
+const LIVE_PG_TX_TYPE_ENUM = new Set([
+  "project_payment",
+  "commission",
+  "freelancer_earning",
+  "refund",
+  "withdrawal",
+  "adjustment",
+  "reversal",
+]);
 
 function resolveRelations(table, row) {
   const copy = { ...row };
@@ -238,11 +249,37 @@ class QueryBuilder {
   }
 
   _execute() {
+    if (
+      simulateLiveUnmigratedFinancialSchema &&
+      (this.table === "payment_orders" || this.table === "wallets")
+    ) {
+      return {
+        data: null,
+        count: null,
+        error: {
+          code: "PGRST205",
+          message: `Could not find the table 'public.${this.table}' in the schema cache`,
+        },
+      };
+    }
     if (!db[this.table]) db[this.table] = [];
     const rows = db[this.table];
 
     if (this.op === "insert") {
       const items = Array.isArray(this.payload) ? this.payload : [this.payload];
+      if (simulateLiveUnmigratedFinancialSchema && this.table === "transactions") {
+        for (const item of items) {
+          if (!LIVE_PG_TX_TYPE_ENUM.has(item.type)) {
+            return {
+              data: null,
+              error: {
+                code: "22P02",
+                message: `invalid input value for enum transaction_type: "${item.type}"`,
+              },
+            };
+          }
+        }
+      }
       const inserted = items.map((item) => {
         // Enforce unique utr_number in payment_orders
         if (this.table === "payment_orders" && item.utr_number) {
@@ -1484,6 +1521,105 @@ async function runSuite() {
       db.proposals.find((p) => p.id === covProp.id).status,
       "awarded"
     );
+  });
+
+  await test("21. Manual UPI deposit order, UTR submission, Super Admin approval, and wallet balance work even when payment_orders/wallets return PGRST205", async () => {
+    const fallbackClientUser = {
+      id: "cli-fb-user-1",
+      email: "client.fallback@workora.test",
+      user_metadata: { full_name: "Fallback Client" },
+    };
+    const fallbackClientProfile = {
+      id: "cp-fb-1",
+      user_id: fallbackClientUser.id,
+      full_name: "Fallback Client",
+      company_name: "Fallback Labs",
+      hiring_requirements: JSON.stringify({ currency_preference: "INR" }),
+      total_spent: 0,
+      created_at: new Date().toISOString(),
+    };
+    db.users.push({
+      ...fallbackClientUser,
+      role: "client",
+      profile_status: "active",
+      onboarding_completed: true,
+      is_active: true,
+    });
+    db.client_profiles.push(fallbackClientProfile);
+
+    try {
+      simulateLiveUnmigratedFinancialSchema = true;
+      currentAuthUser = fallbackClientUser;
+
+      // 1. Create ₹5,000 manual UPI top-up order while payment_orders & wallets are PGRST205
+      const ordRes = await paymentsActions.createPaymentOrder({
+        amount: 5000,
+        orderType: "wallet_deposit",
+        currency: "INR",
+        provider: "manual_upi",
+      });
+      assert.strictEqual(ordRes.error, null, ordRes.error || "Order creation should succeed via fallback");
+      const orderRef = ordRes.data.orderReference;
+      assert(orderRef && orderRef.startsWith("ORD-"));
+
+      // 2. Submit UTR verification -> must find the order (no "Payment request not found")
+      const utrRes = await paymentsActions.submitUtrVerification({
+        orderReference: orderRef,
+        utrNumber: "998877665544",
+        clientNotes: "Test UTR verification",
+      });
+      assert.strictEqual(utrRes.error, null, utrRes.error || "UTR submit should succeed");
+      assert.strictEqual(utrRes.data.status, "pending_verification");
+
+      // 3. Client billing sees the order in depositOrders and 0 available balance prior to audit
+      const beforeWallet = await paymentsActions.getClientWalletData();
+      assert.strictEqual(beforeWallet.error, null);
+      assert.strictEqual(beforeWallet.data.availableBalance, 0);
+      assert(
+        beforeWallet.data.depositOrders.some(
+          (o) => o.order_reference === orderRef && o.status === "pending_verification"
+        )
+      );
+
+      // 4. Duplicate UTR on a second order must still be blocked in fallback mode
+      const ord2 = await paymentsActions.createPaymentOrder({
+        amount: 1000,
+        orderType: "wallet_deposit",
+        currency: "INR",
+        provider: "manual_upi",
+      });
+      const dupUtr = await paymentsActions.submitUtrVerification({
+        orderReference: ord2.data.orderReference,
+        utrNumber: "998877665544",
+      });
+      assert(dupUtr.error && dupUtr.error.includes("Duplicate UTR detected"));
+
+      // 5. Super Admin Finance queue lists the pending order with user email
+      const queueRes = await financial.PaymentVerificationService.getPaymentRequests({ limit: 20 });
+      const queuedOrder = queueRes.orders.find((o) => o.order_reference === orderRef);
+      assert(queuedOrder, "Super Admin queue must list fallback payment order");
+      assert.strictEqual(queuedOrder.utr_number, "998877665544");
+      assert.strictEqual(queuedOrder.user.email, fallbackClientUser.email);
+
+      // 6. Super Admin approves -> double-entry deposit credits 95% (₹4,750) via live transaction_type enum
+      const approveRes = await financial.PaymentVerificationService.reviewPayment({
+        orderReference: orderRef,
+        action: "approve",
+        adminNotes: "Verified test UTR in Super Admin",
+        adminId: adminUser.id,
+      });
+      assert.strictEqual(approveRes.success, true);
+      assert.strictEqual(approveRes.walletCredit, 4750);
+      assert.strictEqual(approveRes.platformFee, 250);
+
+      // 7. Client Wallet now shows ₹4,750 available balance
+      currentAuthUser = fallbackClientUser;
+      const afterWallet = await paymentsActions.getClientWalletData();
+      assert.strictEqual(afterWallet.data.availableBalance, 4750);
+      assert.strictEqual(afterWallet.data.totalDeposited, 5000);
+    } finally {
+      simulateLiveUnmigratedFinancialSchema = false;
+    }
   });
 
   console.log("\n======================================================================");

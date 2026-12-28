@@ -10,6 +10,7 @@ import {
   DEFAULT_CURRENCY,
 } from "./types";
 import { executeLedgerTransaction } from "./ledger";
+import { fetchCompletedMilestoneFundingTxs } from "./paymentOrdersStore";
 
 /**
  * Retrieves or initializes an active wallet for a user
@@ -87,7 +88,12 @@ export async function getOrCreateWallet(
       .eq("status", "completed");
 
     const depositTxs = (clientTxs || []).filter(
-      (t: any) => t.type === "wallet_deposit" || t.type === "deposit"
+      (t: any) =>
+        t.metadata?.record_kind !== "payment_order" &&
+        (t.type === "wallet_deposit" ||
+          t.type === "deposit" ||
+          t.metadata?.ledger_type === "deposit" ||
+          t.metadata?.ledger_type === "wallet_deposit")
     );
     deposited = depositTxs.reduce(
       (sum: number, t: any) => sum + Number(t.metadata?.gross_amount ?? t.amount ?? 0),
@@ -115,17 +121,12 @@ export async function getOrCreateWallet(
       .maybeSingle();
 
     if (clProfile?.id) {
-      const [{ data: contracts = [] }, { data: fundingTxs = [] }] = await Promise.all([
+      const [{ data: contracts = [] }, fundingTxs] = await Promise.all([
         adminClient
           .from("contracts")
           .select("id, status, milestones(id, amount, status)")
           .eq("client_id", clProfile.id),
-        adminClient
-          .from("transactions")
-          .select("milestone_id")
-          .eq("from_user_id", userId)
-          .eq("type", "milestone_funding")
-          .eq("status", "completed"),
+        fetchCompletedMilestoneFundingTxs(adminClient, { fromUserId: userId }),
       ]);
 
       const fundedIds = new Set<string>(

@@ -12,6 +12,12 @@ import { toMinorUnits } from "../currency";
 import { executeLedgerTransaction } from "../ledger";
 import { syncWalletBalances, getOrCreateWallet } from "../wallet";
 import { calculateDepositFee, getConfiguredDepositFeePercentage } from "../commission";
+import {
+  findPaymentOrderByIdempotencyKey,
+  findPaymentOrderByReference,
+  insertPaymentOrderRecord,
+  updatePaymentOrderRecord,
+} from "../paymentOrdersStore";
 
 export interface CreatePaymentOrderInput {
   userId: string;
@@ -55,27 +61,21 @@ export class PaymentOrderService {
 
     // 2. Check idempotency if key provided
     if (input.idempotencyKey) {
-      try {
-        const { data: existing } = await adminClient
-          .from("payment_orders")
-          .select("*")
-          .eq("idempotency_key", input.idempotencyKey)
-          .maybeSingle();
-
-        if (existing) {
-          return {
-            orderReference: existing.order_reference,
-            providerOrderId: existing.provider_order_id,
-            amount: Number(existing.amount),
-            feeAmount: Number(existing.fee_amount || 0),
-            netAmount: Number(existing.net_amount || existing.amount),
-            currency: existing.currency,
-            status: existing.status,
-            isExisting: true,
-          };
-        }
-      } catch {
-        // Table not present yet, continue
+      const existing = await findPaymentOrderByIdempotencyKey(
+        adminClient,
+        input.idempotencyKey
+      );
+      if (existing) {
+        return {
+          orderReference: existing.order_reference,
+          providerOrderId: existing.provider_order_id,
+          amount: Number(existing.amount),
+          feeAmount: Number(existing.fee_amount || 0),
+          netAmount: Number(existing.net_amount || existing.amount),
+          currency: existing.currency,
+          status: existing.status,
+          isExisting: true,
+        };
       }
     }
 
@@ -110,37 +110,33 @@ export class PaymentOrderService {
       upiIntentUrl = `upi://pay?pa=${upiConfig.upiId}&pn=${encodedName}&am=${amount.toFixed(2)}&cu=${currency}&tr=${orderRef}&tn=${encodedNote}`;
     }
 
-    // 4. Save to payment_orders table
-    try {
-      await adminClient.from("payment_orders").insert({
-        order_reference: orderRef,
-        user_id: input.userId,
-        order_type: input.orderType,
-        amount,
-        amount_minor: amountMinor,
-        fee_amount: feeCalc.platformFee,
-        fee_minor: feeCalc.platformFeeMinor,
-        net_amount: feeCalc.netWalletCredit,
-        net_minor: feeCalc.netWalletCreditMinor,
-        currency,
-        provider: chosenProvider,
-        provider_order_id: providerOrderId,
-        status: "created",
-        milestone_id: input.milestoneId || null,
-        contract_id: input.contractId || null,
-        idempotency_key: input.idempotencyKey || null,
-        metadata: {
-          notes: input.notes || {},
-          fee_percentage: feeRate,
-          platform_fee: feeCalc.platformFee,
-          net_credit: feeCalc.netWalletCredit,
-          upi_id: upiConfig?.upiId,
-          upi_intent_url: upiIntentUrl,
-        },
-      });
-    } catch (err: any) {
-      console.warn("Could not insert to payment_orders:", err.message);
-    }
+    // 4. Persist payment order cleanly (uses payment_orders or live transactions fallback)
+    await insertPaymentOrderRecord(adminClient, {
+      order_reference: orderRef,
+      user_id: input.userId,
+      order_type: input.orderType,
+      amount,
+      amount_minor: amountMinor,
+      fee_amount: feeCalc.platformFee,
+      fee_minor: feeCalc.platformFeeMinor,
+      net_amount: feeCalc.netWalletCredit,
+      net_minor: feeCalc.netWalletCreditMinor,
+      currency,
+      provider: chosenProvider,
+      provider_order_id: providerOrderId,
+      status: "created",
+      milestone_id: input.milestoneId || null,
+      contract_id: input.contractId || null,
+      idempotency_key: input.idempotencyKey || null,
+      metadata: {
+        notes: input.notes || {},
+        fee_percentage: feeRate,
+        platform_fee: feeCalc.platformFee,
+        net_credit: feeCalc.netWalletCredit,
+        upi_id: upiConfig?.upiId,
+        upi_intent_url: upiIntentUrl,
+      },
+    });
 
     return {
       orderReference: orderRef,
@@ -184,17 +180,7 @@ export class PaymentOrderService {
     }
 
     // 2. Fetch order record
-    let order: any = null;
-    try {
-      const { data } = await adminClient
-        .from("payment_orders")
-        .select("*")
-        .eq("order_reference", input.orderReference)
-        .maybeSingle();
-      order = data;
-    } catch {
-      // ignore
-    }
+    const order = await findPaymentOrderByReference(adminClient, input.orderReference);
 
     if (order && (order.status === "paid" || order.status === "verified")) {
       return { success: true, alreadySettled: true, orderReference: input.orderReference };
@@ -312,22 +298,17 @@ export class PaymentOrderService {
     }
 
     // 4. Update order status
-    try {
-      await adminClient
-        .from("payment_orders")
-        .update({
-          status: "paid",
-          payment_id: input.paymentId,
-          signature: input.signature,
-          fee_amount: feeAmount,
-          fee_minor: feeMinor,
-          net_amount: netCredit,
-          net_minor: netCreditMinor,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("order_reference", input.orderReference);
-    } catch {
-      // ignore
+    if (order) {
+      await updatePaymentOrderRecord(adminClient, order, {
+        status: "paid",
+        payment_id: input.paymentId,
+        signature: input.signature,
+        fee_amount: feeAmount,
+        fee_minor: feeMinor,
+        net_amount: netCredit,
+        net_minor: netCreditMinor,
+        updated_at: new Date().toISOString(),
+      });
     }
 
     return {

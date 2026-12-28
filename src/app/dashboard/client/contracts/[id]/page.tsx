@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
+import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
 import ContractDetailView from "./ContractDetailView";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 
@@ -112,25 +113,20 @@ export default async function ClientContractDetailPage({
   }
 
   // Fetch any existing review left for this contract, funding transactions, and wallet balance
-  const [reviewRes, fundingTxsRes, walletRes] = await Promise.all([
+  const [reviewRes, fundingTxs, walletRes] = await Promise.all([
     adminClient
       .from("reviews")
       .select("id, rating, title, comment, created_at")
       .eq("contract_id", id)
       .eq("reviewer_id", user.id)
       .maybeSingle(),
-    adminClient
-      .from("transactions")
-      .select("milestone_id")
-      .eq("contract_id", id)
-      .eq("type", "milestone_funding")
-      .eq("status", "completed"),
+    fetchCompletedMilestoneFundingTxs(adminClient, { contractId: id }),
     getClientWalletData(),
   ]);
 
   const existingReview = reviewRes.data || null;
   const fundedMilestoneIds = new Set<string>(
-    (fundingTxsRes.data || []).map((t: any) => t.milestone_id).filter(Boolean)
+    (fundingTxs || []).map((t: any) => t.milestone_id).filter(Boolean) as string[]
   );
 
   const formattedContract = {
