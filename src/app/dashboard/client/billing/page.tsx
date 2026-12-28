@@ -13,7 +13,6 @@ import {
   Receipt,
   Clock,
   ArrowRight,
-  AlertTriangle,
   FileCheck2,
   Building2,
   CheckCircle2,
@@ -122,26 +121,6 @@ export default async function ClientBillingPage() {
         <p className="text-sm text-gray-600 mt-1">
           Overview of platform escrow holdings, transaction ledger, and payment protection.
         </p>
-      </div>
-
-      {/* Payment Provider Disabled Banner */}
-      <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start gap-4">
-        <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
-          <AlertTriangle className="w-5 h-5" />
-        </div>
-        <div className="space-y-1 flex-1">
-          <h3 className="text-sm font-bold text-amber-900">
-            Payment Processing Disabled (Sandbox Mode)
-          </h3>
-          <p className="text-xs text-amber-800 leading-relaxed">
-            Direct card charging and live bank disbursements are safely disabled (<code className="font-mono bg-amber-100 px-1 py-0.5 rounded">PAYMENT_PROVIDER_ENABLED=false</code>) until production payment service provider credentials are tied to KrissDevHub Technologies. Internal ledger tracking and milestone releases operate seamlessly.
-          </p>
-        </div>
-        <div className="sm:self-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-            Provider Idle
-          </span>
-        </div>
       </div>
 
       {/* Client Double-Entry Wallet Card */}
