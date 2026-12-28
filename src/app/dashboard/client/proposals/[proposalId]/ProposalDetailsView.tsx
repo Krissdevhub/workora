@@ -20,12 +20,17 @@ import {
   Check,
   AlertCircle,
   ExternalLink,
+  Wallet,
+  ShieldAlert,
+  X,
+  ArrowRight,
 } from "lucide-react";
 import {
   shortlistProposal,
   rejectProposal,
   acceptProposalAndCreateContract,
   toggleSaveFreelancer,
+  type ClientWalletCoverageResult,
 } from "@/app/actions/client";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 
@@ -34,6 +39,7 @@ interface ProposalDetailsViewProps {
   project: any;
   freelancer: any;
   certificates: any[];
+  initialWalletCoverage?: ClientWalletCoverageResult | null;
 }
 
 export default function ProposalDetailsView({
@@ -41,6 +47,7 @@ export default function ProposalDetailsView({
   project,
   freelancer,
   certificates,
+  initialWalletCoverage = null,
 }: ProposalDetailsViewProps) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
@@ -49,6 +56,8 @@ export default function ProposalDetailsView({
   const [loadingAction, setLoadingAction] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isSaved, setIsSaved] = React.useState(false);
+  const [walletModalCoverage, setWalletModalCoverage] =
+    React.useState<ClientWalletCoverageResult | null>(null);
 
   const isShortlisted = status === "shortlisted";
   const isAwarded = status === "awarded";
@@ -85,8 +94,18 @@ export default function ProposalDetailsView({
     setErrorMsg(null);
     try {
       const res = await acceptProposalAndCreateContract(proposal.id);
+      if (res.requiresMinimumDeposit && res.walletCoverage) {
+        setWalletModalCoverage(res.walletCoverage);
+        setLoadingAction(null);
+        return;
+      }
+      if (!res.success) {
+        setErrorMsg(res.error || "Unable to approve proposal.");
+        setLoadingAction(null);
+        return;
+      }
       if (res.contractId) {
-        router.push("/dashboard/client/contracts");
+        router.push(`/dashboard/client/contracts/${res.contractId}`);
       }
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to accept proposal.");
@@ -345,16 +364,166 @@ export default function ProposalDetailsView({
                 <span>{isSaved ? "Saved in Talent Bookmarks" : "Save to My Talent"}</span>
               </button>
             </div>
+
+            {!isAwarded && !isRejected && initialWalletCoverage && (
+              <div
+                className={`p-3 rounded-lg border text-[11px] space-y-1 ${
+                  initialWalletCoverage.eligible
+                    ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+                    : "bg-amber-50 border-amber-200 text-amber-900"
+                }`}
+              >
+                <div className="flex items-center justify-between font-bold">
+                  <span className="flex items-center gap-1.5">
+                    <Wallet className="h-3.5 w-3.5" />
+                    30% Wallet Requirement
+                  </span>
+                  <span>{initialWalletCoverage.eligible ? "Met" : "Top-up needed"}</span>
+                </div>
+                <p className="text-[11px] opacity-90">
+                  Required to hire:{" "}
+                  <strong>
+                    {formatCurrency(initialWalletCoverage.requiredAmount, {
+                      fromCurrency: initialWalletCoverage.currency,
+                    })}
+                  </strong>{" "}
+                  • Available:{" "}
+                  <strong>
+                    {initialWalletCoverage.walletCurrency}{" "}
+                    {initialWalletCoverage.walletAvailableNative.toFixed(2)}
+                  </strong>
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-500 space-y-2 leading-relaxed">
             <h4 className="font-bold text-gray-900 text-xs">Standard Milestone Escrow</h4>
             <p>
-              Accepting a proposal creates an active contract and initial milestone deliverable. Funds remain in escrow until you inspect and approve completed code.
+              To protect both you and the freelancer from fraud or future disputes, Workora requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables.
             </p>
           </div>
         </div>
       </div>
+
+      {/* 30% Minimum Wallet Coverage Popup Modal */}
+      {walletModalCoverage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wallet-coverage-modal-title"
+          onClick={() => setWalletModalCoverage(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-lg w-full p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                  <ShieldAlert className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3
+                    id="wallet-coverage-modal-title"
+                    className="text-base font-bold text-gray-900"
+                  >
+                    30% Minimum Wallet Balance Required
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    Escrow Security &amp; Dispute Protection Policy
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWalletModalCoverage(null)}
+                className="text-gray-400 hover:text-gray-700 p-1 rounded-lg cursor-pointer"
+                aria-label="Close popup"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-2 leading-relaxed">
+              <p className="font-bold text-amber-900">
+                Why Workora keeps at least 30% of the project amount in your wallet:
+              </p>
+              <p>
+                To protect both you and the freelancer from potential fraud, sudden cancellations, or financial disputes later in the project, Workora requires at least <strong>30% of the total project value</strong> to be held in your Client Wallet before you approve a candidate.
+              </p>
+              <p>
+                Keeping this 30% reserve in your wallet safeguards your project continuity and ensures no payment dispute arises for either you or the freelancer.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                <span className="text-[11px] text-gray-500 block">Project / Contract Value</span>
+                <span className="text-sm font-bold text-gray-900 font-mono">
+                  {formatCurrency(walletModalCoverage.totalAmount, {
+                    fromCurrency: walletModalCoverage.currency,
+                  })}
+                </span>
+              </div>
+              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                <span className="text-[11px] text-blue-800 block">Minimum Required (30%)</span>
+                <span className="text-sm font-bold text-[#1B3A6B] font-mono">
+                  {formatCurrency(walletModalCoverage.requiredAmount, {
+                    fromCurrency: walletModalCoverage.currency,
+                  })}
+                </span>
+              </div>
+              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                <span className="text-[11px] text-gray-500 block">Your Wallet Available</span>
+                <span className="text-sm font-bold text-gray-900 font-mono">
+                  {walletModalCoverage.walletCurrency}{" "}
+                  {walletModalCoverage.walletAvailableNative.toFixed(2)}
+                </span>
+                {walletModalCoverage.walletCurrency !== walletModalCoverage.currency && (
+                  <span className="text-[10px] text-gray-500 block">
+                    ≈ {walletModalCoverage.currency} {walletModalCoverage.availableAmount.toFixed(2)}
+                  </span>
+                )}
+              </div>
+              <div className="p-3 rounded-xl bg-red-50/70 border border-red-200">
+                <span className="text-[11px] text-red-700 block">Minimum Shortfall Needed</span>
+                <span className="text-sm font-bold text-red-700 font-mono">
+                  {formatCurrency(walletModalCoverage.shortfallAmount, {
+                    fromCurrency: walletModalCoverage.currency,
+                  })}
+                </span>
+                {walletModalCoverage.walletCurrency !== walletModalCoverage.currency && (
+                  <span className="text-[10px] text-red-600 block">
+                    ≈ {walletModalCoverage.walletCurrency}{" "}
+                    {walletModalCoverage.shortfallInWalletCurrency.toFixed(2)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setWalletModalCoverage(null)}
+                className="px-4 py-2.5 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <Link
+                href="/dashboard/client/billing"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
+                style={{ backgroundColor: "#1B3A6B" }}
+              >
+                <Wallet className="h-3.5 w-3.5" />
+                <span>Add Funds to Wallet</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

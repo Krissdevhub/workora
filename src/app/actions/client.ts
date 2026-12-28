@@ -7,6 +7,124 @@ import {
   ClientHiringMetadata,
   calculateClientProfileCompletion,
 } from "@/lib/client-utils";
+import { convertCurrency } from "@/lib/currency";
+import { getOrCreateWallet, DEFAULT_CURRENCY, SupportedCurrency } from "@/lib/financial";
+
+export interface ClientWalletCoverageResult {
+  eligible: boolean;
+  isFrozen: boolean;
+  totalAmount: number;
+  requiredPercentage: number;
+  requiredAmount: number;
+  availableAmount: number;
+  shortfallAmount: number;
+  currency: string;
+  walletCurrency: string;
+  walletAvailableNative: number;
+  shortfallInWalletCurrency: number;
+}
+
+async function evaluateClientWalletCoverage(
+  adminClient: any,
+  userId: string,
+  clientProfile: any,
+  totalAmount: number,
+  targetCurrency: string = "USD"
+): Promise<ClientWalletCoverageResult> {
+  const contractCurrency = (targetCurrency || "USD").toUpperCase();
+  const requiredPercentage = 30;
+  const requiredAmount = Number((Number(totalAmount || 0) * 0.3).toFixed(2));
+  const hiringMeta = parseHiringMetadata(clientProfile?.hiring_requirements);
+  const preferredWalletCurrency = (hiringMeta.currency_preference || DEFAULT_CURRENCY).toUpperCase();
+
+  let isFrozen = false;
+  let availableInContractCurrency = 0;
+  let walletCurrency = preferredWalletCurrency;
+  let walletAvailableNative = 0;
+
+  const { data: walletRows = [] } = await adminClient
+    .from("wallets")
+    .select("id, currency, available_balance, is_frozen, freeze_reason")
+    .eq("user_id", userId)
+    .eq("wallet_type", "client");
+
+  if (walletRows && walletRows.length > 0) {
+    for (const w of walletRows) {
+      if (w.is_frozen) {
+        isFrozen = true;
+      }
+      const bal = Number(w.available_balance || 0);
+      const cur = (w.currency || DEFAULT_CURRENCY).toUpperCase();
+      availableInContractCurrency += convertCurrency(bal, cur, contractCurrency);
+    }
+
+    const displayWallet =
+      walletRows.find((w: any) => (w.currency || "").toUpperCase() === preferredWalletCurrency) ||
+      walletRows.find((w: any) => (w.currency || "").toUpperCase() === contractCurrency) ||
+      walletRows[0];
+
+    walletCurrency = (displayWallet?.currency || preferredWalletCurrency).toUpperCase();
+    walletAvailableNative = Number(displayWallet?.available_balance || 0);
+  } else {
+    const fallbackWallet = await getOrCreateWallet(
+      userId,
+      "client",
+      preferredWalletCurrency as SupportedCurrency
+    );
+    isFrozen = Boolean(fallbackWallet.isFrozen);
+    walletCurrency = (fallbackWallet.currency || preferredWalletCurrency).toUpperCase();
+    walletAvailableNative = Number(fallbackWallet.availableBalance || 0);
+    availableInContractCurrency = convertCurrency(
+      walletAvailableNative,
+      walletCurrency,
+      contractCurrency
+    );
+  }
+
+  const roundedAvailable = Number(availableInContractCurrency.toFixed(2));
+  const shortfallAmount = Number(Math.max(0, requiredAmount - availableInContractCurrency).toFixed(2));
+  const shortfallInWalletCurrency = Number(
+    convertCurrency(shortfallAmount, contractCurrency, walletCurrency).toFixed(2)
+  );
+  const eligible = !isFrozen && availableInContractCurrency + 0.0001 >= requiredAmount;
+
+  return {
+    eligible,
+    isFrozen,
+    totalAmount: Number(Number(totalAmount || 0).toFixed(2)),
+    requiredPercentage,
+    requiredAmount,
+    availableAmount: roundedAvailable,
+    shortfallAmount,
+    currency: contractCurrency,
+    walletCurrency,
+    walletAvailableNative: Number(walletAvailableNative.toFixed(2)),
+    shortfallInWalletCurrency,
+  };
+}
+
+export async function getProposalWalletCoverage(
+  proposalId: string
+): Promise<ClientWalletCoverageResult | null> {
+  const { user, clientProfile, adminClient } = await getAuthenticatedClient();
+  const { data: proposal } = await adminClient
+    .from("proposals")
+    .select("id, bid_amount, currency, project:projects(client_id, currency)")
+    .eq("id", proposalId)
+    .maybeSingle();
+
+  if (!proposal || proposal.project?.client_id !== clientProfile?.id) {
+    return null;
+  }
+
+  return evaluateClientWalletCoverage(
+    adminClient,
+    user.id,
+    clientProfile,
+    Number(proposal.bid_amount || 0),
+    proposal.currency || proposal.project?.currency || "USD"
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Auth & Context Helper
@@ -567,8 +685,14 @@ export async function rejectProposal(proposalId: string) {
   return { success: true };
 }
 
-export async function acceptProposalAndCreateContract(proposalId: string) {
-  const { clientProfile, adminClient } = await getAuthenticatedClient();
+export async function acceptProposalAndCreateContract(proposalId: string): Promise<{
+  success: boolean;
+  contractId?: string;
+  requiresMinimumDeposit?: boolean;
+  error?: string;
+  walletCoverage?: ClientWalletCoverageResult;
+}> {
+  const { user, clientProfile, adminClient } = await getAuthenticatedClient();
 
   // 1. Fetch proposal and project
   const { data: proposal, error: pErr } = await adminClient
@@ -580,6 +704,10 @@ export async function acceptProposalAndCreateContract(proposalId: string) {
   if (pErr || !proposal) throw new Error("Proposal not found.");
   if (proposal.projects.client_id !== clientProfile.id) {
     throw new Error("Unauthorized: Project owner mismatch.");
+  }
+
+  if (["withdrawn", "rejected"].includes(proposal.status)) {
+    throw new Error(`Cannot accept a proposal with status "${proposal.status}".`);
   }
 
   // 2. Check if a contract already exists for this proposal
@@ -594,6 +722,34 @@ export async function acceptProposalAndCreateContract(proposalId: string) {
   }
 
   const totalAmount = Number(proposal.bid_amount);
+  const contractCurrency = (proposal.currency || proposal.projects?.currency || "USD").toUpperCase();
+
+  // 2b. Mandatory 30% Minimum Wallet Balance Guard before approving/hiring freelancer
+  const walletCoverage = await evaluateClientWalletCoverage(
+    adminClient,
+    user.id,
+    clientProfile,
+    totalAmount,
+    contractCurrency
+  );
+
+  if (walletCoverage.isFrozen) {
+    return {
+      success: false,
+      error: "Your client wallet is currently frozen. Please contact Workora support before creating new contracts.",
+      walletCoverage,
+    };
+  }
+
+  if (!walletCoverage.eligible) {
+    return {
+      success: false,
+      requiresMinimumDeposit: true,
+      error: `Minimum 30% wallet balance (${contractCurrency} ${walletCoverage.requiredAmount.toFixed(2)}) is required before approving this candidate.`,
+      walletCoverage,
+    };
+  }
+
   const commissionRate = 0.05;
   const commissionAmount = totalAmount * commissionRate;
   const freelancerAmount = totalAmount - commissionAmount;

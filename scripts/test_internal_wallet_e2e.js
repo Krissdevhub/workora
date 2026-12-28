@@ -1394,6 +1394,98 @@ async function runSuite() {
     );
   });
 
+  await test("20. Proposal approval requires >= 30% of project amount in Client Wallet and blocks shortfall", async () => {
+    const covClientUser = {
+      id: "cli-cov-user-1",
+      email: "client.cov@workora.test",
+      user_metadata: { full_name: "Coverage Client" },
+    };
+    const covClientProfile = {
+      id: "cp-cov-1",
+      user_id: covClientUser.id,
+      full_name: "Coverage Client",
+      company_name: "Coverage Labs",
+      hiring_requirements: JSON.stringify({ currency_preference: "INR" }),
+      total_spent: 0,
+      created_at: new Date().toISOString(),
+    };
+    const covProj = {
+      id: "proj-cov-1",
+      title: "30% Coverage Protection Test Project",
+      project_type: "fixed",
+      currency: "INR",
+      status: "published",
+      client_id: covClientProfile.id,
+      created_at: new Date().toISOString(),
+    };
+    const covProp = {
+      id: "prop-cov-1",
+      project_id: covProj.id,
+      freelancer_id: "fp-1",
+      bid_amount: 10000,
+      currency: "INR",
+      delivery_days: 10,
+      status: "pending",
+      cover_letter: "Full implementation with milestone coverage test.",
+      submitted_at: new Date().toISOString(),
+    };
+
+    db.users.push({
+      ...covClientUser,
+      role: "client",
+      profile_status: "active",
+      onboarding_completed: true,
+      is_active: true,
+    });
+    db.client_profiles.push(covClientProfile);
+    db.projects.push(covProj);
+    db.proposals.push(covProp);
+
+    currentAuthUser = covClientUser;
+
+    // 1. 0 balance -> blocked with requiresMinimumDeposit & requiredAmount = 3000 (30% of 10000)
+    const zeroRes = await clientActions.acceptProposalAndCreateContract(covProp.id);
+    assert.strictEqual(zeroRes.success, false);
+    assert.strictEqual(zeroRes.requiresMinimumDeposit, true);
+    assert.strictEqual(zeroRes.walletCoverage.requiredAmount, 3000);
+    assert.strictEqual(zeroRes.walletCoverage.shortfallAmount, 3000);
+    assert.strictEqual(
+      db.contracts.some((c) => c.proposal_id === covProp.id),
+      false,
+      "Contract must not be created when wallet balance < 30%"
+    );
+    assert.strictEqual(
+      db.proposals.find((p) => p.id === covProp.id).status,
+      "pending"
+    );
+
+    // 2. 2,000 INR wallet balance (20% < 30%) -> blocked with shortfall = 1,000
+    db.wallets.push({
+      id: "wal-cov-inr",
+      user_id: covClientUser.id,
+      wallet_type: "client",
+      currency: "INR",
+      available_balance: 2000,
+      reserved_balance: 0,
+      is_frozen: false,
+    });
+    const partialRes = await clientActions.acceptProposalAndCreateContract(covProp.id);
+    assert.strictEqual(partialRes.success, false);
+    assert.strictEqual(partialRes.requiresMinimumDeposit, true);
+    assert.strictEqual(partialRes.walletCoverage.availableAmount, 2000);
+    assert.strictEqual(partialRes.walletCoverage.shortfallAmount, 1000);
+
+    // 3. Top up wallet to exact 30% (3,000 INR) -> approval succeeds and creates contract
+    db.wallets.find((w) => w.id === "wal-cov-inr").available_balance = 3000;
+    const passRes = await clientActions.acceptProposalAndCreateContract(covProp.id);
+    assert.strictEqual(passRes.success, true);
+    assert(passRes.contractId, "Contract must be created once wallet has >= 30%");
+    assert.strictEqual(
+      db.proposals.find((p) => p.id === covProp.id).status,
+      "awarded"
+    );
+  });
+
   console.log("\n======================================================================");
   console.log(`  INTEGRATION TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
   console.log("======================================================================\n");
