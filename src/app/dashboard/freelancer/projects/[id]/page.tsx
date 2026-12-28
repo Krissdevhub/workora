@@ -210,6 +210,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
         .select("id, status, submitted_at, bid_amount, currency, delivery_days")
         .eq("project_id", project.id)
         .eq("freelancer_id", flProfile.id)
+        .neq("status", "withdrawn")
         .maybeSingle(),
       adminClient
         .from("saved_projects")

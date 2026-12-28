@@ -9,6 +9,7 @@ import {
   submitProposal,
   getProjectForProposal,
   getFreelancerProposalContext,
+  withdrawProposal,
 } from "@/app/actions/projects";
 import {
   getProposalTemplates,
@@ -66,6 +67,15 @@ function SubmitProposalForm() {
 
   const [loadingProject, setLoadingProject] = React.useState(true);
   const [project, setProject] = React.useState<any>(null);
+  const [existingProposal, setExistingProposal] = React.useState<{
+    id: string;
+    status: string;
+    bid_amount: number;
+    currency: string;
+    delivery_days: number;
+    submitted_at: string;
+  } | null>(null);
+  const [withdrawing, setWithdrawing] = React.useState(false);
 
   const [loadingFreelancer, setLoadingFreelancer] = React.useState(true);
   const [freelancerProfile, setFreelancerProfile] = React.useState<FreelancerContext | null>(null);
@@ -132,7 +142,10 @@ function SubmitProposalForm() {
       }
 
       try {
-        const res = await getProjectForProposal(projectId);
+        const res: any = await getProjectForProposal(projectId);
+        if (res.existingProposal) {
+          setExistingProposal(res.existingProposal);
+        }
         if (res.data) {
           setProject(res.data);
           const initialProjectCurrency = res.data.currency || "USD";
@@ -291,6 +304,25 @@ function SubmitProposalForm() {
     }
   }
 
+  async function handleWithdrawExisting() {
+    if (!existingProposal?.id) return;
+    setWithdrawing(true);
+    try {
+      const res = await withdrawProposal(existingProposal.id);
+      if (res?.error) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success("Previous proposal withdrawn. You can now submit a new bid.");
+      setExistingProposal(null);
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to withdraw proposal.");
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+
   if (loadingProject || loadingFreelancer) {
     return (
       <div className="py-24 text-center space-y-3">
@@ -321,6 +353,86 @@ function SubmitProposalForm() {
                 <Search className="h-3.5 w-3.5 mr-1.5" /> Browse Open Projects
               </Button>
             </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (existingProposal && existingProposal.status !== "withdrawn") {
+    const canWithdraw = ["pending", "submitted", "under_review", "shortlisted"].includes(
+      existingProposal.status
+    );
+    return (
+      <div className="max-w-2xl mx-auto py-12">
+        <div className="card p-8 sm:p-10 bg-white border border-[#E5E3DC] space-y-5">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1B3A6B] shrink-0">
+              <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            </div>
+            <div className="space-y-1">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 uppercase">
+                Active Bid: {existingProposal.status}
+              </span>
+              <h2 className="text-lg font-bold text-[#1A1915]">
+                Proposal Already Submitted
+              </h2>
+              <p className="text-xs text-[#4A4740] leading-relaxed">
+                You already have an active proposal on <strong>{project.title}</strong>. You cannot submit a second bid on the same project unless your previous proposal is withdrawn.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <span className="text-[#7A7670] block">Submitted Bid</span>
+              <span className="font-bold text-[#1A1915] font-mono">
+                {existingProposal.currency || "USD"} {Number(existingProposal.bid_amount || 0).toLocaleString()}
+              </span>
+            </div>
+            <div>
+              <span className="text-[#7A7670] block">Delivery Timeline</span>
+              <span className="font-bold text-[#1A1915]">
+                {existingProposal.delivery_days} days
+              </span>
+            </div>
+            <div>
+              <span className="text-[#7A7670] block">Submitted On</span>
+              <span className="font-bold text-[#1A1915]">
+                {existingProposal.submitted_at
+                  ? new Date(existingProposal.submitted_at).toLocaleDateString()
+                  : "Recently"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <Link
+              href={`/dashboard/freelancer/projects/${projectId}`}
+              className="text-xs font-semibold text-[#1B3A6B] hover:underline inline-flex items-center gap-1"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" /> Back to Project
+            </Link>
+
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Link href="/dashboard/freelancer/proposals">
+                <Button variant="outline" size="sm">
+                  View My Proposals
+                </Button>
+              </Link>
+              {canWithdraw && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={handleWithdrawExisting}
+                  disabled={withdrawing}
+                  className="bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                >
+                  {withdrawing ? "Withdrawing..." : "Withdraw Last Bid & Re-bid"}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

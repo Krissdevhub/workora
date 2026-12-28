@@ -44,11 +44,15 @@ fs.writeFileSync(
         path.join(ROOT_DIR, "src/lib/email/**/*.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/currency.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/utils.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/validations.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/client-utils.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/freelancer-utils.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/lib/marketplace/bidsConfig.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/projectEligibility.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/lib/marketplace/sampleListings.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/payments.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/bids.ts").replace(/\\/g, "/"),
+        path.join(ROOT_DIR, "src/app/actions/projects.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/client.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/freelancer.ts").replace(/\\/g, "/"),
         path.join(ROOT_DIR, "src/app/actions/bank-accounts.ts").replace(/\\/g, "/"),
@@ -393,6 +397,7 @@ const freelancerActions = require(path.join(SCRATCH_DIR, "app/actions/freelancer
 const bankActions = require(path.join(SCRATCH_DIR, "app/actions/bank-accounts.js"));
 const profileActions = require(path.join(SCRATCH_DIR, "app/actions/profile.js"));
 const superAdminActions = require(path.join(SCRATCH_DIR, "app/actions/super-admin.js"));
+const projectActions = require(path.join(SCRATCH_DIR, "app/actions/projects.js"));
 
 // 5. Seed test personas, project, and proposal
 const clientUser = { id: "user-client-1", email: "client1@workora.test", user_metadata: { full_name: "Aarav Client" } };
@@ -1147,6 +1152,94 @@ async function runSuite() {
     } finally {
       mockSupabaseClient.storage = prevStorage;
     }
+  });
+
+  await test("18. Freelancer cannot submit duplicate proposal on same project until previous bid is withdrawn", async () => {
+    const bidFlUser = {
+      id: "fl-dup-bid-1",
+      email: "dupbid.fl@workora.test",
+      role: "freelancer",
+      profile_status: "active",
+      is_active: true,
+      user_metadata: { full_name: "Arjun Dev" },
+    };
+    const bidFlProfile = {
+      id: "fp-dup-bid-1",
+      user_id: bidFlUser.id,
+      full_name: "Arjun Dev",
+      identity_verification_status: "verified",
+      created_at: new Date().toISOString(),
+    };
+    const openProj = {
+      id: "proj-dup-bid-1",
+      title: "AI-Powered Customer Support Dashboard with Next.js",
+      description: "Build customer support dashboard with Next.js and Supabase integration.",
+      budget_min: 1500,
+      budget_max: 3500,
+      currency: "USD",
+      project_type: "fixed",
+      experience_level: "intermediate",
+      status: "published",
+      visibility: "public",
+      proposal_count: 0,
+      client_id: db.client_profiles[0].id,
+      created_at: new Date().toISOString(),
+    };
+    db.users.push(bidFlUser);
+    db.freelancer_profiles.push(bidFlProfile);
+    db.projects.push(openProj);
+
+    currentAuthUser = bidFlUser;
+
+    // 1. First bid succeeds
+    const firstBid = await projectActions.submitProposal(openProj.id, {
+      bid_amount: 1800,
+      currency: "USD",
+      delivery_days: 14,
+      cover_letter:
+        "I have built multiple Next.js and Supabase dashboards with OpenAI integration and full authentication.",
+    });
+    assert.strictEqual(firstBid.error, null);
+    assert.strictEqual(firstBid.data.status, "pending");
+
+    // 2. getProjectForProposal now reports the active proposal
+    const ctxWhileActive = await projectActions.getProjectForProposal(openProj.id);
+    assert(ctxWhileActive.existingProposal, "Active existingProposal must block form");
+    assert.strictEqual(ctxWhileActive.existingProposal.id, firstBid.data.id);
+
+    // 3. Second bid while first is active must fail
+    const secondBid = await projectActions.submitProposal(openProj.id, {
+      bid_amount: 2000,
+      currency: "USD",
+      delivery_days: 10,
+      cover_letter:
+        "Attempting duplicate bid on same project while first bid is still active should fail cleanly.",
+    });
+    assert(secondBid.error && /already submitted/i.test(secondBid.error));
+
+    // 4. Withdraw first proposal -> unlocks re-bid
+    const withdrawRes = await projectActions.withdrawProposal(firstBid.data.id);
+    assert.strictEqual(withdrawRes.error, null);
+
+    const ctxAfterWithdraw = await projectActions.getProjectForProposal(openProj.id);
+    assert.strictEqual(
+      ctxAfterWithdraw.existingProposal,
+      null,
+      "Withdrawn proposal should unlock the proposal form"
+    );
+
+    // 5. Re-bidding after withdrawal succeeds cleanly by updating the withdrawn row
+    const rebidRes = await projectActions.submitProposal(openProj.id, {
+      bid_amount: 2100,
+      currency: "USD",
+      delivery_days: 12,
+      cover_letter:
+        "Updated proposal after withdrawing the initial bid with revised milestone schedule and delivery plan.",
+    });
+    assert.strictEqual(rebidRes.error, null);
+    assert.strictEqual(rebidRes.data.id, firstBid.data.id);
+    assert.strictEqual(rebidRes.data.status, "pending");
+    assert.strictEqual(Number(rebidRes.data.bid_amount), 2100);
   });
 
   console.log("\n======================================================================");

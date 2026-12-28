@@ -148,6 +148,26 @@ export default async function FreelancerBrowseProjectsPage({ searchParams }: Sea
     redirect("/dashboard/client");
   }
 
+  // Fetch active (non-withdrawn) bids for this freelancer to prevent duplicate Apply Now CTAs
+  const activeProposalProjectIds = new Set<string>();
+  const { data: flProfile } = await adminClient
+    .from("freelancer_profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (flProfile?.id) {
+    const { data: myProposals } = await adminClient
+      .from("proposals")
+      .select("project_id, status")
+      .eq("freelancer_id", flProfile.id)
+      .neq("status", "withdrawn");
+
+    for (const p of myProposals || []) {
+      if (p.project_id) activeProposalProjectIds.add(p.project_id);
+    }
+  }
+
   // 2. Parse & Sanitize Search Parameters
   const params = await searchParams;
   const q = getSingleString(params?.q);
@@ -705,13 +725,22 @@ export default async function FreelancerBrowseProjectsPage({ searchParams }: Sea
 
                     <div className="flex items-center gap-2">
                       <SaveProjectButton projectId={proj.id} />
-                      <Link
-                        href={`/dashboard/freelancer/proposals/new?project=${proj.id}`}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors hover:opacity-90 shadow-2xs"
-                        style={{ backgroundColor: "#1B3A6B" }}
-                      >
-                        Apply Now <ArrowRight className="h-3 w-3" />
-                      </Link>
+                      {activeProposalProjectIds.has(proj.id) ? (
+                        <Link
+                          href="/dashboard/freelancer/proposals"
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#1B3A6B] bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors shadow-2xs"
+                        >
+                          Proposal Submitted <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/dashboard/freelancer/proposals/new?project=${proj.id}`}
+                          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white transition-colors hover:opacity-90 shadow-2xs"
+                          style={{ backgroundColor: "#1B3A6B" }}
+                        >
+                          Apply Now <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>

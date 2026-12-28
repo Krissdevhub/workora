@@ -555,7 +555,12 @@ export async function getProjects(filters?: {
 }
 
 export async function getProjectForProposal(projectId: string) {
+  const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   const { data: project, error } = await adminClient
     .from("projects")
@@ -630,7 +635,38 @@ export async function getProjectForProposal(projectId: string) {
     client_profiles: privacySafeClient,
   };
 
-  return { error: null, data: safeData };
+  let existingProposal: {
+    id: string;
+    status: string;
+    bid_amount: number;
+    currency: string;
+    delivery_days: number;
+    submitted_at: string;
+  } | null = null;
+
+  if (user) {
+    const { data: flProfile } = await adminClient
+      .from("freelancer_profiles")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (flProfile?.id) {
+      const { data: existingRow } = await adminClient
+        .from("proposals")
+        .select("id, status, bid_amount, currency, delivery_days, submitted_at")
+        .eq("project_id", project.id)
+        .eq("freelancer_id", flProfile.id)
+        .neq("status", "withdrawn")
+        .maybeSingle();
+
+      if (existingRow) {
+        existingProposal = existingRow;
+      }
+    }
+  }
+
+  return { error: null, data: safeData, existingProposal };
 }
 
 export async function getFreelancerProposalContext() {
@@ -849,35 +885,63 @@ export async function submitProposal(
     flProfile = newProfile;
   }
 
-  // Prevent duplicate proposals
+  // Prevent duplicate active proposals (allow re-bidding ONLY if last proposal was withdrawn)
   const { data: existing } = await adminClient
     .from("proposals")
-    .select("id")
+    .select("id, status")
     .eq("project_id", projectId)
     .eq("freelancer_id", flProfile.id)
     .maybeSingle();
 
-  if (existing) {
+  if (existing && existing.status !== "withdrawn") {
     return {
-      error: "You have already submitted a proposal for this project.",
+      error:
+        "You have already submitted an active proposal for this project. Withdraw your last proposal first before submitting a new bid.",
       data: null,
     };
   }
 
-  const { data, error } = await adminClient
-    .from("proposals")
-    .insert({
-      project_id: projectId,
-      freelancer_id: flProfile.id,
-      bid_amount: formData.bid_amount,
-      currency: formData.currency || "USD",
-      delivery_days: formData.delivery_days,
-      cover_letter: formData.cover_letter,
-      portfolio_items: formData.portfolio_items || [],
-      status: "pending",
-    })
-    .select()
-    .single();
+  const nowIso = new Date().toISOString();
+  let data: any = null;
+  let error: any = null;
+
+  if (existing && existing.status === "withdrawn") {
+    // Re-open the withdrawn proposal row cleanly so UNIQUE(project_id, freelancer_id) is preserved
+    const updatedRes = await adminClient
+      .from("proposals")
+      .update({
+        bid_amount: formData.bid_amount,
+        currency: formData.currency || "USD",
+        delivery_days: formData.delivery_days,
+        cover_letter: formData.cover_letter,
+        portfolio_items: formData.portfolio_items || [],
+        status: "pending",
+        submitted_at: nowIso,
+        updated_at: nowIso,
+      })
+      .eq("id", existing.id)
+      .select()
+      .single();
+    data = updatedRes.data;
+    error = updatedRes.error;
+  } else {
+    const insertRes = await adminClient
+      .from("proposals")
+      .insert({
+        project_id: projectId,
+        freelancer_id: flProfile.id,
+        bid_amount: formData.bid_amount,
+        currency: formData.currency || "USD",
+        delivery_days: formData.delivery_days,
+        cover_letter: formData.cover_letter,
+        portfolio_items: formData.portfolio_items || [],
+        status: "pending",
+      })
+      .select()
+      .single();
+    data = insertRes.data;
+    error = insertRes.error;
+  }
 
   if (error) {
     return { error: error.message, data: null };
@@ -916,6 +980,9 @@ export async function submitProposal(
   }
 
   revalidatePath("/dashboard/freelancer/proposals");
+  revalidatePath("/dashboard/freelancer/proposals/new");
+  revalidatePath("/dashboard/freelancer/projects");
+  revalidatePath(`/dashboard/freelancer/projects/${projectId}`);
   revalidatePath(`/dashboard/client/projects/${projectId}/proposals`);
   revalidatePath("/dashboard/client");
   revalidatePath("/dashboard/client/projects");
@@ -1020,6 +1087,11 @@ export async function withdrawProposal(proposalId: string) {
   }
 
   revalidatePath("/dashboard/freelancer/proposals");
+  revalidatePath("/dashboard/freelancer/proposals/new");
+  revalidatePath("/dashboard/freelancer/projects");
+  if (proposal.project_id) {
+    revalidatePath(`/dashboard/freelancer/projects/${proposal.project_id}`);
+  }
   revalidatePath("/dashboard/freelancer");
   if (proposal.project_id) {
     revalidatePath(`/dashboard/client/projects/${proposal.project_id}/proposals`);
