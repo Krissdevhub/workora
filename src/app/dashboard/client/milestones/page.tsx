@@ -2,12 +2,12 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
-import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
+import { fetchCompletedMilestoneFundingTxs, isWalletEnabled } from "@/lib/financial";
 import ClientMilestonesList from "./ClientMilestonesList";
 import { ListTodo } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Milestone Management | WEYVORA Client Portal",
+  title: "Milestone Management",
   description: "Review deliverables, inspect code submissions, request revisions, and release escrow funds.",
 };
 
@@ -122,6 +122,7 @@ export default async function ClientMilestonesPage({
         selectedContractId={contractId}
         walletBalance={walletRes.data?.availableBalance ?? 0}
         walletCurrency={walletRes.data?.currency || "INR"}
+        walletEnabled={isWalletEnabled()}
       />
     </div>
   );

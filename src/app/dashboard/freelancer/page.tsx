@@ -38,7 +38,7 @@ import {
 } from "@/lib/marketplace/projectEligibility";
 
 export const metadata = {
-  title: "Freelancer Dashboard | WEYVORA",
+  title: "Freelancer Dashboard",
 };
 
 export const dynamic = "force-dynamic";
@@ -475,10 +475,10 @@ export default async function FreelancerDashboardOverview() {
         <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
           <div>
             <h2 className="text-sm font-bold text-gray-900">
-              Your Verified Skill Credentials
+              Your Skill Test Credentials
             </h2>
             <p className="text-xs text-gray-400">
-              Independently verifiable proofs shared with prospective clients
+              Public certificate links you can share with prospective clients
             </p>
           </div>
           <Link
@@ -526,7 +526,7 @@ export default async function FreelancerDashboardOverview() {
                       {cert.skill_name}
                     </span>
                     <span className="text-[11px] text-green-700 font-semibold">
-                      {cert.score}% Score • {cert.achievement_level || "Verified Professional"}
+                      {cert.score}% Score • Skill test passed
                     </span>
                   </div>
                 </div>

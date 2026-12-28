@@ -3,7 +3,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { MessagingWorkspace } from "@/components/dashboard/MessagingWorkspace";
 
 export const metadata = {
-  title: "Specialist Messages | WEYVORA",
+  title: "Specialist Messages",
 };
 
 interface FreelancerMessagesPageProps {

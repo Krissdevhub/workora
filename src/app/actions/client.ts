@@ -724,33 +724,38 @@ export async function acceptProposalAndCreateContract(proposalId: string): Promi
   const totalAmount = Number(proposal.bid_amount);
   const contractCurrency = (proposal.currency || proposal.projects?.currency || "USD").toUpperCase();
 
-  // 2b. Mandatory 30% Minimum Wallet Balance Guard before approving/hiring freelancer
-  const walletCoverage = await evaluateClientWalletCoverage(
-    adminClient,
-    user.id,
-    clientProfile,
-    totalAmount,
-    contractCurrency
-  );
+  const { isWalletEnabled } = await import("@/lib/financial");
+  const walletEnabled = isWalletEnabled();
 
-  if (walletCoverage.isFrozen) {
-    return {
-      success: false,
-      error: "Your client wallet is currently frozen. Please contact WEYVORA support before creating new contracts.",
-      walletCoverage,
-    };
+  if (walletEnabled) {
+    // 2b. Mandatory 30% Minimum Wallet Balance Guard before approving/hiring freelancer
+    const walletCoverage = await evaluateClientWalletCoverage(
+      adminClient,
+      user.id,
+      clientProfile,
+      totalAmount,
+      contractCurrency
+    );
+
+    if (walletCoverage.isFrozen) {
+      return {
+        success: false,
+        error: "Your client wallet is currently frozen. Please contact WEYVORA support before creating new contracts.",
+        walletCoverage,
+      };
+    }
+
+    if (!walletCoverage.eligible) {
+      return {
+        success: false,
+        requiresMinimumDeposit: true,
+        error: `Minimum 30% wallet balance (${contractCurrency} ${walletCoverage.requiredAmount.toFixed(2)}) is required before approving this candidate.`,
+        walletCoverage,
+      };
+    }
   }
 
-  if (!walletCoverage.eligible) {
-    return {
-      success: false,
-      requiresMinimumDeposit: true,
-      error: `Minimum 30% wallet balance (${contractCurrency} ${walletCoverage.requiredAmount.toFixed(2)}) is required before approving this candidate.`,
-      walletCoverage,
-    };
-  }
-
-  const commissionRate = 0.05;
+  const commissionRate = walletEnabled ? 0.05 : 0;
   const commissionAmount = totalAmount * commissionRate;
   const freelancerAmount = totalAmount - commissionAmount;
 
@@ -918,6 +923,7 @@ export async function approveMilestone(milestoneId: string) {
 
   // Ensure milestone has been funded into escrow from Client Wallet before release
   const {
+    isWalletEnabled,
     calculatePlatformCommission,
     executeLedgerTransaction,
     syncWalletBalances,
@@ -925,6 +931,42 @@ export async function approveMilestone(milestoneId: string) {
     fetchCompletedMilestoneFundingTxs,
     DEFAULT_CURRENCY,
   } = await import("@/lib/financial");
+
+  if (!isWalletEnabled()) {
+    const { error: statusOnlyErr } = await adminClient
+      .from("milestones")
+      .update({
+        status: "approved",
+        approved_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", milestoneId);
+
+    if (statusOnlyErr) throw new Error(statusOnlyErr.message);
+
+    const { data: fl } = await adminClient
+      .from("freelancer_profiles")
+      .select("user_id")
+      .eq("id", milestone.contracts.freelancer_id)
+      .single();
+
+    if (fl?.user_id) {
+      await createNotification({
+        userId: fl.user_id,
+        type: "milestone_approved",
+        title: "Work Approved (Payment Handled Outside WEYVORA)",
+        message: `Your deliverable for "${milestone.title}" was marked approved. During early access, payment is handled outside WEYVORA.`,
+        actionUrl: `/dashboard/freelancer/contracts/${milestone.contract_id}`,
+      });
+    }
+
+    revalidatePath("/dashboard/client/milestones");
+    revalidatePath("/dashboard/client/contracts");
+    revalidatePath(`/dashboard/client/contracts/${milestone.contract_id}`);
+    revalidatePath("/dashboard/freelancer/contracts");
+    revalidatePath(`/dashboard/freelancer/contracts/${milestone.contract_id}`);
+    return { success: true, statusOnly: true };
+  }
 
   let isEscrowFunded = milestone.status === "funded";
   if (!isEscrowFunded) {

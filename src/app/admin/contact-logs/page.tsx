@@ -10,7 +10,7 @@ import {
 import { getContactMaskingAuditLogs } from "@/app/actions/admin";
 
 export const metadata = {
-  title: "Contact Masking & Safe Communication Logs | WEYVORA Admin",
+  title: "Contact Masking & Safe Communication Logs",
 };
 
 export const dynamic = "force-dynamic";

@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Project Details | WEYVORA Client",
+  title: "Project Details",
 };
 
 interface ProjectDetailPageProps {

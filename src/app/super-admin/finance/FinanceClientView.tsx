@@ -57,6 +57,7 @@ interface FinanceClientViewProps {
   reconciliationReport?: any;
   paymentOrders?: any[];
   initialSettings?: any;
+  walletEnabled?: boolean;
 }
 
 export function FinanceClientView({
@@ -67,6 +68,7 @@ export function FinanceClientView({
   reconciliationReport,
   paymentOrders = [],
   initialSettings = {},
+  walletEnabled = false,
 }: FinanceClientViewProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
@@ -317,6 +319,21 @@ export function FinanceClientView({
           </button>
         </div>
       </div>
+
+      {/* WALLET_ENABLED Gate Notice */}
+      {!walletEnabled && (
+        <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-700/50 flex items-start gap-3">
+          <Lock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="text-xs space-y-1">
+            <span className="font-bold text-amber-300 block font-mono uppercase tracking-wide">
+              WALLET_ENABLED=false — EARLY ACCESS FINANCIAL LOCKDOWN
+            </span>
+            <p className="text-slate-300 leading-relaxed">
+              Wallet top-up approvals, coin crediting, withdrawals, refunds, and wallet freeze mutations are strictly blocked on the server during early access. Existing ledger history remains read-only.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Legal & Regulatory Notice Banner */}
       <div className="p-4 rounded-xl bg-[#0A0E1A] border border-amber-500/30 flex items-start gap-3">
@@ -589,7 +606,11 @@ export function FinanceClientView({
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {ord.status === "pending_verification" || ord.status === "created" ? (
+                          {!walletEnabled ? (
+                            <span className="text-[11px] text-amber-400/90 font-mono">
+                              Locked (WALLET_ENABLED=false)
+                            </span>
+                          ) : ord.status === "pending_verification" || ord.status === "created" ? (
                             <>
                               <button
                                 onClick={() => {
@@ -699,7 +720,11 @@ export function FinanceClientView({
 
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {w.status === "pending" || w.status === "under_review" ? (
+                          {!walletEnabled ? (
+                            <span className="text-[11px] text-amber-400/90 font-mono">
+                              Locked (WALLET_ENABLED=false)
+                            </span>
+                          ) : w.status === "pending" || w.status === "under_review" ? (
                             <>
                               <button
                                 onClick={() => {
@@ -900,24 +925,30 @@ export function FinanceClientView({
                       </td>
 
                       <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => handleFreezeToggle(w)}
-                          className={`px-2.5 py-1 font-medium rounded text-[11px] transition-colors flex items-center gap-1 ml-auto cursor-pointer ${
-                            w.is_frozen
-                              ? "bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                              : "bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                          }`}
-                        >
-                          {w.is_frozen ? (
-                            <>
-                              <Unlock className="w-3 h-3" /> Unfreeze
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="w-3 h-3" /> Freeze Payouts
-                            </>
-                          )}
-                        </button>
+                        {!walletEnabled ? (
+                          <span className="text-[11px] text-amber-400/90 font-mono">
+                            Locked
+                          </span>
+                        ) : (
+                          <button
+                            onClick={() => handleFreezeToggle(w)}
+                            className={`px-2.5 py-1 font-medium rounded text-[11px] transition-colors flex items-center gap-1 ml-auto cursor-pointer ${
+                              w.is_frozen
+                                ? "bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                                : "bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                            }`}
+                          >
+                            {w.is_frozen ? (
+                              <>
+                                <Unlock className="w-3 h-3" /> Unfreeze
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-3 h-3" /> Freeze Payouts
+                              </>
+                            )}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -1239,14 +1270,15 @@ export function FinanceClientView({
                   </div>
                   <input
                     type="checkbox"
-                    checked={settingsForm.paymentCollectionEnabled}
+                    disabled={!walletEnabled}
+                    checked={walletEnabled ? settingsForm.paymentCollectionEnabled : false}
                     onChange={(e) =>
                       setSettingsForm({
                         ...settingsForm,
                         paymentCollectionEnabled: e.target.checked,
                       })
                     }
-                    className="w-4 h-4 rounded text-blue-600 bg-slate-900 border-slate-700"
+                    className="w-4 h-4 rounded text-blue-600 bg-slate-900 border-slate-700 disabled:opacity-50"
                   />
                 </div>
               </div>

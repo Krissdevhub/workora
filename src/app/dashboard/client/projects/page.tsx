@@ -8,7 +8,7 @@ import { parseHiringMetadata } from "@/lib/client-utils";
 import { formatCurrency, formatBudgetRange } from "@/lib/currency";
 
 export const metadata = {
-  title: "My Projects | WEYVORA Client",
+  title: "My Projects",
 };
 
 export default async function ClientProjectsListPage() {

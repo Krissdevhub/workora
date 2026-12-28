@@ -4,10 +4,11 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getProposalWalletCoverage } from "@/app/actions/client";
+import { isWalletEnabled } from "@/lib/financial";
 import ProposalDetailsView from "./ProposalDetailsView";
 
 export const metadata: Metadata = {
-  title: "Candidate Proposal Details | Client Portal | WEYVORA",
+  title: "Candidate Proposal Details | Client Portal",
   description: "Evaluate applicant technical approach, milestone pricing, verified score percentiles, and initiate contracts.",
 };
 
@@ -82,6 +83,8 @@ export default async function ClientProposalDetailsPage({ params }: ProposalPage
     redirect("/dashboard/client/projects");
   }
 
+  const walletEnabled = isWalletEnabled();
+
   // 4. Fetch certificates/assessments and initial 30% wallet coverage status
   const [{ data: certificates }, walletCoverage] = await Promise.all([
     adminClient
@@ -89,7 +92,7 @@ export default async function ClientProposalDetailsPage({ params }: ProposalPage
       .select("id, skill_name, percentage, achievement_level, issued_at, verification_url")
       .eq("user_id", proposal.freelancer?.user_id)
       .eq("status", "active"),
-    getProposalWalletCoverage(proposalId).catch(() => null),
+    walletEnabled ? getProposalWalletCoverage(proposalId).catch(() => null) : Promise.resolve(null),
   ]);
 
   return (
@@ -107,6 +110,7 @@ export default async function ClientProposalDetailsPage({ params }: ProposalPage
         freelancer={proposal.freelancer}
         certificates={certificates || []}
         initialWalletCoverage={walletCoverage}
+        walletEnabled={walletEnabled}
       />
     </div>
   );

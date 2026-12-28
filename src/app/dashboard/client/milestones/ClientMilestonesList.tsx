@@ -68,7 +68,8 @@ export default function ClientMilestonesList({
   selectedContractId,
   walletBalance = 0,
   walletCurrency = "INR",
-}: ClientMilestonesListProps) {
+  walletEnabled = false,
+}: ClientMilestonesListProps & { walletEnabled?: boolean }) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
   const [searchQuery, setSearchQuery] = useState("");
@@ -128,11 +129,10 @@ export default function ClientMilestonesList({
   });
 
   const handleApprove = async (milestoneId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to approve this milestone? Escrow funds will be released to the freelancer."
-      )
-    ) {
+    const confirmText = walletEnabled
+      ? "Are you sure you want to approve this milestone? Escrow funds will be released to the freelancer."
+      : "Work approved, payment handled outside WEYVORA.\n\nConfirm marking this deliverable as approved? No balance, ledger, transaction, or commission changes will occur.";
+    if (!confirm(confirmText)) {
       return;
     }
 
@@ -141,7 +141,11 @@ export default function ClientMilestonesList({
     setSuccessMsg("");
     try {
       await approveMilestone(milestoneId);
-      setSuccessMsg("Milestone approved and payment released to freelancer.");
+      setSuccessMsg(
+        walletEnabled
+          ? "Milestone approved and payment released to freelancer."
+          : "Work approved, payment handled outside WEYVORA."
+      );
       router.refresh();
     } catch (err: any) {
       setErrorMsg(err.message || "Approval failed.");
@@ -252,23 +256,31 @@ export default function ClientMilestonesList({
       )}
 
       {/* Wallet Balance Bar */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-slate-700">
-          <Wallet className="w-4 h-4 text-[#1B3A6B]" />
+      {walletEnabled ? (
+        <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-slate-700">
+            <Wallet className="w-4 h-4 text-[#1B3A6B]" />
+            <span>
+              Client Wallet Available Balance:{" "}
+              <strong className="font-mono text-slate-900">
+                {walletCurrency} {walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </strong>
+            </span>
+          </div>
+          <Link
+            href="/dashboard/client/billing"
+            className="font-semibold text-[#1B3A6B] hover:underline"
+          >
+            Manage Wallet &amp; Add Funds →
+          </Link>
+        </div>
+      ) : (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
           <span>
-            Client Wallet Available Balance:{" "}
-            <strong className="font-mono text-slate-900">
-              {walletCurrency} {walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </strong>
+            <strong>Early Access Mode:</strong> Escrow &amp; payment protection are Coming soon. Milestone approvals mark work complete with payment handled outside WEYVORA.
           </span>
         </div>
-        <Link
-          href="/dashboard/client/billing"
-          className="font-semibold text-[#1B3A6B] hover:underline"
-        >
-          Manage Wallet &amp; Add Funds →
-        </Link>
-      </div>
+      )}
       {successMsg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-800 flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
@@ -406,14 +418,19 @@ export default function ClientMilestonesList({
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {getStatusBadge(m.status)}
-                      {isFunded && !isApproved && m.status !== "funded" && (
+                      {walletEnabled && isFunded && !isApproved && m.status !== "funded" && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Escrow Funded
                         </span>
                       )}
-                      {!isFunded && !isApproved && (
+                      {walletEnabled && !isFunded && !isApproved && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                           <Lock className="w-3 h-3" /> Unfunded
+                        </span>
+                      )}
+                      {!walletEnabled && isApproved && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          Work approved, payment handled outside WEYVORA
                         </span>
                       )}
                       {m.due_date && (
@@ -509,7 +526,7 @@ export default function ClientMilestonesList({
                   <div className="flex flex-wrap items-center gap-3">
                     {!isApproved && (
                       <>
-                        {!isFunded && (
+                        {walletEnabled && !isFunded && (
                           <button
                             onClick={() => handleFundFromWallet(m.id)}
                             disabled={fundingId === m.id}
@@ -522,14 +539,14 @@ export default function ClientMilestonesList({
 
                         <button
                           onClick={() => handleApprove(m.id)}
-                          disabled={!isFunded || approvingId === m.id}
-                          title={!isFunded ? "Fund milestone from Client Wallet first" : undefined}
+                          disabled={(walletEnabled && !isFunded) || approvingId === m.id}
+                          title={walletEnabled && !isFunded ? "Fund milestone from Client Wallet first" : undefined}
                           className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {approvingId === m.id
-                            ? "Releasing..."
-                            : "Approve & Release Payment"}
+                            ? walletEnabled ? "Releasing..." : "Approving..."
+                            : walletEnabled ? "Approve & Release Payment" : "Mark work approved"}
                         </button>
 
                         <button

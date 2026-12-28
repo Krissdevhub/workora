@@ -3,7 +3,7 @@ import { getProjects } from "@/app/actions/projects";
 import BrowseProjectsClientView from "./BrowseProjectsClientView";
 
 export const metadata = {
-  title: "Discover Opportunities | WEYVORA Marketplace",
+  title: "Discover Opportunities",
   description:
     "Explore verified fixed-price and hourly opportunities across AI, web, mobile, and cloud engineering.",
 };

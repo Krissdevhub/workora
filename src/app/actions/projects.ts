@@ -12,6 +12,14 @@ import {
   cleanProjectDescription,
   applyEligibleProjectsFilter,
 } from "@/lib/marketplace/projectEligibility";
+import {
+  EXCLUDED_DEMO_FREELANCER_PROFILE_IDS,
+  EXCLUDED_DEMO_FREELANCER_USER_IDS,
+  isExcludedDemoFreelancer,
+  isExcludedDemoProject,
+  isExcludedDemoReview,
+} from "@/lib/marketplace/demoExclusions";
+import { getBulkFreelancerCredentials } from "@/app/actions/assessments";
 import { getFreelancerBidSummary } from "@/app/actions/bids";
 import { convertCurrency } from "@/lib/currency";
 
@@ -57,9 +65,53 @@ export async function getFreelancerProfileById(identifier: string) {
     .or(`id.eq.${targetId},user_id.eq.${targetId}`)
     .maybeSingle();
 
-  if (error || !profile) {
+  if (
+    error ||
+    !profile ||
+    isExcludedDemoFreelancer({ profileId: profile.id, userId: profile.user_id })
+  ) {
     return { error: "Freelancer profile not found in database", data: null };
   }
+
+  const { data: userRow } = await adminClient
+    .from("users")
+    .select("role, profile_status, is_active")
+    .eq("id", profile.user_id)
+    .maybeSingle();
+
+  if (
+    !userRow ||
+    userRow.role !== "freelancer" ||
+    userRow.profile_status !== "active" ||
+    userRow.is_active === false
+  ) {
+    return { error: "Freelancer profile not found in database", data: null };
+  }
+
+  const { data: realReviewRows = [] } = await adminClient
+    .from("reviews")
+    .select("id, rating, reviewer_id, reviewee_id")
+    .eq("reviewee_id", profile.user_id)
+    .eq("is_public", true);
+
+  const eligibleReviews = (realReviewRows || []).filter(
+    (r: any) =>
+      !isExcludedDemoReview({
+        reviewId: r.id,
+        reviewerId: r.reviewer_id,
+        revieweeId: r.reviewee_id,
+      })
+  );
+  const genuineReviewCount = eligibleReviews.length;
+  const genuineRating =
+    genuineReviewCount > 0
+      ? Number(
+          (
+            eligibleReviews.reduce((acc: number, r: any) => acc + Number(r.rating || 0), 0) /
+            genuineReviewCount
+          ).toFixed(2)
+        )
+      : 0;
 
   // Fetch verified skills
   const { data: skillRows } = await adminClient
@@ -82,14 +134,141 @@ export async function getFreelancerProfileById(identifier: string) {
       bio: profile.bio,
       hourlyRate: profile.hourly_rate,
       currency: profile.preferred_currency || "USD",
-      rating: profile.rating || 5.0,
-      reviewCount: profile.review_count || 0,
+      rating: genuineRating,
+      reviewCount: genuineReviewCount,
       completedProjects: profile.total_projects_completed || 0,
       country: profile.country || "Global",
       isVerified: profile.identity_verification_status === "verified",
       skills,
     },
   };
+}
+
+export interface PublicFreelancerDirectoryItem {
+  id: string;
+  userId: string;
+  name: string;
+  headline: string;
+  bio: string;
+  country: string;
+  hourlyRate: number | null;
+  currency: string;
+  rating: number;
+  reviewCount: number;
+  completedProjects: number;
+  skills: string[];
+  isIdentityVerified: boolean;
+  credentials: Array<{
+    certificateId: string;
+    skillName: string;
+    score: number;
+    grade: string;
+    status: string;
+    issuedAt: string;
+  }>;
+}
+
+/**
+ * Fetches genuine, admin-approved freelancers from Supabase.
+ * Strictly excludes seeded/demo/test accounts via explicit UUID lists (no email domain matching).
+ */
+export async function getPublicVerifiedFreelancers(): Promise<PublicFreelancerDirectoryItem[]> {
+  const adminClient = (await createAdminClient()) as any;
+
+  const { data: activeUsers = [] } = await adminClient
+    .from("users")
+    .select("id")
+    .eq("role", "freelancer")
+    .eq("profile_status", "active")
+    .eq("is_active", true);
+
+  const activeUserIds = (activeUsers || [])
+    .map((u: any) => u.id)
+    .filter((uid: string) => !EXCLUDED_DEMO_FREELANCER_USER_IDS.includes(uid));
+
+  if (activeUserIds.length === 0) {
+    return [];
+  }
+
+  const { data: profiles = [] } = await adminClient
+    .from("freelancer_profiles")
+    .select(`
+      id,
+      user_id,
+      full_name,
+      professional_headline,
+      bio,
+      country,
+      hourly_rate,
+      preferred_currency,
+      total_projects_completed,
+      identity_verification_status,
+      skills
+    `)
+    .in("user_id", activeUserIds);
+
+  const validProfiles = (profiles || []).filter(
+    (p: any) => !isExcludedDemoFreelancer({ profileId: p.id, userId: p.user_id })
+  );
+
+  if (validProfiles.length === 0) {
+    return [];
+  }
+
+  const userIds = validProfiles.map((p: any) => p.user_id);
+  const [certMap, reviewsRes] = await Promise.all([
+    getBulkFreelancerCredentials(userIds),
+    adminClient
+      .from("reviews")
+      .select("id, rating, reviewer_id, reviewee_id")
+      .in("reviewee_id", userIds)
+      .eq("is_public", true),
+  ]);
+
+  const reviewsByUser = new Map<string, number[]>();
+  (reviewsRes.data || []).forEach((r: any) => {
+    if (
+      isExcludedDemoReview({
+        reviewId: r.id,
+        reviewerId: r.reviewer_id,
+        revieweeId: r.reviewee_id,
+      })
+    ) {
+      return;
+    }
+    const existing = reviewsByUser.get(r.reviewee_id) || [];
+    existing.push(Number(r.rating || 0));
+    reviewsByUser.set(r.reviewee_id, existing);
+  });
+
+  return validProfiles.map((p: any) => {
+    const userRatings = reviewsByUser.get(p.user_id) || [];
+    const reviewCount = userRatings.length;
+    const rating =
+      reviewCount > 0
+        ? Number((userRatings.reduce((a, b) => a + b, 0) / reviewCount).toFixed(2))
+        : 0;
+    const skills = Array.isArray(p.skills)
+      ? p.skills.filter((s: any) => typeof s === "string" && !s.startsWith("template:") && !s.startsWith("service:"))
+      : [];
+
+    return {
+      id: p.id,
+      userId: p.user_id,
+      name: p.full_name || "Specialist",
+      headline: p.professional_headline || "Independent Specialist",
+      bio: p.bio || "",
+      country: p.country || "Global",
+      hourlyRate: p.hourly_rate !== null ? Number(p.hourly_rate) : null,
+      currency: p.preferred_currency || "USD",
+      rating,
+      reviewCount,
+      completedProjects: Number(p.total_projects_completed || 0),
+      skills,
+      isIdentityVerified: p.identity_verification_status === "verified",
+      credentials: certMap[p.user_id] || [],
+    };
+  });
 }
 
 export async function createProject(formData: {
@@ -586,7 +765,11 @@ export async function getProjectForProposal(projectId: string) {
     .eq("id", projectId)
     .maybeSingle();
 
-  if (error || !project) {
+  if (
+    error ||
+    !project ||
+    isExcludedDemoProject({ projectId: project.id, clientId: project.client_profiles?.id })
+  ) {
     return { error: error?.message || "Project not found", data: null };
   }
 

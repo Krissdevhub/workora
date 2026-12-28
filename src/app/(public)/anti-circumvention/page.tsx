@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Anti-Circumvention & Safe Communication Policy | WEYVORA",
+  title: "Safe Communication & Early Access Policy",
   description:
-    "Learn about WEYVORA's strict on-platform communication policy, contact masking rules, escrow safety protections, and non-circumvention terms.",
+    "WEYVORA communication safety rules and permanent early-access exemption from payment and conversion restrictions.",
 };
 
 export default function AntiCircumventionPage() {
@@ -28,13 +28,13 @@ export default function AntiCircumventionPage() {
             <ShieldAlert className="h-4 w-4 text-[#1B3A6B]" /> Platform Integrity &amp; Safety Standard
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-            WEYVORA Anti-Circumvention Policy
+            WEYVORA Safe Communication &amp; Early Access Policy
           </h1>
           <p className="text-sm text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Protecting honest freelancers and clients by ensuring all communications, contract formations, and financial settlements remain transparently secured through WEYVORA Escrow.
+            Protecting honest freelancers and clients with spam-resistant messaging during early access. Escrow, multi-currency settlements, and payment protection are unavailable during early access (Coming soon).
           </p>
           <div className="text-xs text-gray-400">
-            Last Updated: November 5, 2026 • Policy Version 3.2
+            Operated by Krishna Pandey, sole proprietor, KrissDevHub Technologies • Updated December 2026
           </div>
         </div>
 
@@ -42,13 +42,13 @@ export default function AntiCircumventionPage() {
         <div className="rounded-2xl border border-blue-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <Lock className="h-5 w-5 text-[#1B3A6B]" />
-            1. Core Principle &amp; 24-Month Non-Circumvention Rule
+            1. Permanent Early Access Exemption (No Payment Restrictions)
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            For 24 months from the date of first contact, interview, or interaction on WEYVORA, all clients and freelancers agree to conduct all professional communications, contract negotiations, deliverable exchanges, and payment settlements exclusively through the WEYVORA platform.
+            Escrow, multi-currency wallet settlement, and payment protection features are currently unavailable during early access (<strong>Coming soon</strong>). Consequently, <strong>all contracts and working relationships started during early access are permanently exempt from any conversion fee, any 24-month exclusivity rule, and any off-platform payment penalties.</strong>
           </p>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Circumventing the WEYVORA platform by soliciting off-platform payments or redirecting clients or freelancers to external contact rails (direct bank transfers, cryptocurrency addresses, PayPal, WhatsApp, Telegram, or personal emails) violates the WEYVORA Terms of Service and voids all escrow payment guarantees.
+            To prevent spam and phishing prior to contract acceptance, pre-contract project inquiries, proposals, and initial messaging remain protected by automated contact masking before an agreement is formed. Once a contract is accepted, clients and freelancers may coordinate and settle payments independently outside WEYVORA without penalty or fee. Any future platform fee structure will be announced before it applies.
           </p>
         </div>
 
@@ -58,31 +58,31 @@ export default function AntiCircumventionPage() {
           <div className="rounded-2xl border border-green-200 bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-green-800 font-bold text-sm">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              Permitted &amp; Protected Channels
+              Permitted Channels &amp; Early Access Terms
             </div>
             <ul className="space-y-3 text-xs text-gray-600">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>WEYVORA Messaging Workspace:</strong> End-to-end audit-logged discussions between clients and talent.
+                  <strong>WEYVORA Messaging Workspace:</strong> Structured discussions and milestone status tracking between clients and talent.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Formal Proposal Workflow:</strong> Defining deliverables, rates, and milestone schedules through system forms.
+                  <strong>Formal Proposal Workflow:</strong> Defining deliverables, timelines, and rates through system forms.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>In-Platform File Attachments:</strong> Sharing documents (PDF, DOCX, ZIP, PNG) directly within contract threads.
+                  <strong>Independent Early-Access Settlements:</strong> Paying and receiving funds outside WEYVORA for contracts formed during early access, permanently free of platform penalties.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Escrow Milestone Releases:</strong> Funding and approving deliverables through WEYVORA&apos;s secured financial ledger.
+                  <strong>Escrow Milestone Protection:</strong> Coming soon (unavailable during early access).
                 </span>
               </li>
             </ul>
@@ -92,31 +92,25 @@ export default function AntiCircumventionPage() {
           <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-red-800 font-bold text-sm">
               <XCircle className="h-5 w-5 text-red-600" />
-              Strictly Prohibited Circumvention Actions
+              Pre-Contract Anti-Spam Rules
             </div>
             <ul className="space-y-3 text-xs text-gray-600">
               <li className="flex items-start gap-2">
                 <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Sharing Direct Contact Information:</strong> Exchanging emails, phone numbers, WhatsApp, Telegram, or WeChat IDs prior to a funded contract.
+                  <strong>Pre-Contract Solicitation Spam:</strong> Broadcasting unsolicited emails, phone numbers, WhatsApp, or Telegram handles across open listings prior to contract formation.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>External Meeting Bypass:</strong> Directing users to unrecorded Zoom, Google Meet, Teams, or Calendly links without logging.
+                  <strong>Unlogged External Links Before Acceptance:</strong> Sending unverified external meeting or phishing links prior to accepting a formal proposal.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Off-Platform Invoicing &amp; Cash:</strong> Paying through Wire, Zelle, Wise, PayPal, Crypto, or cash outside WEYVORA escrow.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong>Obfuscated Information:</strong> Using creative spelling, spaced numbers, or encoded patterns to bypass security filters.
+                  <strong>Obfuscated Spam Filters:</strong> Intentionally obfuscating unsolicited mass-outreach contact strings to bypass anti-spam filters.
                 </span>
               </li>
             </ul>
@@ -144,41 +138,41 @@ export default function AntiCircumventionPage() {
         <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <Scale className="h-5 w-5 text-purple-700" />
-            3. Enforcement &amp; Violation Penalties
+            3. Pre-Contract Spam Enforcement
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Failure to adhere to the Anti-Circumvention Policy undermines marketplace security and forfeits platform protections. Violations result in progressive administrative actions:
+            While off-platform payments are never penalized during early access, persistent unsolicited spam or abusive pre-contract contact harvesting is subject to moderation:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs space-y-2">
-              <span className="font-bold text-amber-700 block">Tier 1: Formal Warning</span>
+              <span className="font-bold text-amber-700 block">Tier 1: Automated Masking</span>
               <p className="text-gray-500 text-[11px] leading-relaxed">
-                First-time inadvertent contact sharing. Content is masked, and the sender receives a policy notification banner.
+                Unintended pre-contract contact details are masked automatically before delivery.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs space-y-2">
-              <span className="font-bold text-orange-700 block">Tier 2: Feature Suspension</span>
+              <span className="font-bold text-orange-700 block">Tier 2: Temporary Messaging Limit</span>
               <p className="text-gray-500 text-[11px] leading-relaxed">
-                Persistent circumvention attempts. Messaging, proposal submission, and bidding capabilities are locked for 14 to 30 days.
+                Repeated mass-spam solicitation may pause outbound messaging during review.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs space-y-2">
-              <span className="font-bold text-red-700 block">Tier 3: Permanent Ban</span>
+              <span className="font-bold text-red-700 block">Tier 3: Account Removal</span>
               <p className="text-gray-500 text-[11px] leading-relaxed">
-                Severe or intentional off-platform payment routing. Permanent termination of account, forfeiture of platform rating, and blacklisting.
+                Fraud, impersonation, or phishing leads to account termination.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Enterprise Conversion Opt-Out */}
+        {/* Early Access Permanent Exemption */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <DollarSign className="h-5 w-5 text-green-700" />
-            4. Enterprise Conversion &amp; Direct Engagement Fee
+            4. Early Access Exemption &amp; Future Fees
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            If a client and freelancer wish to transition to a direct, off-platform working relationship within the 24-month period, they may do so legitimately through the <strong>WEYVORA Enterprise Conversion Program</strong> by paying a one-time transition fee equal to 12% of estimated first-year compensation or $2,500 (whichever is greater), thereby releasing both parties from non-circumvention restrictions.
+            Contracts and relationships started during early access are <strong>permanently exempt</strong> from conversion fees, any 24-month restriction, and off-platform payment penalties. When payment and escrow systems launch in a future release, applicable platform fees and terms will be announced beforehand.
           </p>
         </div>
 

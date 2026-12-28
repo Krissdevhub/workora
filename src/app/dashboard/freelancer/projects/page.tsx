@@ -22,7 +22,7 @@ import {
 } from "@/lib/marketplace/projectEligibility";
 
 export const metadata = {
-  title: "Browse Projects | Freelancer Workspace | WEYVORA",
+  title: "Browse Projects | Freelancer Workspace",
   description:
     "Explore verified fixed-price and hourly contracts with milestone payment protection and a flat 5% platform fee.",
 };

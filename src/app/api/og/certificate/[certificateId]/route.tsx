@@ -13,10 +13,9 @@ export async function GET(
 
   const { found, certificate } = await getCertificatePublicDetails(normalizedId);
 
-  const candidateName = found && certificate ? certificate.candidateName : "Verified Candidate";
-  const skillName = found && certificate ? certificate.skillName : "Technical Skill Proficiency";
-  const score = found && certificate ? `${certificate.score}%` : "100%";
-  const grade = found && certificate ? certificate.grade : "Distinction";
+  const candidateName = found && certificate ? certificate.candidateName : "Candidate";
+  const skillName = found && certificate ? certificate.skillName : "Technical Skill Assessment";
+  const score = found && certificate ? `${certificate.score}%` : "—";
   const certId = found && certificate ? certificate.certificateId : normalizedId;
   const isValid = found && certificate ? certificate.status === "active" : false;
 
@@ -150,7 +149,7 @@ export async function GET(
               marginBottom: "8px",
             }}
           >
-            Certificate of Verified Skill Proficiency
+            Certificate of Skill Test Completion
           </span>
 
           <span
@@ -214,10 +213,10 @@ export async function GET(
 
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: "10px", color: "#C8A261", textTransform: "uppercase", fontWeight: 700 }}>
-                Official Grade
+                Result
               </span>
-              <span style={{ fontSize: "20px", fontWeight: 900, color: "#FFFFFF" }}>
-                {grade}
+              <span style={{ fontSize: "18px", fontWeight: 900, color: "#FFFFFF" }}>
+                Skill test passed
               </span>
             </div>
 

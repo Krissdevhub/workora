@@ -49,6 +49,7 @@ interface MilestoneItem {
 interface ContractDetailViewProps {
   walletBalance?: number;
   walletCurrency?: string;
+  walletEnabled?: boolean;
   contract: {
     id: string;
     project_id: string;
@@ -99,6 +100,7 @@ export default function ContractDetailView({
   contract,
   walletBalance = 0,
   walletCurrency = "INR",
+  walletEnabled = false,
 }: ContractDetailViewProps) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
@@ -153,11 +155,10 @@ export default function ContractDetailView({
   };
 
   const handleApproveMilestone = async (milestoneId: string) => {
-    if (
-      !confirm(
-        "Are you sure you want to approve this milestone? This will release the funds from escrow to the freelancer."
-      )
-    ) {
+    const confirmText = walletEnabled
+      ? "Are you sure you want to approve this milestone? This will release the funds from escrow to the freelancer."
+      : "Work approved, payment handled outside WEYVORA.\n\nConfirm marking this deliverable as approved? No balance, ledger, transaction, or commission changes will occur.";
+    if (!confirm(confirmText)) {
       return;
     }
 
@@ -166,7 +167,11 @@ export default function ContractDetailView({
     setSuccessMsg("");
     try {
       await approveMilestone(milestoneId);
-      setSuccessMsg("Milestone approved and payment successfully released!");
+      setSuccessMsg(
+        walletEnabled
+          ? "Milestone approved and payment successfully released!"
+          : "Work approved, payment handled outside WEYVORA."
+      );
       router.refresh();
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to approve milestone.");
@@ -339,8 +344,8 @@ export default function ContractDetailView({
                 fromCurrency: contract.currency || "USD",
               })}
             </p>
-            <span className="text-[11px] text-emerald-600 font-medium">
-              WEYVORA Escrow Protected
+            <span className="text-[11px] text-amber-700 font-medium">
+              {walletEnabled ? "WEYVORA Escrow Protected" : "Escrow Coming soon ($0 early access fee)"}
             </span>
           </div>
 
@@ -353,16 +358,20 @@ export default function ContractDetailView({
                 fromCurrency: contract.currency || "USD",
               })}
             </p>
-            <span className="text-[11px] text-gray-400">Net after fees</span>
+            <span className="text-[11px] text-gray-400">
+              {walletEnabled ? "Net after fees" : "Handled outside WEYVORA"}
+            </span>
           </div>
 
           <div>
             <p className="text-xs font-medium text-gray-500 uppercase">
               Escrow Protection
             </p>
-            <div className="flex items-center gap-1.5 mt-2 text-emerald-700 font-semibold text-sm">
-              <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              <span>Full Guarantee</span>
+            <div className="flex items-center gap-1.5 mt-2 text-amber-700 font-semibold text-sm">
+              <ShieldCheck className={`w-5 h-5 ${walletEnabled ? "text-emerald-600" : "text-amber-600"}`} />
+              <span className={walletEnabled ? "text-emerald-700" : "text-amber-700"}>
+                {walletEnabled ? "Full Guarantee" : "Coming soon"}
+              </span>
             </div>
           </div>
         </div>
@@ -390,7 +399,9 @@ export default function ContractDetailView({
                   Payment Milestones & Deliverables
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Funds remain safely secured in escrow until you approve submitted work.
+                  {walletEnabled
+                    ? "Funds remain safely secured in escrow until you approve submitted work."
+                    : "Escrow & payment protection are Coming soon — approving marks work complete (payment handled outside WEYVORA)."}
                 </p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-gray-100 text-gray-700">
@@ -442,7 +453,10 @@ export default function ContractDetailView({
                           </span>
                           {isApproved && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Approved
+                              <CheckCircle2 className="w-3.5 h-3.5" />{" "}
+                              {walletEnabled
+                                ? "Approved"
+                                : "Work approved, payment handled outside WEYVORA"}
                             </span>
                           )}
                           {isSubmitted && (
@@ -455,12 +469,12 @@ export default function ContractDetailView({
                               Revision Active
                             </span>
                           )}
-                          {isFunded && !isApproved && (
+                          {walletEnabled && isFunded && !isApproved && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               <ShieldCheck className="w-3.5 h-3.5" /> Escrow Funded
                             </span>
                           )}
-                          {!isFunded && !isApproved && (
+                          {walletEnabled && !isFunded && !isApproved && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                               <Lock className="w-3 h-3" /> Unfunded
                             </span>
@@ -507,7 +521,7 @@ export default function ContractDetailView({
                       {!isApproved && (
                         <div className="pt-2 pl-10 space-y-2">
                           <div className="flex flex-wrap items-center gap-3">
-                            {!isFunded && (
+                            {walletEnabled && !isFunded && (
                               <button
                                 onClick={() => handleFundMilestone(milestone.id)}
                                 disabled={fundingMilestoneId === milestone.id}
@@ -522,14 +536,14 @@ export default function ContractDetailView({
 
                             <button
                               onClick={() => handleApproveMilestone(milestone.id)}
-                              disabled={!isFunded || approvingMilestoneId === milestone.id}
-                              title={!isFunded ? "Fund milestone from Client Wallet first" : undefined}
+                              disabled={(walletEnabled && !isFunded) || approvingMilestoneId === milestone.id}
+                              title={walletEnabled && !isFunded ? "Fund milestone from Client Wallet first" : undefined}
                               className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 shadow-sm cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               {approvingMilestoneId === milestone.id
-                                ? "Releasing Funds..."
-                                : "Approve & Release Payment"}
+                                ? walletEnabled ? "Releasing Funds..." : "Approving..."
+                                : walletEnabled ? "Approve & Release Payment" : "Mark work approved"}
                             </button>
 
                             <button
@@ -544,7 +558,7 @@ export default function ContractDetailView({
                             </button>
                           </div>
 
-                          {!isFunded && (
+                          {walletEnabled && !isFunded && (
                             <p className="text-[11px] text-amber-800 flex flex-wrap items-center gap-2">
                               <span>
                                 Wallet Available: <strong>{walletCurrency} {walletBalance.toFixed(2)}</strong>. Fund this milestone from your Client Wallet before releasing payout.
@@ -662,9 +676,13 @@ export default function ContractDetailView({
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-emerald-400" />
             </div>
-            <h4 className="text-base font-bold">WEYVORA Escrow Guarantee</h4>
+            <h4 className="text-base font-bold">
+              {walletEnabled ? "WEYVORA Escrow Guarantee" : "Escrow & Payment Protection (Coming soon)"}
+            </h4>
             <p className="text-xs text-blue-100 leading-relaxed">
-              Your deposited funds are held in secure escrow. Milestones are only released when you inspect and explicitly sign off on deliverables.
+              {walletEnabled
+                ? "Your deposited funds are held in secure escrow. Milestones are only released when you inspect and explicitly sign off on deliverables."
+                : "Automated escrow funding and payment protection are Coming soon. During early access, milestone approvals are status-only and payments are settled outside WEYVORA."}
             </p>
           </div>
         </div>

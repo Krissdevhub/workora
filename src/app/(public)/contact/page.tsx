@@ -1,7 +1,7 @@
 import { Mail, Building2, ShieldAlert } from "lucide-react";
 
 export const metadata = {
-  title: "Contact Us | WEYVORA",
+  title: "Contact Us",
   description:
     "Get in touch with WEYVORA support, enterprise partnerships, compliance, or dispute resolution teams.",
 };

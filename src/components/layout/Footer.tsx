@@ -20,7 +20,7 @@ export function Footer() {
       links: [
         { label: "Find Work", href: "/dashboard/freelancer/projects" },
         { label: "Skill Assessments", href: "/assessments" },
-        { label: "Verify Certificate", href: "/verify/certificate/CERT-V491A" },
+        { label: "Frequently Asked Questions", href: "/faq" },
         { label: "How It Works", href: "/how-it-works" },
       ],
     },
@@ -50,8 +50,8 @@ export function Footer() {
       <div className="border-b border-gray-200 bg-white py-4">
         <div className="container-weyvora flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-green-600" />
-            <span>Secure Payments</span>
+            <Shield className="h-4 w-4 text-amber-600" />
+            <span>Escrow &amp; Payment Protection (Coming soon)</span>
           </div>
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-blue-600" />
@@ -59,11 +59,7 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-gray-500" />
-            <span>Global Marketplace</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-800">5% flat fee</span>
-            <span>— never 20%</span>
+            <span>Early Access Marketplace</span>
           </div>
         </div>
       </div>
@@ -122,7 +118,7 @@ export function Footer() {
       <div className="border-t border-gray-200 bg-white">
         <div className="container-weyvora flex flex-col sm:flex-row items-center justify-between gap-4 py-5">
           <p className="text-xs text-gray-500">
-            © {year} WEYVORA Inc. A product of{" "}
+            © {year} WEYVORA. Operated by Krishna Pandey, sole proprietor,{" "}
             <a
               href="https://www.krissdevhub.dev/"
               target="_blank"

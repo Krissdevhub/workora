@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Review Proposals | WEYVORA",
+  title: "Review Proposals",
 };
 
 interface ProposalsReviewPageProps {

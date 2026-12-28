@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Pricing & Fees | WEYVORA",
+  title: "Pricing & Early Access",
   description:
-    "Free registration, free project posting, zero bidding fees, and an industry-low 5% platform fee on completed milestones. Keep 95% of your earnings.",
+    "Free registration, free project posting, zero bidding fees, and early access information on WEYVORA.",
 };
 
 export default function PricingPage() {
@@ -26,10 +26,10 @@ export default function PricingPage() {
               Transparent Model
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
-              Honest 5% Pricing. No Gimmicks.
+              Free During Early Access.
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
-              No subscription traps, no connect tokens, and no 20% platform cuts. WEYVORA only charges 5% upon approved milestone delivery.
+              Registration, project posting, and proposal submissions are free during early access. Any future platform fees will be announced before they apply.
             </p>
           </div>
         </div>
@@ -55,11 +55,11 @@ export default function PricingPage() {
 
               <div className="mb-6 p-4 rounded-lg bg-gray-50 border border-gray-150">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-gray-900">5%</span>
-                  <span className="text-xs text-gray-500 font-medium">on approved milestones</span>
+                  <span className="text-3xl font-extrabold text-gray-900">0%</span>
+                  <span className="text-xs text-gray-500 font-medium">during early access</span>
                 </div>
                 <p className="text-xs text-green-700 font-semibold mt-1">
-                  You keep 95% of your contract value.
+                  Future platform fees will be announced before they apply.
                 </p>
               </div>
 
@@ -70,19 +70,19 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Zero bidding fees (No paid "connects")</span>
+                  <span>Free proposal submissions</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Free access to proctored skill tests</span>
+                  <span>Free access to skill tests</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Verifiable certificate with QR verification</span>
+                  <span>Certificate with QR lookup page</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Direct client messaging and file delivery</span>
+                  <span>Direct client messaging and milestone tracking</span>
                 </li>
               </ul>
             </div>
@@ -128,7 +128,7 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Inspect verified assessment scores & ranks</span>
+                  <span>Inspect skill test scores &amp; certificates</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
@@ -136,11 +136,11 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Milestone review cycles and escrow security</span>
+                  <span>Escrow &amp; payment protection <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Coming soon</span></span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Multi-currency invoicing (USD, EUR, GBP, INR, etc.)</span>
+                  <span>Multi-currency wallet &amp; invoicing <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Coming soon</span></span>
                 </li>
               </ul>
             </div>
@@ -154,34 +154,24 @@ export default function PricingPage() {
           </div>
         </div>
 
-        {/* Optional Add-Ons */}
+        {/* Optional Programs */}
         <div className="rounded-xl border border-gray-200 bg-white p-6 md:p-8 mb-16 max-w-4xl mx-auto">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="h-4.5 w-4.5 text-blue-700" />
-            <h3 className="text-base font-bold text-gray-900">Optional Add-Ons</h3>
+            <h3 className="text-base font-bold text-gray-900">Early Access &amp; Verification</h3>
           </div>
           <p className="text-xs text-gray-500 mb-6">
-            Transparent upgrades designed to accelerate discovery without paywalling core workflows.
+            Core marketplace workflows remain complimentary during early access.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-gray-600">
+          <div className="grid grid-cols-1 gap-4 text-xs text-gray-600">
             <div className="p-4 rounded-lg bg-gray-50 border border-gray-150">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-gray-900 text-sm">Featured Project Listing</span>
-                <span className="font-bold text-blue-700">$29 / project</span>
-              </div>
-              <p className="text-gray-500 leading-relaxed">
-                Highlights your job post on category banners and top search results for 14 days, yielding faster proposals.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-lg bg-gray-50 border border-gray-150">
-              <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-gray-900 text-sm">Verified Enterprise Badge</span>
+                <span className="font-bold text-gray-900 text-sm">Organization Profile Review</span>
                 <span className="font-bold text-green-700">Complimentary</span>
               </div>
               <p className="text-gray-500 leading-relaxed">
-                Business identity and document verification by our compliance team to establish corporate trust.
+                Business and identity onboarding review by the WEYVORA team to keep marketplace participation genuine.
               </p>
             </div>
           </div>
@@ -195,19 +185,19 @@ export default function PricingPage() {
 
           <div className="rounded-xl border border-gray-200 p-5 bg-white">
             <h4 className="text-sm font-bold text-gray-900 mb-1">
-              How does WEYVORA calculate the 5% commission?
+              How do platform fees work during early access?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              When a client approves a milestone of $500, WEYVORA retains $25 (5%) to cover assessment proctoring, infrastructure, and credential registry. The freelancer receives $475 in their ledger balance.
+              Posting projects, submitting proposals, and agreeing contracts are free during early access. Any future platform commission or service fees will be announced before they apply.
             </p>
           </div>
 
           <div className="rounded-xl border border-gray-200 p-5 bg-white">
             <h4 className="text-sm font-bold text-gray-900 mb-1">
-              Are there any hidden withdrawal charges or foreign exchange markups?
+              When will escrow, payment protection, and multi-currency payouts launch?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              No. WEYVORA does not mark up conversion rates. Any bank transfer or intermediary network fees from regulated processors are passed through transparently without markup.
+              Escrow, multi-currency settlements, wallet funding, withdrawals, and payment protection are currently <strong>Coming soon</strong> and are disabled during early access. Contracts started during early access handle payments outside WEYVORA.
             </p>
           </div>
 
@@ -216,7 +206,7 @@ export default function PricingPage() {
               Are skill assessments completely free for freelancers?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              Yes, all standard foundational and intermediate skill evaluations (Next.js, Python, Figma, SQL, etc.) are 100% free with a 30-day cooldown between retakes.
+              Yes, standard skill evaluations (Next.js, Python, Figma, SQL, etc.) are 100% free with a 7-day cooldown between retakes.
             </p>
           </div>
         </div>

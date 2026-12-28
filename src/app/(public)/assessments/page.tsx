@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Skill Assessments & Certifications | WEYVORA",
+  title: "Skill Assessments & Certifications",
   description:
     "Prove your technical capabilities through proctored evaluations. Earn verifiable certificates recognized by global clients.",
 };
@@ -94,7 +94,7 @@ export default function AssessmentsDirectoryPage() {
               Prove Your Skills. Stand Out.
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed max-w-xl mx-auto">
-              Eliminate resume doubts. Take proctored evaluations, earn tamper-proof digital certificates, and win projects faster.
+              Prove your practical skills. Take timed assessments, earn shareable score certificates, and apply to client projects.
             </p>
           </div>
         </div>
@@ -127,8 +127,8 @@ export default function AssessmentsDirectoryPage() {
             <div className="flex items-start gap-2.5">
               <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
               <div>
-                <strong className="text-gray-900 block mb-0.5">Cryptographic Credential ID</strong>
-                Every certificate contains a unique validation hash verified on a public URL.
+                <strong className="text-gray-900 block mb-0.5">Unique Certificate ID</strong>
+                Every certificate contains a unique lookup identifier hosted on a public verification URL.
               </div>
             </div>
           </div>
@@ -191,7 +191,7 @@ export default function AssessmentsDirectoryPage() {
           ))}
         </div>
 
-        {/* Public Certificate Sample Link */}
+        {/* Public Certificate Verification */}
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-8 text-center max-w-xl mx-auto space-y-3">
           <div className="h-10 w-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mx-auto">
             <QrCode className="h-5 w-5" />
@@ -200,14 +200,14 @@ export default function AssessmentsDirectoryPage() {
             Public Certificate Verification
           </h3>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Every passed test generates an audit-grade verification page with a cryptographic badge for LinkedIn and resumes.
+            Every passed test generates a public verification page with your actual score and unique certificate ID for LinkedIn and resumes.
           </p>
           <div className="pt-2">
             <Link
-              href="/verify/certificate/CERT-V491A"
+              href="/dashboard/freelancer/assessments"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              View Sample Certificate Page <ArrowRight className="h-3.5 w-3.5" />
+              Take a Skill Assessment <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Saved Projects | WEYVORA Freelancer",
+  title: "Saved Projects",
   description: "Review and manage your bookmarked client opportunities.",
 };
 

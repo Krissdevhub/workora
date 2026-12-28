@@ -47,6 +47,7 @@ export default function FreelancerEarningsPage() {
   const [totalEarned, setTotalEarned] = React.useState(0);
   const [currency, setCurrency] = React.useState("INR");
   const [isFrozen, setIsFrozen] = React.useState(false);
+  const [walletEnabled, setWalletEnabled] = React.useState(false);
   const [transactions, setTransactions] = React.useState<any[]>([]);
   const [withdrawalRequests, setWithdrawalRequests] = React.useState<any[]>([]);
   const [bankAccounts, setBankAccounts] = React.useState<any[]>([]);
@@ -55,6 +56,7 @@ export default function FreelancerEarningsPage() {
     try {
       const res = await getFreelancerEarningsData();
       if (res.data) {
+        setWalletEnabled(Boolean((res.data as any).walletEnabled));
         setAvailableBalance(res.data.availableBalance || 0);
         setPendingBalance(res.data.pendingBalance || 0);
         setTotalEarned(res.data.totalEarned || 0);
@@ -368,29 +370,35 @@ export default function FreelancerEarningsPage() {
             <Badge variant="blue" size="md">
               {currency} Ledger
             </Badge>
-            <button
-              type="button"
-              onClick={handleOpenWithdrawModal}
-              disabled={!isWithdrawable}
-              title={
-                isFrozen
-                  ? "Wallet is temporarily frozen. Contact support."
-                  : !isWithdrawable
-                  ? "No withdrawable balance available."
-                  : "Withdraw funds to verified payout method"
-              }
-              data-testid="withdraw-funds-button"
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all select-none ${
-                isWithdrawable
-                  ? "text-white shadow-xs hover:opacity-95 cursor-pointer bg-[#1A7A4A]"
-                  : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-75"
-              }`}
-            >
-              <ArrowUpRight className="h-3.5 w-3.5" />
-              Withdraw Funds
-            </button>
+            {walletEnabled ? (
+              <button
+                type="button"
+                onClick={handleOpenWithdrawModal}
+                disabled={!isWithdrawable}
+                title={
+                  isFrozen
+                    ? "Wallet is temporarily frozen. Contact support."
+                    : !isWithdrawable
+                    ? "No withdrawable balance available."
+                    : "Withdraw funds to verified payout method"
+                }
+                data-testid="withdraw-funds-button"
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all select-none ${
+                  isWithdrawable
+                    ? "text-white shadow-xs hover:opacity-95 cursor-pointer bg-[#1A7A4A]"
+                    : "bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-75"
+                }`}
+              >
+                <ArrowUpRight className="h-3.5 w-3.5" />
+                Withdraw Funds
+              </button>
+            ) : (
+              <Badge variant="amber" size="md">
+                Withdrawals &amp; Wallets Coming soon
+              </Badge>
+            )}
           </div>
-          {!isWithdrawable && (
+          {walletEnabled && !isWithdrawable && (
             <p className="text-[11px] text-gray-500 font-medium flex items-center gap-1">
               <AlertCircle className="h-3.5 w-3.5 text-gray-400 shrink-0" />
               <span>
@@ -454,10 +462,8 @@ export default function FreelancerEarningsPage() {
           <span className="text-3xl font-black font-mono text-[#1B3A6B]">
             {currencySym}{platformFeesPaid.toFixed(2)}
           </span>
-          <span className="text-[11px] text-[#1A7A4A] block mt-1 font-semibold">
-            {savingsVsOtherPlatforms > 0
-              ? `Saved vs. 20% platforms: ${currencySym}${savingsVsOtherPlatforms.toFixed(2)}`
-              : "Standard 5% WEYVORA commission rate"}
+          <span className="text-[11px] text-[#7A7670] block mt-1 font-medium">
+            {walletEnabled ? "Platform service fee ledger record" : "Historical ledger record (Escrow & payouts Coming soon)"}
           </span>
         </div>
       </div>
@@ -474,18 +480,22 @@ export default function FreelancerEarningsPage() {
                 Verified Payout Bank Accounts
               </h3>
               <p className="text-xs text-[#7A7670]">
-                Beneficiary bank accounts linked to your WEYVORA profile for withdrawal processing
+                {walletEnabled
+                  ? "Beneficiary bank accounts linked to your WEYVORA profile for withdrawal processing"
+                  : "Bank linking & withdrawals are Coming soon (disabled during early access)"}
               </p>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setBankModalOpen(true)}
-            className="text-xs font-semibold text-[#1B3A6B] border-blue-200 hover:bg-blue-50"
-          >
-            <PlusCircle className="w-3.5 h-3.5 mr-1" /> Link Another Account
-          </Button>
+          {walletEnabled && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setBankModalOpen(true)}
+              className="text-xs font-semibold text-[#1B3A6B] border-blue-200 hover:bg-blue-50"
+            >
+              <PlusCircle className="w-3.5 h-3.5 mr-1" /> Link Another Account
+            </Button>
+          )}
         </div>
 
         {bankAccounts.length === 0 ? (

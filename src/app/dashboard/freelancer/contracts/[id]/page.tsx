@@ -4,7 +4,7 @@ import { getFreelancerContractDetail } from "@/app/actions/freelancer";
 import { FreelancerContractView } from "./FreelancerContractView";
 
 export const metadata: Metadata = {
-  title: "Contract Details & Work Delivery | WEYVORA",
+  title: "Contract Details & Work Delivery",
   description: "View contract terms, milestones, and submit project deliverables.",
 };
 

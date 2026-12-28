@@ -5,7 +5,7 @@ import { parseHiringMetadata } from "@/lib/client-utils";
 import ClientProfileForm from "./ClientProfileForm";
 
 export const metadata: Metadata = {
-  title: "Company Profile & Identity | Client Portal | WEYVORA",
+  title: "Company Profile & Identity | Client Portal",
   description: "Manage your client and company profile, branding, contact details, and public verification.",
 };
 

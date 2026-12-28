@@ -26,14 +26,14 @@ export async function generateMetadata({
 
   if (!found || !certificate) {
     return {
-      title: "Certificate Verification | WEYVORA Credential Registry",
+      title: "Certificate Verification",
       description:
-        "Official verification page for WEYVORA timed skill evaluation certificates.",
+        "Verification page for WEYVORA timed skill assessment certificates.",
     };
   }
 
-  const title = `WEYVORA Verified Skill Certificate — ${certificate.candidateName} (${certificate.skillName})`;
-  const description = `Excited to share that ${certificate.candidateName} has successfully earned a WEYVORA Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}). Credential independently verifiable on WEYVORA Public Registry.`;
+  const title = `WEYVORA Skill Certificate — ${certificate.candidateName} (${certificate.skillName})`;
+  const description = `${certificate.candidateName} passed the WEYVORA skill assessment in ${certificate.skillName} with a score of ${certificate.score}%.`;
   const canonicalUrl = `${publicDomain}/verify/certificate/${certificate.certificateId}`;
   const ogImageUrl = `${publicDomain}/api/og/certificate/${certificate.certificateId}`;
 
@@ -50,7 +50,7 @@ export async function generateMetadata({
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `WEYVORA Verified Certificate — ${certificate.candidateName}`,
+          alt: `WEYVORA Skill Certificate — ${certificate.candidateName}`,
         },
       ],
       type: "article",
@@ -171,7 +171,7 @@ export default async function CertificateVerificationPage({
                   : "text-gray-600"
               }`}
             >
-              WEYVORA Public Ledger • Cryptographically Verified
+              WEYVORA Public Credential Registry
             </span>
           </div>
         </div>
@@ -184,10 +184,10 @@ export default async function CertificateVerificationPage({
           <div className="flex items-center justify-between pb-3 border-b border-[#E5E3DC]">
             <div className="flex items-center gap-2 font-bold text-[#1A1915]">
               <ShieldCheck className="h-4 w-4 text-[#1A7A4A]" />
-              <span>Cryptographic Registry Verification Summary</span>
+              <span>Certificate Record Verification Summary</span>
             </div>
             <span className="text-[11px] text-[#7A7670] font-mono">
-              SHA-256 Validated
+              Record Status: {cert.status}
             </span>
           </div>
 
@@ -200,7 +200,7 @@ export default async function CertificateVerificationPage({
                 {cert.candidateName}
               </span>
               <span className="text-[10px] text-[#7A7670] block">
-                Verified Identity Attested
+                Skill test passed
               </span>
             </div>
 

@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Cookie Policy | WEYVORA",
+  title: "Cookie Policy",
   description: "Explanation of essential, functional, and analytical cookies utilized across the WEYVORA platform.",
 };
 

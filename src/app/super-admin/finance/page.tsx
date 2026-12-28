@@ -7,6 +7,7 @@ import {
   getAdminPaymentRequests,
   getAdminFinancialSettings,
 } from "@/app/actions/super-admin";
+import { isWalletEnabled } from "@/lib/financial";
 import { FinanceClientView } from "./FinanceClientView";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function AdminFinancePage() {
       reconciliationReport={reconciliationData.report}
       paymentOrders={paymentRequestsData.orders || []}
       initialSettings={financialSettings}
+      walletEnabled={isWalletEnabled()}
     />
   );
 }

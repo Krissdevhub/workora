@@ -807,12 +807,22 @@ export async function getFreelancerProfileDetailed() {
       .eq("user_id", user.id)
       .order("issued_at", { ascending: false });
 
-    // 6. Fetch reviews
-    const { data: reviews = [] } = await adminClient
+      // 6. Fetch reviews (excluding seeded/demo reviews)
+    const { data: rawReviews = [] } = await adminClient
       .from("reviews")
       .select("*, contracts(title)")
       .eq("reviewee_id", user.id)
       .order("created_at", { ascending: false });
+
+    const { isExcludedDemoReview } = await import("@/lib/marketplace/demoExclusions");
+    const reviews = (rawReviews || []).filter(
+      (r: any) =>
+        !isExcludedDemoReview({
+          reviewId: r.id,
+          reviewerId: r.reviewer_id,
+          revieweeId: r.reviewee_id,
+        })
+    );
 
     // 7. Fetch achievements
     const { data: achievements = [] } = await adminClient
@@ -1098,6 +1108,16 @@ export async function getPublicServiceById(serviceId: string) {
       .maybeSingle();
 
     if (error || !row) {
+      return { error: "Service not found or inactive.", service: null };
+    }
+
+    const { isExcludedDemoFreelancer } = await import("@/lib/marketplace/demoExclusions");
+    if (
+      isExcludedDemoFreelancer({
+        profileId: row.freelancer?.id || row.freelancer_id,
+        userId: row.freelancer?.user_id,
+      })
+    ) {
       return { error: "Service not found or inactive.", service: null };
     }
 
@@ -1388,14 +1408,16 @@ export async function getFreelancerReputationData() {
   try {
     const { user, flProfile, adminClient } = await getAuthenticatedFreelancer();
 
-    // 1. Fetch reviews
-    const { data: reviews = [] } = await adminClient
+    // 1. Fetch reviews (excluding seeded/demo reviews)
+    const { data: rawReviews = [] } = await adminClient
       .from("reviews")
       .select(`
         id,
         rating,
         title,
         comment,
+        reviewer_id,
+        reviewee_id,
         created_at,
         reviewer:users!reviews_reviewer_id_fkey (
           id,
@@ -1412,6 +1434,16 @@ export async function getFreelancerReputationData() {
       `)
       .eq("reviewee_id", user.id)
       .order("created_at", { ascending: false });
+
+    const { isExcludedDemoReview } = await import("@/lib/marketplace/demoExclusions");
+    const reviews = (rawReviews || []).filter(
+      (r: any) =>
+        !isExcludedDemoReview({
+          reviewId: r.id,
+          reviewerId: r.reviewer_id || r.reviewer?.id,
+          revieweeId: r.reviewee_id || user.id,
+        })
+    );
 
     // 2. Fetch all achievement types
     const { data: allTypes = [] } = await adminClient

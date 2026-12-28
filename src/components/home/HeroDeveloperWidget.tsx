@@ -62,9 +62,10 @@ export function HeroDeveloperWidget() {
             </button>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px] font-mono text-gray-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-            <span>LIVE</span>
+          <div className="flex items-center gap-1 text-[11px] font-mono text-gray-500">
+            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px] uppercase tracking-wider">
+              Example
+            </span>
           </div>
         </div>
 
@@ -85,7 +86,9 @@ export function HeroDeveloperWidget() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-bold text-gray-900 text-sm">Marcus Vance</h3>
-                    <CheckCircle2 className="h-4 w-4 text-blue-600 fill-blue-50" />
+                    <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-semibold">
+                      Example
+                    </span>
                   </div>
                   <p className="text-xs text-gray-500 font-medium">
                     Staff Next.js & TypeScript Architect
@@ -100,91 +103,93 @@ export function HeroDeveloperWidget() {
                   <Award className="h-3.5 w-3.5 text-green-600" />
                   <span>96% Score</span>
                 </div>
-                <span className="block text-[10px] text-gray-400 mt-0.5">Top 2% Globally</span>
+                <span className="block text-[10px] text-gray-500 mt-0.5">Skill test passed</span>
               </div>
             </div>
 
             {/* Code Block / Proof */}
             <div className="rounded-xl bg-[#0F172A] text-slate-200 p-4 font-mono text-[11px] leading-relaxed overflow-x-auto shadow-inner">
-              <div className="text-slate-400">// Cryptographically validated on WEYVORA Ledger</div>
+              <div className="text-slate-400">// Example Skill Assessment Record</div>
               <div>
                 <span className="text-[#38BDF8]">const</span> candidate = &#123;
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">credential:</span>{" "}
-                <span className="text-[#34D399]">&quot;CERT-V491A&quot;</span>,
+                <span className="text-[#94A3B8]">status:</span>{" "}
+                <span className="text-[#34D399]">&quot;Skill test passed (Example)&quot;</span>,
               </div>
               <div className="pl-4">
                 <span className="text-[#94A3B8]">proctoredScore:</span>{" "}
                 <span className="text-[#FBBF24]">96</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">verifiedSkills:</span> [
+                <span className="text-[#94A3B8]">skills:</span> [
                 <span className="text-[#38BDF8]">&quot;Next.js 15&quot;</span>,{" "}
                 <span className="text-[#38BDF8]">&quot;TypeScript&quot;</span>,{" "}
                 <span className="text-[#38BDF8]">&quot;PostgreSQL&quot;</span>],
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">platformTakeHome:</span>{" "}
-                <span className="text-[#34D399]">&quot;95% Net (5% fee)&quot;</span>
+                <span className="text-[#94A3B8]">earlyAccessFee:</span>{" "}
+                <span className="text-[#34D399]">&quot;$0 (Fees announced before launch)&quot;</span>
               </div>
               <div>&#125;;</div>
             </div>
 
-            {/* Escrow Floating Pill */}
+            {/* Escrow Coming Soon Pill */}
             <div className="flex items-center justify-between pt-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100 text-[11px] text-blue-900 font-medium">
-                <Lock className="h-3.5 w-3.5 text-blue-600" />
-                <span>Escrow Milestone 1: $4,500.00 Funded</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
+                <Lock className="h-3.5 w-3.5 text-amber-700" />
+                <span>Example Milestone 1 • Escrow Coming soon</span>
               </div>
 
               <Link
-                href="/verify/certificate/CERT-V491A"
+                href="/assessments"
                 className="text-xs text-blue-700 font-semibold hover:underline inline-flex items-center gap-1"
               >
-                Inspect Proof <ExternalLink className="h-3 w-3" />
+                Explore Tests <ExternalLink className="h-3 w-3" />
               </Link>
             </div>
           </div>
         ) : (
-          /* Tab 2: Escrow Ledger Card */
+          /* Tab 2: Milestone Example Card */
           <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-gray-700">Example Contract Milestone View</span>
+              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px] uppercase">
+                Example • Escrow Coming soon
+              </span>
+            </div>
             <div className="rounded-xl bg-[#0F172A] text-slate-200 p-4 font-mono text-[11px] leading-relaxed overflow-x-auto shadow-inner">
-              <div className="text-slate-400">// Milestone Escrow State</div>
+              <div className="text-slate-400">// Example Milestone Record</div>
               <div>&#123;</div>
               <div className="pl-4">
                 <span className="text-[#94A3B8]">&quot;contractId&quot;:</span>{" "}
-                <span className="text-[#38BDF8]">&quot;CTR-2026-881&quot;</span>,
+                <span className="text-[#38BDF8]">&quot;EXAMPLE-001&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;grossAmount&quot;:</span>{" "}
-                <span className="text-[#34D399]">&quot;$4,500.00 USD&quot;</span>,
+                <span className="text-[#94A3B8]">&quot;scope&quot;:</span>{" "}
+                <span className="text-[#34D399]">&quot;Phase 1 Architecture Delivery&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;weyvoraFee&quot;:</span>{" "}
-                <span className="text-[#FBBF24]">&quot;$225.00 (5.0%)&quot;</span>,
+                <span className="text-[#94A3B8]">&quot;escrowAndPayments&quot;:</span>{" "}
+                <span className="text-[#FBBF24]">&quot;COMING_SOON&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;freelancerPayout&quot;:</span>{" "}
-                <span className="text-[#34D399]">&quot;$4,275.00 (95.0%)&quot;</span>,
+                <span className="text-[#94A3B8]">&quot;multiCurrency&quot;:</span>{" "}
+                <span className="text-[#FBBF24]">&quot;COMING_SOON&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;escrowStatus&quot;:</span>{" "}
-                <span className="text-[#34D399]">&quot;FUNDS_SECURED_IN_ESCROW&quot;</span>,
-              </div>
-              <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;releaseCondition&quot;:</span>{" "}
-                <span className="text-[#38BDF8]">&quot;Client milestone approval&quot;</span>
+                <span className="text-[#94A3B8]">&quot;approvalCondition&quot;:</span>{" "}
+                <span className="text-[#38BDF8]">&quot;Client deliverable sign-off&quot;</span>
               </div>
               <div>&#125;</div>
             </div>
 
             <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-green-600" />
-                <span className="text-gray-700 font-medium">Zero-Risk Escrow Protection</span>
+                <ShieldCheck className="h-4 w-4 text-amber-600" />
+                <span className="text-gray-700 font-medium">Payment Protection &amp; Escrow</span>
               </div>
-              <span className="font-semibold text-green-700">100% Guaranteed</span>
+              <span className="font-semibold text-amber-700">Coming soon</span>
             </div>
           </div>
         )}

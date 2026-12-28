@@ -3,6 +3,7 @@
  * Public Module Exports
  */
 
+export * from "./featureFlags";
 export * from "./types";
 export * from "./currency";
 export * from "./commission";

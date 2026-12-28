@@ -40,6 +40,7 @@ interface ProposalDetailsViewProps {
   freelancer: any;
   certificates: any[];
   initialWalletCoverage?: ClientWalletCoverageResult | null;
+  walletEnabled?: boolean;
 }
 
 export default function ProposalDetailsView({
@@ -48,6 +49,7 @@ export default function ProposalDetailsView({
   freelancer,
   certificates,
   initialWalletCoverage = null,
+  walletEnabled = false,
 }: ProposalDetailsViewProps) {
   const router = useRouter();
   const { formatCurrency } = useCurrency();
@@ -365,7 +367,7 @@ export default function ProposalDetailsView({
               </button>
             </div>
 
-            {!isAwarded && !isRejected && initialWalletCoverage && (
+            {!isAwarded && !isRejected && walletEnabled && initialWalletCoverage && (
               <div
                 className={`p-3 rounded-lg border text-[11px] space-y-1 ${
                   initialWalletCoverage.eligible
@@ -398,16 +400,20 @@ export default function ProposalDetailsView({
           </div>
 
           <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-500 space-y-2 leading-relaxed">
-            <h4 className="font-bold text-gray-900 text-xs">Standard Milestone Escrow</h4>
+            <h4 className="font-bold text-gray-900 text-xs">
+              {walletEnabled ? "Standard Milestone Escrow" : "Milestone Escrow & Payment Protection (Coming soon)"}
+            </h4>
             <p>
-              To protect both you and the freelancer from fraud or future disputes, WEYVORA requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables.
+              {walletEnabled
+                ? "To protect both you and the freelancer from fraud or future disputes, WEYVORA requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables."
+                : "Escrow, multi-currency wallet settlement, and payment protection are currently unavailable during early access (Coming soon). You can accept proposals now without a wallet deposit and handle payments directly outside WEYVORA."}
             </p>
           </div>
         </div>
       </div>
 
       {/* 30% Minimum Wallet Coverage Popup Modal */}
-      {walletModalCoverage && (
+      {walletEnabled && walletModalCoverage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
           role="dialog"

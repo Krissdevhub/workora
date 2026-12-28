@@ -3,7 +3,7 @@ import { getFreelancerServices } from "@/app/actions/freelancer";
 import ServicesView from "./ServicesView";
 
 export const metadata: Metadata = {
-  title: "Services Marketplace | WEYVORA",
+  title: "Services Marketplace",
   description: "Offer pre-packaged deliverables with tiered pricing that clients can buy directly.",
 };
 

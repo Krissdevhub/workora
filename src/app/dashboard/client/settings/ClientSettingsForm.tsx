@@ -418,7 +418,7 @@ export default function ClientSettingsForm({
         )}
 
         <p className="text-xs text-gray-600">
-          Changing your account email initiates a two-way cryptographic verification link via Supabase Auth.
+          Changing your account email initiates a two-way email verification link via Supabase Auth.
         </p>
 
         <form onSubmit={handleRequestEmail} className="flex flex-col sm:flex-row items-center gap-3 max-w-lg">

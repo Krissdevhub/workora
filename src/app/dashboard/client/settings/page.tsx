@@ -5,7 +5,7 @@ import { parseHiringMetadata } from "@/lib/client-utils";
 import ClientSettingsForm from "./ClientSettingsForm";
 
 export const metadata: Metadata = {
-  title: "Account Settings & Security | Client Portal | WEYVORA",
+  title: "Account Settings & Security | Client Portal",
   description: "Manage client security settings, authentication, credentials, email, and preferences.",
 };
 

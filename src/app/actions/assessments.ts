@@ -907,12 +907,7 @@ export async function finalizeExamAttempt(
   if (mode === "certificate" && passed && integrityEvaluation.status === "CLEARED") {
     certificateId = `CERT-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
 
-    const achievementLevel =
-      scorePct >= 95
-        ? "Top 2% Globally (Expert Distinction)"
-        : scorePct >= 85
-        ? "Top 5% Globally (Advanced Professional)"
-        : "Verified Professional";
+    const achievementLevel = "Skill test passed";
 
     await adminClient.from("certificates").insert({
       certificate_id: certificateId,
@@ -1616,12 +1611,7 @@ export async function resolveAdminIntegrityReview(
 
       const candidateName = flProfile?.full_name || "Verified Professional";
       const scorePct = attempt.score || 0;
-      const achievementLevel =
-        scorePct >= 95
-          ? "Top 2% Globally (Expert Distinction)"
-          : scorePct >= 85
-          ? "Top 5% Globally (Advanced Professional)"
-          : "Verified Professional";
+      const achievementLevel = "Skill test passed";
 
       await adminClient.from("certificates").insert({
         certificate_id: certId,
@@ -1889,7 +1879,7 @@ export async function getFreelancerAssessmentHistory() {
       score,
       percentage: Number(c.percentage || score),
       grade,
-      achievementLevel: c.achievement_level || `Grade: ${grade}`,
+      achievementLevel: "Skill test passed",
       issuedAt: c.issued_at || c.created_at,
       issuedDateFormatted: new Date(c.issued_at || c.created_at || Date.now()).toLocaleDateString("en-US", {
         month: "long",
@@ -2034,7 +2024,7 @@ export async function getCertificatePublicDetails(certificateId: string) {
       score,
       percentage: Number(cert.percentage || score),
       grade,
-      achievementLevel: cert.achievement_level || `Grade: ${grade}`,
+      achievementLevel: "Skill test passed",
       issuedAt: cert.issued_at || cert.created_at,
       issuedDateFormatted,
       status: (cert.status || "active") as "active" | "revoked" | "expired",
@@ -2084,7 +2074,7 @@ export async function getFreelancerPublicCredentials(userId: string) {
       candidateName: c.candidate_name,
       score,
       grade,
-      achievementLevel: c.achievement_level || `Grade: ${grade}`,
+      achievementLevel: "Skill test passed",
       issuedAt: c.issued_at || c.created_at,
       issuedDateFormatted: new Date(c.issued_at || c.created_at || Date.now()).toLocaleDateString("en-US", {
         month: "short",

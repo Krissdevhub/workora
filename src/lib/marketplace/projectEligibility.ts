@@ -12,10 +12,14 @@
  * 5. Database records are never deleted; exclusion is enforced strictly server-side.
  */
 
+import {
+  EXCLUDED_DEMO_CLIENT_PROFILE_IDS,
+  EXCLUDED_DEMO_PROJECT_IDS,
+  isExcludedDemoProject,
+} from "./demoExclusions";
+
 export const KNOWN_TEST_PROJECT_IDS: string[] = [
-  "1654b8db-caf0-4416-a2bb-3eb275fede04", // "Test Foe the chechinkg"
-  "93c308a0-1d4c-4d45-a5ce-c9d2f48c8950", // "Test Enterprise Project Post"
-  "f99314ca-f9c2-468e-bba3-83ab0275b805", // "Enterprise Next.js Architecture Audit 1793786303993"
+  ...EXCLUDED_DEMO_PROJECT_IDS,
 ];
 
 export interface ProjectEligibilityOptions {
@@ -86,8 +90,11 @@ export function isEligibleMarketplaceProject(
     return false;
   }
 
-  // 2. Test Check: Strictly exclude test projects
-  if (isTestProject(project)) {
+  // 2. Explicit demo/test exclusion list & test project heuristics
+  if (
+    isExcludedDemoProject({ projectId: project.id, clientId: project.client_id }) ||
+    isTestProject(project)
+  ) {
     return false;
   }
 
@@ -125,7 +132,8 @@ export function applyEligibleProjectsFilter(
     .in("status", ["published", "receiving_proposals"])
     .not("title", "ilike", "Test %")
     .not("title", "ilike", "%chechinkg%")
-    .not("id", "in", `(${KNOWN_TEST_PROJECT_IDS.join(",")})`);
+    .not("id", "in", `(${KNOWN_TEST_PROJECT_IDS.join(",")})`)
+    .not("client_id", "in", `(${EXCLUDED_DEMO_CLIENT_PROFILE_IDS.join(",")})`);
 
   if (!allowSamples) {
     filtered = filtered

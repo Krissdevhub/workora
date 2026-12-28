@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui/Logo";
 import { PendingReviewActions } from "./PendingReviewActions";
 
 export const metadata = {
-  title: "Thank You — Profile Under Review | WEYVORA",
+  title: "Thank You — Profile Under Review",
   description: "Your WEYVORA profile has been submitted for quality and verification review.",
 };
 

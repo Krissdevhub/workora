@@ -4,7 +4,7 @@ import { MessagingWorkspace } from "@/components/dashboard/MessagingWorkspace";
 import { resolveProposalChatContext } from "@/app/actions/messages";
 
 export const metadata = {
-  title: "Client Messages | WEYVORA",
+  title: "Client Messages",
 };
 
 interface ClientMessagesPageProps {

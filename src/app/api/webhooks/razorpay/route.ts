@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { WebhookService } from "@/lib/financial";
+import { WebhookService, isWalletEnabled, WALLET_DISABLED_ERROR } from "@/lib/financial";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,10 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isWalletEnabled()) {
+      return NextResponse.json({ error: WALLET_DISABLED_ERROR }, { status: 503 });
+    }
+
     const signature = req.headers.get("x-razorpay-signature");
     if (!signature) {
       return NextResponse.json(

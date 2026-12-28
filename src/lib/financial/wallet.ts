@@ -11,6 +11,7 @@ import {
 } from "./types";
 import { executeLedgerTransaction } from "./ledger";
 import { fetchCompletedMilestoneFundingTxs } from "./paymentOrdersStore";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "./featureFlags";
 
 /**
  * Retrieves or initializes an active wallet for a user
@@ -227,6 +228,10 @@ export async function syncWalletBalances(
     platformFees?: number;
   } = {}
 ) {
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
+
   const adminClient = (await createAdminClient()) as any;
 
   // 1. Update wallets table if present
@@ -286,6 +291,10 @@ export async function setWalletFreezeState(
   reason: string,
   adminId: string
 ) {
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
+
   const adminClient = (await createAdminClient()) as any;
 
   try {

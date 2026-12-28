@@ -22,6 +22,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/server";
 import { getFreelancerPublicCredentials } from "@/app/actions/assessments";
 import { getAssessmentCredentialTitle } from "@/lib/certificates/credentialTitles";
+import { isExcludedDemoFreelancer, isExcludedDemoReview } from "@/lib/marketplace/demoExclusions";
 import { Button } from "@/components/ui/button";
 
 interface PublicFreelancerProfileProps {
@@ -42,7 +43,7 @@ export async function generateMetadata({
 
   if (!profile) {
     return {
-      title: "Freelancer Profile | WEYVORA",
+      title: "Freelancer Profile",
     };
   }
 
@@ -50,8 +51,8 @@ export async function generateMetadata({
   const headline = profile.professional_headline || "Independent Technical Specialist";
 
   return {
-    title: `${name} — ${headline} | WEYVORA Verified Talent`,
-    description: `View verified skill credentials, portfolio, and background for ${name} on WEYVORA.`,
+    title: `${name} — ${headline}`,
+    description: `View skill credentials, portfolio, and background for ${name} on WEYVORA.`,
   };
 }
 
@@ -87,12 +88,56 @@ export default async function PublicFreelancerProfilePage({
     .or(`id.eq.${id},user_id.eq.${id}`)
     .maybeSingle();
 
-  if (error || !profile) {
+  if (
+    error ||
+    !profile ||
+    isExcludedDemoFreelancer({ profileId: profile.id, userId: profile.user_id })
+  ) {
     notFound();
   }
 
-  // Authoritative genuine certificates from Supabase
-  const verifiedCertificates = await getFreelancerPublicCredentials(profile.user_id);
+  // Only expose real, active freelancer accounts publicly
+  const { data: userRow } = await adminClient
+    .from("users")
+    .select("role, profile_status, is_active")
+    .eq("id", profile.user_id)
+    .maybeSingle();
+
+  if (
+    !userRow ||
+    userRow.role !== "freelancer" ||
+    userRow.profile_status !== "active" ||
+    userRow.is_active === false
+  ) {
+    notFound();
+  }
+
+  // Authoritative genuine certificates and non-demo reviews from Supabase
+  const [verifiedCertificates, reviewsRes] = await Promise.all([
+    getFreelancerPublicCredentials(profile.user_id),
+    adminClient
+      .from("reviews")
+      .select("id, rating, reviewer_id, reviewee_id")
+      .eq("reviewee_id", profile.user_id)
+      .eq("is_public", true),
+  ]);
+
+  const genuineReviews = (reviewsRes.data || []).filter(
+    (r: any) =>
+      !isExcludedDemoReview({
+        reviewId: r.id,
+        reviewerId: r.reviewer_id,
+        revieweeId: r.reviewee_id,
+      })
+  );
+  const reviewCount = genuineReviews.length;
+  const computedRating =
+    reviewCount > 0
+      ? (
+          genuineReviews.reduce((acc: number, r: any) => acc + Number(r.rating || 0), 0) /
+          reviewCount
+        ).toFixed(2)
+      : null;
 
   const displayName = profile.full_name || "Verified Freelancer";
   const headline = profile.professional_headline || "Independent Specialist";
@@ -126,7 +171,7 @@ export default async function PublicFreelancerProfilePage({
             <ChevronLeft className="h-4 w-4" /> Back to Freelancers Directory
           </Link>
           <span className="text-[11px] font-semibold text-[#7A7670]">
-            WEYVORA Verified Talent Profile
+            WEYVORA Freelancer Profile
           </span>
         </div>
 
@@ -172,7 +217,7 @@ export default async function PublicFreelancerProfilePage({
                   <span>•</span>
                   <span className="flex items-center gap-1 text-gray-900 font-semibold">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {profile.rating ? Number(profile.rating).toFixed(2) : "5.0"} ({profile.review_count || 0} reviews)
+                    {computedRating ? `${computedRating} (${reviewCount} ${reviewCount === 1 ? "review" : "reviews"})` : "No reviews yet"}
                   </span>
                   <span>•</span>
                   <span>{profile.total_projects_completed || 0} contracts completed</span>
@@ -239,10 +284,10 @@ export default async function PublicFreelancerProfilePage({
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-[#1A1915]">
-                  WEYVORA Verified Credentials ({verifiedCertificates.length})
+                  Skill Test Credentials ({verifiedCertificates.length})
                 </h2>
                 <p className="text-xs text-[#7A7670]">
-                  Standardized, proctored competency credentials permanently verified on the WEYVORA Ledger.
+                  Standardized competency scores recorded in the WEYVORA Credential Registry.
                 </p>
               </div>
             </div>
@@ -268,7 +313,7 @@ export default async function PublicFreelancerProfilePage({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F0F9F4] text-[#1A7A4A] border border-[#A7D9BC]">
-                          <CheckCircle2 className="h-3 w-3" /> {cert.grade}
+                          <CheckCircle2 className="h-3 w-3" /> Skill test passed
                         </span>
                         <span className="font-mono text-[10px] text-[#7A7670]">
                           {cert.certificateId}
@@ -296,7 +341,7 @@ export default async function PublicFreelancerProfilePage({
                     <div className="pt-3 border-t border-[#E5E3DC] flex items-center justify-between gap-2">
                       <span className="text-[11px] text-[#7A7670] flex items-center gap-1">
                         <ShieldCheck className="h-3.5 w-3.5 text-[#1A7A4A]" />
-                        Ledger Verified
+                        Skill test passed
                       </span>
 
                       <Link

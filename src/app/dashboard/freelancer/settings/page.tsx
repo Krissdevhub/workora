@@ -5,7 +5,7 @@ import { getFreelancerNotificationPreferences } from "@/app/actions/freelancer";
 import FreelancerSettingsForm from "./FreelancerSettingsForm";
 
 export const metadata: Metadata = {
-  title: "Account Settings & Security | WEYVORA Freelancer",
+  title: "Account Settings & Security",
   description: "Manage personal credentials, currency preferences, identity verification, and security.",
 };
 

@@ -3,7 +3,7 @@ import { getFreelancerSupportTickets } from "@/app/actions/freelancer";
 import SupportView from "./SupportView";
 
 export const metadata: Metadata = {
-  title: "Support & Safety | WEYVORA",
+  title: "Support & Safety",
   description: "Get assistance from WEYVORA mediation specialists or report safety issues.",
 };
 

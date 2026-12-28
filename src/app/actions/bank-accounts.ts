@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { WithdrawalService } from "@/lib/financial";
+import { WithdrawalService, isWalletEnabled, WALLET_DISABLED_ERROR } from "@/lib/financial";
 
 export async function getUserBankAccounts() {
   const supabase = (await createClient()) as any;
@@ -25,6 +25,10 @@ export async function addBankAccount(input: {
   bankName: string;
   accountType?: "savings" | "current";
 }) {
+  if (!isWalletEnabled()) {
+    return { error: WALLET_DISABLED_ERROR };
+  }
+
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 

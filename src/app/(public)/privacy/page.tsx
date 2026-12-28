@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Privacy Policy | WEYVORA Legal",
-  description: "WEYVORA's commitment to user data privacy, GDPR, CCPA compliance, and secure handling of professional credentials.",
+  title: "Privacy Policy",
+  description: "WEYVORA's commitment to user data privacy, GDPR, CCPA compliance, and handling of assessment records.",
 };
 
 export default function PrivacyPage() {
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">1. Data Minimization Principles</h2>
             <p>
-              WEYVORA complies with global data privacy frameworks including the General Data Protection Regulation (GDPR) and California Consumer Privacy Act (CCPA). We only collect information necessary to operate the talent marketplace, administer skill assessments, and ensure project collaboration.
+              WEYVORA is operated by Krishna Pandey, sole proprietor, KrissDevHub Technologies. We follow applicable data privacy standards including GDPR and CCPA principles and only collect information necessary to operate the talent marketplace, administer skill assessments, and enable project collaboration.
             </p>
           </section>
 
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
               <li><strong>Account Identifiers:</strong> Name, verified email address, encrypted authentication hashes.</li>
               <li><strong>Profile Information:</strong> Professional headlines, portfolios, skill histories, timezones, and hourly rate preferences.</li>
               <li><strong>Verification Records:</strong> Government identification documents (stored encrypted and accessible only by compliance personnel).</li>
-              <li><strong>Assessment Telemetry:</strong> Session start times, response durations, and cryptographic certificate IDs.</li>
+              <li><strong>Assessment Telemetry:</strong> Session start times, response durations, and unique certificate IDs.</li>
             </ul>
           </section>
 

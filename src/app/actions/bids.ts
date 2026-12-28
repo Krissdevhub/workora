@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { MEMBERSHIP_PLANS, MembershipPlan } from "@/lib/marketplace/bidsConfig";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "@/lib/financial";
 
 export type { MembershipPlan };
 
@@ -80,7 +81,7 @@ export async function getFreelancerBidSummary(): Promise<{
     const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
     const nextReplenishmentAt = nextMonth.toISOString();
 
-    if (!hasInitialGrant) {
+    if (!hasInitialGrant && isWalletEnabled()) {
       // Automatically provision Early Access Launch Bonus for new/existing account
       const refId = `BID-INIT-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(7).toUpperCase()}`;
       await adminClient.from("transactions").insert({
@@ -172,6 +173,10 @@ export async function getFreelancerBidSummary(): Promise<{
 
 export async function upgradeMembershipPlan(planId: string) {
   try {
+    if (!isWalletEnabled()) {
+      return { error: WALLET_DISABLED_ERROR };
+    }
+
     const supabase = (await createClient()) as any;
     const adminClient = (await createAdminClient()) as any;
 

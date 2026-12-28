@@ -3,12 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
-import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
+import { fetchCompletedMilestoneFundingTxs, isWalletEnabled } from "@/lib/financial";
 import ContractDetailView from "./ContractDetailView";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contract Details | WEYVORA Client Portal",
+  title: "Contract Details",
   description: "View contract scope, deliverables, payment milestones, and release escrow funds.",
 };
 
@@ -148,6 +148,7 @@ export default async function ClientContractDetailPage({
         contract={formattedContract}
         walletBalance={walletRes.data?.availableBalance ?? 0}
         walletCurrency={walletRes.data?.currency || contract.currency || "INR"}
+        walletEnabled={isWalletEnabled()}
       />
     </div>
   );

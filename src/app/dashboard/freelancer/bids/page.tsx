@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getFreelancerBidSummary } from "@/app/actions/bids";
+import { isWalletEnabled } from "@/lib/financial";
 import FreelancerBidsClientView from "./FreelancerBidsClientView";
 
 export const metadata = {
-  title: "Membership & Bids | WEYVORA Freelancer",
-  description: "Manage your WEYVORA bidding allowance, early access bonus, and membership tier.",
+  title: "Membership & Bids",
+  description: "Manage your WEYVORA bidding allowance and early access status.",
 };
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,6 @@ export default async function FreelancerBidsPage() {
     );
   }
 
-  return <FreelancerBidsClientView initialSummary={summary} />;
+  return <FreelancerBidsClientView initialSummary={summary} walletEnabled={isWalletEnabled()} />;
 }
 

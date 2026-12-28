@@ -8,6 +8,7 @@ import { AddFundsModal } from "./AddFundsModal";
 import { getCurrencySymbol } from "@/lib/currency";
 
 interface ClientWalletCardProps {
+  walletEnabled?: boolean;
   availableBalance: number;
   reservedEscrow: number;
   totalDeposited: number;
@@ -19,6 +20,7 @@ interface ClientWalletCardProps {
 }
 
 export function ClientWalletCard({
+  walletEnabled = false,
   availableBalance,
   reservedEscrow,
   totalDeposited,
@@ -54,20 +56,28 @@ export function ClientWalletCard({
                 )}
               </div>
               <p className="text-xs text-blue-200/80 mt-0.5">
-                Double-entry escrow vault for instant milestone funding with zero disbursement delay
+                {walletEnabled
+                  ? "Double-entry escrow vault for instant milestone funding with zero disbursement delay"
+                  : "Escrow, multi-currency wallet settlement, and payment protection — Coming soon"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Button
-              onClick={() => setModalOpen(true)}
-              size="sm"
-              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm px-4 py-2 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              Add Funds to Wallet
-            </Button>
+            {walletEnabled ? (
+              <Button
+                onClick={() => setModalOpen(true)}
+                size="sm"
+                className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-sm px-4 py-2 cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                Add Funds to Wallet
+              </Button>
+            ) : (
+              <Badge variant="amber" className="bg-amber-400/20 text-amber-200 border-amber-400/40 font-semibold text-[11px] px-3 py-1">
+                Escrow &amp; Top-Up Coming soon
+              </Badge>
+            )}
           </div>
         </div>
 
@@ -146,13 +156,15 @@ export function ClientWalletCard({
         </div>
       </div>
 
-      <AddFundsModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        currency={currency}
-        currentBalance={availableBalance}
-        depositFeePercentage={depositFeePercentage}
-      />
+      {walletEnabled && (
+        <AddFundsModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          currency={currency}
+          currentBalance={availableBalance}
+          depositFeePercentage={depositFeePercentage}
+        />
+      )}
     </>
   );
 }

@@ -24,6 +24,9 @@
 
 # scratch scripts & temporary artifacts
 /scratch/
+*db_snapshot*
+db_snapshot.json
+output.txt
 *.log
 *.log*
 npm-debug.log*

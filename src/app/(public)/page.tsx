@@ -62,19 +62,7 @@ export default async function HomePage() {
     .order("name")
     .limit(8);
 
-  // Fetch platform stats
-  const { count: freelancerCount } = await supabase
-    .from("freelancer_profiles")
-    .select("*", { count: "exact", head: true });
-
-  const { count: projectCount } = await supabase
-    .from("projects")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "published");
-
   const cats = (categories as Category[]) ?? [];
-  const fCount = freelancerCount ?? 1480;
-  const pCount = projectCount ?? 280;
 
   const quickStackTags = [
     { label: "Next.js 15", query: "Next.js" },
@@ -100,9 +88,9 @@ export default async function HomePage() {
               {/* Engineering Terminal Badge — Zero Sparkles */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gray-100/80 border border-gray-200 text-xs font-mono text-gray-700">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-semibold text-gray-800">SYSTEM V2.4</span>
+                <span className="font-semibold text-gray-800">EARLY ACCESS</span>
                 <span className="text-gray-400">•</span>
-                <span>PROCTORED ASSESSMENTS &amp; 5% FLAT COMMISSION</span>
+                <span>PROCTORED SKILL TESTS &amp; DIRECT COLLABORATION</span>
               </div>
 
               {/* High-Precision Headline */}
@@ -115,7 +103,7 @@ export default async function HomePage() {
 
               {/* Subtitle */}
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-                A merit-based talent exchange for builders. Pre-evaluated technical assessments, tamper-proof cryptographic credentials, and an honest 5% platform fee.
+                A merit-based talent exchange for builders. Standardized technical assessments, lookupable score certificates, and free early-access collaboration. Escrow and payment protection are Coming soon.
               </p>
 
               {/* Developer Search Bar */}
@@ -178,15 +166,15 @@ export default async function HomePage() {
               <div className="pt-4 border-t border-gray-200/80 flex flex-wrap items-center gap-6 text-xs text-gray-500">
                 <div className="flex items-center gap-1.5 font-medium">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>5% Flat Fee (Never 20%)</span>
+                  <span>Early Access: Free to Use</span>
                 </div>
                 <div className="flex items-center gap-1.5 font-medium">
                   <CheckCircle2 className="h-4 w-4 text-blue-600" />
                   <span>Proctored Coding Tests</span>
                 </div>
                 <div className="flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="h-4 w-4 text-gray-700" />
-                  <span>Zero Bidding Charges</span>
+                  <CheckCircle2 className="h-4 w-4 text-amber-600" />
+                  <span>Escrow &amp; Wallet (Coming soon)</span>
                 </div>
               </div>
             </div>
@@ -194,32 +182,6 @@ export default async function HomePage() {
             {/* Right: Live Interactive Developer Widget */}
             <div className="lg:col-span-5 lg:pl-4">
               <HeroDeveloperWidget />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════
-          STATS BAR
-      ═══════════════════════════════════════════ */}
-      <section className="border-b border-gray-200 bg-gray-50/70 py-8">
-        <div className="container-weyvora">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 divide-x-0 md:divide-x divide-gray-200">
-            <div className="stat-item pl-0 md:pl-8 first:pl-0">
-              <div className="stat-value">{fCount.toLocaleString()}+</div>
-              <div className="stat-label">Verified professionals</div>
-            </div>
-            <div className="stat-item pl-0 md:pl-8">
-              <div className="stat-value">{pCount.toLocaleString()}+</div>
-              <div className="stat-label">Active projects</div>
-            </div>
-            <div className="stat-item pl-0 md:pl-8">
-              <div className="stat-value">5%</div>
-              <div className="stat-label">Platform commission</div>
-            </div>
-            <div className="stat-item pl-0 md:pl-8">
-              <div className="stat-value">30+</div>
-              <div className="stat-label">Skill categories</div>
             </div>
           </div>
         </div>
@@ -302,21 +264,26 @@ export default async function HomePage() {
             <p className="text-label mb-2">Engineered For Quality</p>
             <h2 className="heading-2">Everything you need to hire, build, and scale with certainty</h2>
             <p className="text-sm sm:text-base text-gray-600 mt-2">
-              WEYVORA combines proctored technical vetting, milestone escrow protection, and a transparent 5% platform fee to guarantee high-performance collaboration.
+              WEYVORA combines proctored skill assessments, clear milestone workflows, and transparent early-access terms.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {/* Feature 1 */}
             <div className="p-6 rounded-xl bg-white border border-gray-200 shadow-xs hover:border-gray-300 transition-all">
-              <div className="h-10 w-10 rounded-lg bg-blue-50 flex items-center justify-center mb-4 text-[#1B3A6B]">
+              <div className="h-10 w-10 rounded-lg bg-amber-50 flex items-center justify-center mb-4 text-amber-700">
                 <Shield className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-gray-900 mb-2">
-                Milestone Escrow Protection
-              </h3>
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="text-base font-bold text-gray-900">
+                  Escrow &amp; Payment Protection
+                </h3>
+                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">
+                  Coming soon
+                </span>
+              </div>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Project funds are deposited upfront into secure escrow. Clients inspect code deliverables before approving payment; freelancers are guaranteed payment for approved work.
+                Automated milestone escrow, wallet settlement, and multi-currency payouts are Coming soon and unavailable during early access.
               </p>
             </div>
 
@@ -329,7 +296,7 @@ export default async function HomePage() {
                 Proctored Skill Assessments
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                No self-reported buzzwords or inflated resumes. Candidates complete timed, standardized coding assessments with tamper-proof cryptographic credential badges.
+                Candidates complete timed, standardized coding assessments showing their actual score and Skill test passed status.
               </p>
             </div>
 
@@ -339,10 +306,10 @@ export default async function HomePage() {
                 <Scale className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-gray-900 mb-2">
-                Fair 5% Flat Platform Fee
+                Transparent Early Access Fees
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Legacy platforms deduct 10%–20% and charge for &apos;connects&apos; tokens. WEYVORA charges a flat 5% on completed milestones—meaning engineers keep 95% of their gross earnings.
+                Registration, project posting, and proposals are free during early access. Any future platform fees will be announced before they apply.
               </p>
             </div>
 
@@ -365,10 +332,10 @@ export default async function HomePage() {
                 <Award className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-gray-900 mb-2">
-                Verified Proof of Work
+                Objective Skill Scores
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Review verified past deliverables, client feedback scores, on-time delivery rates, and proctored technical percentiles before initiating a contract.
+                Review actual technical assessment scores and public certificate records before initiating a contract.
               </p>
             </div>
 
@@ -395,7 +362,7 @@ export default async function HomePage() {
                   Need senior technical talent for your next release?
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
-                  Post your technical scope in 2 minutes. Receive proposals from pre-screened engineers with verified assessment percentiles and clear milestone milestones.
+                  Post your technical scope in minutes. Review applicants with real skill assessment scores and clear milestone deliverables.
                 </p>
               </div>
               <div>
@@ -417,7 +384,7 @@ export default async function HomePage() {
                   Looking for premium contracts and zero bidding fees?
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
-                  Prove your skills through standardized assessments, earn tamper-proof credentials, and submit unlimited free proposals to verified global clients.
+                  Prove your skills through standardized assessments, earn shareable score certificates, and submit proposals free during early access.
                 </p>
               </div>
               <div>
@@ -455,9 +422,9 @@ export default async function HomePage() {
               </div>
               <ol className="space-y-5">
                 {[
-                  { step: "01", title: "Post technical scope", desc: "List deliverables, required framework proficiency, and milestone budget — completely free." },
-                  { step: "02", title: "Review verified scores", desc: "Filter candidates by confirmed proctored test percentiles, not self-reported claims." },
-                  { step: "03", title: "Approve milestone release", desc: "Funds held in escrow are released only when code deliverables pass acceptance checks." },
+                  { step: "01", title: "Post technical scope", desc: "List deliverables, required framework proficiency, and budget range — completely free." },
+                  { step: "02", title: "Review assessment scores", desc: "Evaluate candidates by their actual proctored test scores and Skill test passed status." },
+                  { step: "03", title: "Approve milestones cleanly", desc: "Track deliverable approvals in your workspace. Automated escrow is Coming soon." },
                 ].map(({ step, title, desc }) => (
                   <li key={step} className="flex gap-4">
                     <span className="h-7 w-7 rounded-md bg-gray-100 text-xs font-mono font-bold text-gray-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -482,9 +449,9 @@ export default async function HomePage() {
               </div>
               <ol className="space-y-5">
                 {[
-                  { step: "01", title: "Pass proctored evaluation", desc: "Take timed assessments in React, Next.js, Python, or SQL and earn tamper-proof certificates." },
-                  { step: "02", title: "Bid without artificial fees", desc: "Zero 'connects' tokens or bidding charges. Apply freely to projects matching your rank." },
-                  { step: "03", title: "Keep 95% of your contract", desc: "WEYVORA takes only 5% on approved milestones. 95% goes directly to your earnings ledger." },
+                  { step: "01", title: "Pass timed assessment", desc: "Take assessments in React, Next.js, Python, or SQL and earn public score certificates." },
+                  { step: "02", title: "Submit free proposals", desc: "Apply freely during early access to open client projects without posting or proposal fees." },
+                  { step: "03", title: "Keep full early-access terms", desc: "Escrow, multi-currency wallet, and payment protection are Coming soon; early-access contracts settle outside WEYVORA." },
                 ].map(({ step, title, desc }) => (
                   <li key={step} className="flex gap-4">
                     <span
@@ -506,49 +473,43 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          THE WEYVORA DIFFERENCE (5% vs 20%)
+          PLATFORM CAPABILITY SUMMARY
       ═══════════════════════════════════════════ */}
       <section className="section bg-gray-50/70 border-t border-gray-200">
         <div className="container-weyvora">
           <div className="text-center mb-10">
-            <p className="text-label mb-2">Marketplace Comparison</p>
-            <h2 className="heading-2">Built for fairness &amp; developer trust</h2>
+            <p className="text-label mb-2">Early Access Availability</p>
+            <h2 className="heading-2">Built for clarity &amp; transparent expectations</h2>
           </div>
 
           <div className="max-w-2xl mx-auto">
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
-              <div className="grid grid-cols-3 text-center border-b border-gray-200">
+              <div className="grid grid-cols-2 text-center border-b border-gray-200">
                 <div className="p-3.5 bg-gray-50 border-r border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Capability
                 </div>
-                <div className="p-3.5 bg-blue-50/70 border-r border-gray-200 text-xs font-bold text-blue-900 uppercase tracking-wider">
-                  WEYVORA
-                </div>
-                <div className="p-3.5 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Legacy Platforms
+                <div className="p-3.5 bg-blue-50/70 text-xs font-bold text-blue-900 uppercase tracking-wider">
+                  Early Access Status
                 </div>
               </div>
               {[
-                ["Platform commission", "5% Flat", "10% – 20% Cuts"],
-                ["Proposal fees (Connects)", "100% Free", "Paid Tokens Required"],
-                ["Skill verification", "Proctored & Audited", "Self-Reported Badges"],
-                ["Certificate authenticity", "Cryptographic URL & QR", "None / Screenshots"],
-                ["Project posting", "Free", "Free / Up-charges"],
-                ["Multi-currency escrow", "9 Currencies supported", "High FX Conversion Rates"],
-              ].map(([feature, weyvora, others], i) => (
+                ["Project posting & proposals", "Active (Free during early access)"],
+                ["Timed skill assessments", "Active (Actual score & Skill test passed)"],
+                ["Public certificate lookup URL & QR", "Active"],
+                ["Milestone deliverable tracking", "Active (Status-only approval)"],
+                ["Escrow & payment protection", "Coming soon"],
+                ["Multi-currency wallet & payouts", "Coming soon"],
+              ].map(([feature, status], i) => (
                 <div
                   key={feature}
-                  className={`grid grid-cols-3 text-center border-b last:border-b-0 border-gray-100 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/30"}`}
+                  className={`grid grid-cols-2 text-center border-b last:border-b-0 border-gray-100 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/30"}`}
                 >
                   <div className="p-3.5 border-r border-gray-100 text-xs sm:text-sm text-gray-700 text-left px-5 font-medium">
                     {feature}
                   </div>
-                  <div className="p-3.5 border-r border-gray-100 text-xs sm:text-sm font-semibold text-green-700 flex items-center justify-center gap-1 bg-green-50/40">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
-                    {weyvora}
-                  </div>
-                  <div className="p-3.5 text-xs sm:text-sm text-gray-400">
-                    {others}
+                  <div className="p-3.5 text-xs sm:text-sm font-semibold text-gray-800 flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className={`h-3.5 w-3.5 ${status === "Coming soon" ? "text-amber-600" : "text-green-600"}`} />
+                    <span className={status === "Coming soon" ? "text-amber-700" : "text-green-700"}>{status}</span>
                   </div>
                 </div>
               ))}
@@ -566,7 +527,7 @@ export default async function HomePage() {
             Ready to hire or prove your engineering skills?
           </h2>
           <p className="text-gray-300 mb-8 max-w-md mx-auto text-xs sm:text-sm leading-relaxed">
-            Join thousands of developers and companies on the verified talent network with fair 5% platform fees.
+            Join WEYVORA during early access to connect with specialists and showcase timed skill assessment scores.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

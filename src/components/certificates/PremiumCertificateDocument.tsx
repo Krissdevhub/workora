@@ -60,7 +60,7 @@ export function PremiumCertificateDocument({
   const isRevoked = certificate.status === "revoked";
 
   // Official Achievement Description for LinkedIn
-  const shareText = `Excited to share that I have successfully earned my WEYVORA Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}).\n\nCredential independently verifiable through WEYVORA's Public Credential Registry: ${certificate.verificationUrl}`;
+  const shareText = `Excited to share that I have successfully passed my WEYVORA skill assessment in ${certificate.skillName} with a score of ${certificate.score}%.\n\nCertificate record URL on WEYVORA Registry: ${certificate.verificationUrl}`;
 
   // Server-Authoritative PDF Download
   async function handleDownloadPdf() {
@@ -246,7 +246,7 @@ export function PremiumCertificateDocument({
               Official Assessment Certificate
             </span>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0D1B3E] tracking-tight uppercase font-serif">
-              Certificate of Verified Skill Proficiency
+              Certificate of Skill Test Completion
             </h1>
             <p className="text-xs sm:text-sm text-[#7A7670] font-medium tracking-wide">
               Official accreditation issued under the WEYVORA Proctored Examination Standard
@@ -265,7 +265,7 @@ export function PremiumCertificateDocument({
               <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#C8A261] to-transparent mt-1" />
             </div>
             <p className="text-xs sm:text-sm text-[#4A4740] max-w-2xl mx-auto pt-2 leading-relaxed">
-              has completed a timed, rigorous, proctored evaluation and demonstrated verified technical competence in
+              has passed a timed, proctored evaluation and met the scoring criteria for
             </p>
           </div>
 
@@ -283,7 +283,7 @@ export function PremiumCertificateDocument({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-2">
             <div className="p-3 bg-white rounded-xl border border-[#E5E3DC] shadow-2xs">
               <span className="text-[10px] font-bold text-[#7A7670] uppercase tracking-wider block">
-                Verified Score
+                Actual Score
               </span>
               <span className="text-xl sm:text-2xl font-black text-[#1A7A4A] mt-0.5 block">
                 {certificate.score}%
@@ -292,10 +292,10 @@ export function PremiumCertificateDocument({
 
             <div className="p-3 bg-white rounded-xl border border-[#E5E3DC] shadow-2xs">
               <span className="text-[10px] font-bold text-[#7A7670] uppercase tracking-wider block">
-                Official Grade
+                Result
               </span>
-              <span className="text-xl sm:text-2xl font-black text-[#0D1B3E] mt-0.5 block">
-                {certificate.grade}
+              <span className="text-base sm:text-lg font-black text-[#0D1B3E] mt-1 block">
+                Skill test passed
               </span>
             </div>
 
@@ -335,10 +335,10 @@ export function PremiumCertificateDocument({
               )}
               <div className="space-y-1 text-xs">
                 <span className="font-extrabold text-[#0D1B3E] block leading-tight">
-                  Public Ledger Audit
+                  Certificate Registry Lookup
                 </span>
                 <p className="text-[11px] text-[#7A7670] leading-tight">
-                  Scan QR to verify authentic cryptographic status on WEYVORA Registry.
+                  Scan QR to inspect this certificate record on the WEYVORA Registry.
                 </p>
                 <span className="font-mono text-[10px] text-[#1B3A6B] font-bold block truncate max-w-[170px]">
                   {certificate.certificateId}

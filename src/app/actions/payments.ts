@@ -16,6 +16,8 @@ import {
   razorpayProvider,
   SupportedCurrency,
   DEFAULT_CURRENCY,
+  isWalletEnabled,
+  WALLET_DISABLED_ERROR,
 } from "@/lib/financial";
 
 /**
@@ -33,6 +35,7 @@ export async function getFreelancerEarningsData() {
     return {
       error: "Authentication required",
       data: {
+        walletEnabled: isWalletEnabled(),
         availableBalance: 0,
         pendingBalance: 0,
         reservedBalance: 0,
@@ -89,6 +92,7 @@ export async function getFreelancerEarningsData() {
   return {
     error: null,
     data: {
+      walletEnabled: isWalletEnabled(),
       availableBalance: wallet.availableBalance,
       pendingBalance: wallet.pendingBalance,
       reservedBalance: wallet.reservedBalance,
@@ -178,6 +182,7 @@ export async function getClientWalletData() {
   return {
     error: null,
     data: {
+      walletEnabled: isWalletEnabled(),
       availableBalance: wallet.availableBalance,
       reservedBalance: activeEscrow,
       totalDeposited: wallet.totalDeposited,
@@ -204,6 +209,10 @@ export async function requestFreelancerWithdrawal(
   accountNumber: string,
   bankAccountId?: string
 ) {
+  if (!isWalletEnabled()) {
+    return { error: WALLET_DISABLED_ERROR };
+  }
+
   const supabase = (await createClient()) as any;
   const {
     data: { user },
@@ -253,6 +262,10 @@ export async function createPaymentOrder(input: {
   currency?: SupportedCurrency;
   provider?: "manual_upi" | "razorpay";
 }) {
+  if (!isWalletEnabled()) {
+    return { error: WALLET_DISABLED_ERROR };
+  }
+
   const supabase = (await createClient()) as any;
   const {
     data: { user },
@@ -288,6 +301,10 @@ export async function submitUtrVerification(input: {
   screenshotUrl?: string;
   clientNotes?: string;
 }) {
+  if (!isWalletEnabled()) {
+    return { error: WALLET_DISABLED_ERROR };
+  }
+
   const supabase = (await createClient()) as any;
   const {
     data: { user },
@@ -330,6 +347,10 @@ export async function getManualUpiConfigAction() {
  * Funds an active milestone directly using available Client Wallet balance
  */
 export async function fundMilestoneFromWallet(milestoneId: string) {
+  if (!isWalletEnabled()) {
+    return { error: WALLET_DISABLED_ERROR };
+  }
+
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 

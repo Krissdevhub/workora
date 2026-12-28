@@ -8,6 +8,7 @@ import { SupportedCurrency, DEFAULT_CURRENCY, BankAccountRecord } from "../types
 import { getMinimumWithdrawal } from "../currency";
 import { executeLedgerTransaction } from "../ledger";
 import { getOrCreateWallet, syncWalletBalances } from "../wallet";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "../featureFlags";
 
 export interface RequestWithdrawalInput {
   userId: string;
@@ -28,6 +29,10 @@ export class WithdrawalService {
    * Submits an atomic withdrawal request and locks funds in payout_clearing
    */
   public static async requestWithdrawal(input: RequestWithdrawalInput) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
     const currency = input.currency || DEFAULT_CURRENCY;
     const amount = Number(input.amount);
@@ -185,6 +190,10 @@ export class WithdrawalService {
     adminNotes: string,
     adminId: string
   ) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     const { data: wd, error: wdErr } = await adminClient

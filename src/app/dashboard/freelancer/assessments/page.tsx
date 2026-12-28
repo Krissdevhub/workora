@@ -17,7 +17,7 @@ import {
 import { getAvailableAssessments } from "@/app/actions/assessments";
 
 export const metadata = {
-  title: "Skill Assessment Center | WEYVORA Freelancer",
+  title: "Skill Assessment Center",
 };
 
 export default async function FreelancerAssessmentsPage() {
@@ -70,10 +70,10 @@ export default async function FreelancerAssessmentsPage() {
           </div>
           <div className="space-y-1">
             <h3 className="text-xs font-bold text-[#1A1915] uppercase tracking-wider">
-              Option 2: Proctored Verified Certificates
+              Option 2: Proctored Skill Certificates
             </h3>
             <p className="text-xs text-[#7A7670] leading-relaxed">
-              Mandatory fullscreen, focus tracking, and clipboard protection. Passing (≥70%) with cleared integrity issues a permanent, tamper-proof public credential on your profile.
+              Fullscreen, focus tracking, and clipboard checks apply during the exam. Passing (≥70%) with cleared proctoring issues a public certificate record on your profile.
             </p>
           </div>
         </div>
@@ -91,7 +91,7 @@ export default async function FreelancerAssessmentsPage() {
                 <Badge variant="blue" size="sm">{test.category}</Badge>
                 {test.status === "Completed" ? (
                   <Badge variant="green" size="sm">
-                    {test.lastScore}% Score • Verified Pro
+                    {test.lastScore}% Score • Skill test passed
                   </Badge>
                 ) : (
                   <span className="text-xs font-semibold text-[#7A7670] bg-[#F8F7F4] px-2 py-0.5 rounded border border-[#E5E3DC]">

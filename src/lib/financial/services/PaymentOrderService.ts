@@ -12,6 +12,7 @@ import { toMinorUnits } from "../currency";
 import { executeLedgerTransaction } from "../ledger";
 import { syncWalletBalances, getOrCreateWallet } from "../wallet";
 import { calculateDepositFee, getConfiguredDepositFeePercentage } from "../commission";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "../featureFlags";
 import {
   findPaymentOrderByIdempotencyKey,
   findPaymentOrderByReference,
@@ -44,6 +45,10 @@ export class PaymentOrderService {
    * Generates a new payment order for client checkout
    */
   public static async createOrder(input: CreatePaymentOrderInput) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
     const currency = input.currency || DEFAULT_CURRENCY;
     const amount = Number(input.amount);
@@ -164,6 +169,10 @@ export class PaymentOrderService {
    * Verifies and settles a captured payment in the double-entry ledger (for automated gateways like Razorpay)
    */
   public static async verifyAndSettlePayment(input: VerifyPaymentInput) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     // 1. Signature verification

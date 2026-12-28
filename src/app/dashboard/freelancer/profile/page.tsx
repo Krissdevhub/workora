@@ -276,10 +276,10 @@ export default function FreelancerProfilePage() {
             </div>
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-[#1A1915]">
-                No Verified Certificates Earned Yet
+                No Skill Certificates Earned Yet
               </h3>
               <p className="text-xs text-[#7A7670] max-w-md mx-auto leading-relaxed">
-                Take an official proctored assessment and achieve a score of 70% or higher with zero integrity violations to earn a permanent, tamper-proof credential on your profile.
+                Complete a proctored skill assessment and score 70% or higher with cleared proctoring checks to display your score certificate on your profile.
               </p>
             </div>
             <div className="pt-2">
@@ -300,7 +300,7 @@ export default function FreelancerProfilePage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F0F9F4] text-[#1A7A4A] border border-[#A7D9BC]">
-                      <CheckCircle2 className="h-3 w-3" /> {cert.grade}
+                      <CheckCircle2 className="h-3 w-3" /> Skill test passed
                     </span>
                     <span className="font-mono text-[10px] text-[#7A7670]">
                       {cert.certificateId}
@@ -323,7 +323,7 @@ export default function FreelancerProfilePage() {
                 <div className="pt-3 border-t border-[#E5E3DC] flex items-center justify-between gap-2">
                   <span className="text-[11px] text-[#7A7670] flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#1A7A4A]" />
-                    Ledger Verified
+                    Skill test passed
                   </span>
 
                   <Link

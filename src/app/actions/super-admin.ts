@@ -1715,7 +1715,10 @@ export async function processAdminWithdrawal(
   notes: string
 ) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { WithdrawalService } = await import("@/lib/financial");
+  const { WithdrawalService, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
 
   const { data: before } = await ((await createAdminClient()) as any)
     .from("withdrawal_requests")
@@ -1815,7 +1818,10 @@ export async function getAdminWalletsDirectory(page: number = 1, limit: number =
 
 export async function freezeUserWallet(userId: string, reason: string) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { setWalletFreezeState } = await import("@/lib/financial");
+  const { setWalletFreezeState, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
   await setWalletFreezeState(userId, true, reason, session.userId);
   revalidatePath("/super-admin/finance");
   return { success: true };
@@ -1823,7 +1829,10 @@ export async function freezeUserWallet(userId: string, reason: string) {
 
 export async function unfreezeUserWallet(userId: string) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { setWalletFreezeState } = await import("@/lib/financial");
+  const { setWalletFreezeState, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
   await setWalletFreezeState(userId, false, "Administrative unfreeze", session.userId);
   revalidatePath("/super-admin/finance");
   return { success: true };
@@ -1831,7 +1840,10 @@ export async function unfreezeUserWallet(userId: string) {
 
 export async function processAdminRefund(milestoneId: string, clientId: string, reason: string) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { RefundService } = await import("@/lib/financial");
+  const { RefundService, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
   const refund = await RefundService.refundMilestoneFunds({
     milestoneId,
     clientId,
@@ -1868,7 +1880,10 @@ export async function reviewAdminPaymentVerification(
   adminNotes: string
 ) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { PaymentVerificationService } = await import("@/lib/financial");
+  const { PaymentVerificationService, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
 
   const result = await PaymentVerificationService.reviewPayment({
     orderReference,
@@ -1893,7 +1908,10 @@ export async function reviewAdminPaymentVerification(
 
 export async function refundAdminDepositOrder(orderReference: string, reason: string) {
   const session = await requireAdminPermission("finance:withdrawals");
-  const { PaymentVerificationService } = await import("@/lib/financial");
+  const { PaymentVerificationService, isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+  if (!isWalletEnabled()) {
+    throw new Error(WALLET_DISABLED_ERROR);
+  }
 
   const result = await PaymentVerificationService.refundDeposit(
     orderReference,
@@ -2017,6 +2035,10 @@ export async function updateAdminFinancialSettings(settings: {
     });
   }
   if (settings.paymentCollectionEnabled !== undefined) {
+    const { isWalletEnabled, WALLET_DISABLED_ERROR } = await import("@/lib/financial");
+    if (settings.paymentCollectionEnabled && !isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
     updates.push({
       key: "financial:payment_collection_enabled",
       value: settings.paymentCollectionEnabled ? "true" : "false",

@@ -13,6 +13,7 @@ import {
   getConfiguredDepositFeeRefundPolicy,
 } from "../commission";
 import { SupportedCurrency, DEFAULT_CURRENCY, PaymentOrderRecord } from "../types";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "../featureFlags";
 import { toMinorUnits } from "../currency";
 import {
   findDuplicateUtrOrder,
@@ -43,6 +44,10 @@ export class PaymentVerificationService {
    * Strictly prevents duplicate UTR submissions across the platform.
    */
   public static async submitVerification(input: SubmitPaymentVerificationInput) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
     const cleanUtr = (input.utrNumber || "").trim().toUpperCase();
 
@@ -130,6 +135,10 @@ export class PaymentVerificationService {
    * Never credits a wallet based solely on screenshot without authorized administrative sign-off.
    */
   public static async reviewPayment(input: ReviewPaymentInput) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     if (!input.adminNotes || input.adminNotes.trim().length < 5) {
@@ -280,6 +289,10 @@ export class PaymentVerificationService {
    * If deposit_fee_refundable is false: Only net credit is refunded (Wallet debited 95%, Fee retained in Platform Revenue).
    */
   public static async refundDeposit(orderReference: string, reason: string, adminId: string) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     const order = await findPaymentOrderByReference(adminClient, orderReference);

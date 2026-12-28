@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { SupportedCurrency, DEFAULT_CURRENCY, RefundRecord } from "../types";
 import { executeLedgerTransaction } from "../ledger";
 import { getOrCreateWallet, syncWalletBalances } from "../wallet";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "../featureFlags";
 
 export interface ProcessRefundInput {
   milestoneId: string;
@@ -21,6 +22,10 @@ export class RefundService {
    * Processes an authorized refund for a funded milestone deliverable
    */
   public static async refundMilestoneFunds(input: ProcessRefundInput): Promise<RefundRecord> {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     // 1. Fetch milestone and contract

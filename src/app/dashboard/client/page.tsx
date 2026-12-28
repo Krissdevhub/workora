@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Client Workspace Overview | WEYVORA",
+  title: "Client Workspace Overview",
   description: "Executive client portal dashboard for projects, proposals, contracts, milestones, and billing.",
 };
 

@@ -3,9 +3,9 @@ import Image from "next/image";
 import { ShieldCheck, Award, Globe, ArrowRight, ExternalLink } from "lucide-react";
 
 export const metadata = {
-  title: "About | WEYVORA — A Product of KrissDevHub Technologies",
+  title: "About",
   description:
-    "Learn about WEYVORA's mission: transforming freelance hiring into a high-trust, merit-based ecosystem through objective skill certifications and transparent 5% fees. Engineered by KrissDevHub Technologies.",
+    "Learn about WEYVORA, operated by Krishna Pandey, sole proprietor, KrissDevHub Technologies.",
 };
 
 export default function AboutPage() {
@@ -22,16 +22,16 @@ export default function AboutPage() {
               Work. Prove. Grow.
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
-              WEYVORA is a flagship product engineered by{" "}
-              <a
+              WEYVORA is operated by{" "}
+              <strong className="text-gray-800">Krishna Pandey, sole proprietor, KrissDevHub Technologies</strong>{" "}
+              (<a
                 href="https://www.krissdevhub.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-blue-700 hover:underline"
               >
-                KrissDevHub Technologies
-              </a>{" "}
-              to eliminate resume exaggeration, fake proposals, and 20% fees from digital freelance commerce.
+                krissdevhub.dev
+              </a>), focusing on standardized skill assessments and transparent hiring workflows.
             </p>
           </div>
         </div>
@@ -47,23 +47,23 @@ export default function AboutPage() {
             The global freelance economy is fractured by two systemic issues:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
-            <div className="p-4 rounded-lg bg-red-50/70 border border-red-200">
-              <h3 className="font-bold text-red-900 mb-1 text-xs sm:text-sm">1. The Trust Deficit</h3>
-              <p className="text-xs text-red-800 leading-relaxed">
-                Clients receive dozens of speculative proposals filled with exaggerated resumes and unverified claims, making hiring stressful and unpredictable.
+            <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200">
+              <h3 className="font-bold text-blue-900 mb-1 text-xs sm:text-sm">1. Skill-First Hiring</h3>
+              <p className="text-xs text-blue-800 leading-relaxed">
+                Timed technical evaluations let engineers and designers present real assessment scores alongside project proposals.
               </p>
             </div>
-            <div className="p-4 rounded-lg bg-red-50/70 border border-red-200">
-              <h3 className="font-bold text-red-900 mb-1 text-xs sm:text-sm">2. The 20% Rent-Seeking Cut</h3>
-              <p className="text-xs text-red-800 leading-relaxed">
-                Legacy freelance sites deduct up to 20% from hard-earned freelancer payouts while charging for "connects" just to apply for work.
+            <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200">
+              <h3 className="font-bold text-blue-900 mb-1 text-xs sm:text-sm">2. Early Access Transparency</h3>
+              <p className="text-xs text-blue-800 leading-relaxed">
+                Project posting and proposals are free during early access. Escrow, multi-currency wallet, and payment protection are Coming soon, and future fees will be announced before they apply.
               </p>
             </div>
           </div>
 
           <h3 className="text-base font-bold text-gray-900 pt-2">The WEYVORA Standard</h3>
           <p>
-            We created an infrastructure where skills are independently verified through proctored evaluations, certificates are cryptographically auditable, and the platform commission is fixed at an honest 5%.
+            We built WEYVORA around timed technical assessments, lookupable score certificates, and direct milestone status tracking.
           </p>
           <p>
             Whether you are an engineering director in London looking for an expert Next.js architect or an ambitious designer in Tokyo proving your Figma design system mastery, WEYVORA provides the verifiable credibility layer.
@@ -78,7 +78,7 @@ export default function AboutPage() {
             </div>
             <h3 className="text-sm font-bold text-gray-900 mb-1">Merit Above Noise</h3>
             <p className="text-xs text-gray-500 leading-relaxed">
-              We reward demonstrated competence. Freelancers who rank in the top percentile on assessments earn immediate visibility.
+              We reward demonstrated competence. Freelancers who pass timed assessments showcase their actual test score directly on their profile.
             </p>
           </div>
 
@@ -142,8 +142,8 @@ export default function AboutPage() {
               </div>
 
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                WEYVORA was conceptualized and engineered under the technology umbrella of{" "}
-                <strong className="text-gray-900">KrissDevHub Technologies</strong> (<a href="https://www.krissdevhub.dev/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-medium">krissdevhub.dev</a>) with a single conviction: global developers and creative talent deserve an honest platform where verified technical merit matters more than marketing noise, and where earnings aren&apos;t stripped by 20% intermediary deductions.
+                WEYVORA is operated by{" "}
+                <strong className="text-gray-900">Krishna Pandey, sole proprietor, KrissDevHub Technologies</strong> (<a href="https://www.krissdevhub.dev/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-medium">krissdevhub.dev</a>) so skilled developers and specialists can demonstrate capability through real assessment scores while keeping early-access collaboration straightforward and transparent.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs">

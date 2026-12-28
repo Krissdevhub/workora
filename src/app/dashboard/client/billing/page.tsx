@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedClient } from "@/app/actions/client";
 import { getClientWalletData } from "@/app/actions/payments";
-import { fetchCompletedMilestoneFundingTxs } from "@/lib/financial";
+import { fetchCompletedMilestoneFundingTxs, isWalletEnabled } from "@/lib/financial";
 import { parseHiringMetadata } from "@/lib/client-utils";
 import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
 import { ClientWalletCard } from "./ClientWalletCard";
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Billing & Escrow | WEYVORA Client Portal",
+  title: "Billing & Escrow",
   description: "View financial summaries, active escrow deposits, payment transactions, and invoices.",
 };
 
@@ -128,6 +128,7 @@ export default async function ClientBillingPage() {
 
       {/* Client Double-Entry Wallet Card */}
       <ClientWalletCard
+        walletEnabled={isWalletEnabled()}
         availableBalance={wallet.availableBalance}
         reservedEscrow={wallet.reservedBalance || activeEscrowAmount}
         totalDeposited={wallet.totalDeposited}

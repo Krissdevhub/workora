@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ShieldAlert, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Service | WEYVORA Legal",
-  description: "Official Terms of Service governing the use of WEYVORA marketplace, skill verification services, and financial accounting ledger.",
+  title: "Terms of Service",
+  description: "Terms of Service governing the use of WEYVORA marketplace and skill test services.",
 };
 
 export default function TermsPage() {
@@ -24,10 +24,17 @@ export default function TermsPage() {
 
       <div className="container-weyvora max-w-3xl py-12">
         <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-10 space-y-8 text-xs sm:text-sm text-gray-600 leading-relaxed shadow-xs">
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5">
+            <p className="font-bold">Early Access &amp; Operator Notice</p>
+            <p>
+              WEYVORA is operated by Krishna Pandey, sole proprietor, KrissDevHub Technologies. During early access, platform escrow, multi-currency wallet settlement, and payment protection are unavailable (<strong>Coming soon</strong>). Contracts and working relationships initiated during early access are permanently exempt from conversion fees, any 24-month off-platform exclusivity restriction, and off-platform payment penalties.
+            </p>
+          </div>
+
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">1. Agreement to Terms</h2>
             <p>
-              By accessing or using WEYVORA (&ldquo;the Platform&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not register, post projects, submit proposals, or take skill assessments.
+              By accessing or using WEYVORA (&ldquo;the Platform&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), operated by Krishna Pandey, sole proprietor, KrissDevHub Technologies, you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not register, post projects, submit proposals, or take skill assessments.
             </p>
           </section>
 
@@ -41,43 +48,43 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">3. Project Contracts &amp; Milestones</h2>
             <p>
-              When a Client accepts a Freelancer proposal, an independent contractor agreement is established directly between Client and Freelancer. WEYVORA acts as an intermediary technology platform providing milestone accounting, messaging, and dispute facilitation. All work delivered must strictly adhere to the project scope and agreed milestones.
+              When a Client accepts a Freelancer proposal, an independent contractor agreement is established directly between Client and Freelancer. During early access, WEYVORA provides project discovery, workspace messaging, and milestone status tracking only; all financial settlement and any payment arrangements happen independently outside WEYVORA.
             </p>
           </section>
 
           {/* Section 4: Anti-Circumvention Policy */}
-          <section className="space-y-3 p-5 rounded-xl bg-blue-50/40 border border-blue-200">
+          <section id="anti-circumvention" className="space-y-3 p-5 rounded-xl bg-blue-50/40 border border-blue-200 scroll-mt-24">
             <div className="flex items-center gap-2 text-sm font-bold text-[#1B3A6B] uppercase tracking-wider">
               <ShieldAlert className="h-4 w-4 text-[#1B3A6B]" />
-              4. Anti-Circumvention Policy &amp; Safe Communications
+              4. Safe Communications &amp; Early Access Exemption
             </div>
             <p>
-              All communications, discussions, interviews, and fee negotiations between clients and freelancers must take place strictly within the WEYVORA platform. Direct sharing of personal contact information (including email addresses, phone numbers, WhatsApp, Telegram, personal social media profiles, or external video meeting links) prior to an active, funded contract is strictly prohibited.
+              Pre-contract discussions, interviews, and fee discussions conducted on WEYVORA are protected by automated contact masking to reduce unsolicited spam prior to contract acceptance.
             </p>
             <p>
-              WEYVORA employs real-time automated detection to identify and mask personal contact information in messages, proposals, and project specifications. Users attempting to circumvent the platform to avoid service fees or conduct unmonitored business will be subject to account suspension, forfeiture of escrow protection, and permanent blacklisting.
+              Because escrow, wallet settlement, and payment protection are unavailable during early access (coming soon), WEYVORA does not require clients or freelancers to route payments through the platform during early access. All contracts and relationships started during early access are permanently exempt from the conversion fee, the 24-month non-circumvention rule, and any off-platform payment penalties.
             </p>
             <div className="pt-2">
               <Link
                 href="/anti-circumvention"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B3A6B] hover:underline"
               >
-                Read the Complete Anti-Circumvention Policy &amp; Conversion Terms <ArrowRight className="h-3.5 w-3.5" />
+                Read the Platform Communications &amp; Early Access Policy <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">5. Fees &amp; 5% Platform Commission</h2>
+            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">5. Platform Fees &amp; Early Access Billing</h2>
             <p>
-              Registration, project posting, and standard proposal submissions are governed by your selected membership plan. Upon successful client approval of any funded milestone or project completion, WEYVORA deducts a standard five percent (5.0%) platform commission from the gross transaction value. Internal ledger balances reflect net payable amounts.
+              Account registration, project posting, and proposal submissions during early access are free. Wallet top-ups, escrow funding, multi-currency wallet features, and payment protection are unavailable during early access (coming soon). No platform commission or fee applies to early-access engagements; future platform fees and effective dates will be clearly announced before they apply.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">6. Financial Ledger &amp; Regulatory Disclosure</h2>
+            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">6. Financial Ledger &amp; Early Access Unavailability Disclosure</h2>
             <p>
-              Internal ledger balances maintained within user dashboards represent platform accounting credits and are not bank accounts or stored-value currency. Actual deposit, escrow, and withdrawal functions are processed exclusively through authorized, regulated third-party payment gateways.
+              Wallet deposits, escrow funding, multi-currency settlement, and withdrawals are currently disabled during early access and are not active financial or stored-value services. When enabled in a future release after required approvals, any live fund flows will be processed exclusively through authorized third-party payment providers.
             </p>
           </section>
 

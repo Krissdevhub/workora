@@ -9,9 +9,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Help Center | WEYVORA",
+  title: "Help Center",
   description:
-    "Find answers to common questions about hiring, skill assessments, milestone approvals, platform commissions, and account verification on WEYVORA.",
+    "Find answers to common questions about hiring, skill assessments, early access status, and account onboarding on WEYVORA.",
 };
 
 const HELP_CATEGORIES = [
@@ -19,40 +19,34 @@ const HELP_CATEGORIES = [
     title: "Client Hiring & Contracts",
     icon: Briefcase,
     topics: [
-      "How to create a detailed project specification",
-      "Fixed-price vs. Hourly milestones explained",
-      "How to invite verified talent directly",
-      "Releasing payments and approving work",
+      { label: "Posting projects and hiring during early access", href: "/faq#free-posting" },
+      { label: "Escrow and payment protection (Coming soon)", href: "/faq#escrow-status" },
+      { label: "Early access fee & commission policy", href: "/faq#platform-commission" },
     ],
   },
   {
     title: "Skill Verification & Tests",
     icon: Award,
     topics: [
-      "Rules and proctoring during assessment sessions",
-      "What happens if an assessment disconnects?",
-      "30-day retake cooldown policies",
-      "How to share your verified certificate on LinkedIn",
+      { label: "Rules and proctoring during assessment sessions", href: "/faq#proctored-assessments" },
+      { label: "7-day retake cooldown policies", href: "/faq#retake-cooldown" },
+      { label: "How certificate verification works", href: "/faq#certificate-verification" },
     ],
   },
   {
-    title: "Freelancer Earnings & Ledger",
+    title: "Wallets, Withdrawals & Currency",
     icon: CreditCard,
     topics: [
-      "How the 5% platform commission is computed",
-      "Viewing your internal ledger balance",
-      "Withdrawal request workflows",
-      "Multi-currency exchange transparency",
+      { label: "Withdrawals & wallets (Coming soon)", href: "/faq#withdrawals" },
+      { label: "Multi-currency support (Coming soon)", href: "/faq#multi-currency" },
     ],
   },
   {
-    title: "Account Security & Verification",
+    title: "Account Policies & Safety",
     icon: ShieldCheck,
     topics: [
-      "Mandatory profile onboarding steps",
-      "Identity verification document guidelines",
-      "Two-factor authentication setup",
-      "Dispute mediation and milestone escalation",
+      { label: "Safe communications & early access policy", href: "/terms#anti-circumvention" },
+      { label: "Community standards of conduct", href: "/guidelines" },
     ],
   },
 ];
@@ -70,19 +64,8 @@ export default function HelpCenterPage() {
             WEYVORA Help Center
           </h1>
           <p className="text-sm text-gray-500 leading-relaxed">
-            Everything you need to navigate project collaboration, skill verification, and milestone escrow.
+            Answers for project collaboration, timed skill tests, and early access features. Escrow, multi-currency wallet, and payment protection are currently <strong>Coming soon</strong>.
           </p>
-
-          <div className="pt-2 max-w-md mx-auto">
-            <div className="relative">
-              <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-3" />
-              <input
-                type="text"
-                placeholder="Search articles (e.g. milestones, commission, certificates)..."
-                className="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 shadow-xs"
-              />
-            </div>
-          </div>
         </div>
       </div>
 
@@ -102,12 +85,12 @@ export default function HelpCenterPage() {
 
                 <ul className="space-y-2 text-xs text-gray-600">
                   {cat.topics.map((t) => (
-                    <li key={t}>
+                    <li key={t.label}>
                       <Link
-                        href="/faq"
+                        href={t.href}
                         className="flex items-center justify-between hover:text-blue-700 transition-colors py-1 group"
                       >
-                        <span>{t}</span>
+                        <span>{t.label}</span>
                         <ChevronRight className="h-3.5 w-3.5 text-gray-300 group-hover:text-blue-700" />
                       </Link>
                     </li>

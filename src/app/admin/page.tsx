@@ -14,7 +14,7 @@ import {
 import { getAdminOverviewStats } from "@/app/actions/admin";
 
 export const metadata = {
-  title: "Admin Console | WEYVORA",
+  title: "Admin Console",
 };
 
 export const dynamic = "force-dynamic";

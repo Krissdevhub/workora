@@ -25,9 +25,10 @@ import { MEMBERSHIP_PLANS } from "@/lib/marketplace/bidsConfig";
 
 interface Props {
   initialSummary: FreelancerBidSummary;
+  walletEnabled?: boolean;
 }
 
-export default function FreelancerBidsClientView({ initialSummary }: Props) {
+export default function FreelancerBidsClientView({ initialSummary, walletEnabled = false }: Props) {
   const [summary, setSummary] = React.useState<FreelancerBidSummary>(initialSummary);
   const [upgradingPlanId, setUpgradingPlanId] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -311,7 +312,7 @@ export default function FreelancerBidsClientView({ initialSummary }: Props) {
                     >
                       Current Plan
                     </button>
-                  ) : (
+                  ) : walletEnabled ? (
                     <button
                       onClick={() => handleUpgrade(plan.id)}
                       disabled={isPending}
@@ -319,6 +320,10 @@ export default function FreelancerBidsClientView({ initialSummary }: Props) {
                     >
                       {isPending ? "Upgrading..." : "Upgrade Plan"}
                     </button>
+                  ) : (
+                    <span className="w-full inline-flex items-center justify-center py-2 px-3 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      Coming soon
+                    </span>
                   )}
                 </div>
               </div>

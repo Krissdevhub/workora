@@ -5,7 +5,7 @@ import ClientContractsList from "./ClientContractsList";
 import { FileCheck2 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contracts & Engagements | WEYVORA Client Portal",
+  title: "Contracts & Engagements",
   description: "Manage active and historical freelance contracts, deliverables, and milestone agreements.",
 };
 

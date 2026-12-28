@@ -123,7 +123,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("times", "bold");
   doc.setFontSize(22);
   doc.setTextColor(13, 27, 62);
-  doc.text("CERTIFICATE OF VERIFIED SKILL PROFICIENCY", pageWidth / 2, 54, { align: "center" });
+  doc.text("CERTIFICATE OF SKILL TEST COMPLETION", pageWidth / 2, 54, { align: "center" });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -151,7 +151,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFontSize(9);
   doc.setTextColor(74, 71, 64);
   doc.text(
-    "has demonstrated verified technical competence and fulfilled all standardized evaluation requirements in",
+    "has passed the standardized skill assessment and met the scoring criteria for",
     pageWidth / 2,
     91,
     { align: "center" }
@@ -184,7 +184,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.5);
   doc.setTextColor(122, 118, 112);
-  doc.text("VERIFIED SCORE", startX + boxWidth / 2, boxY + 5, { align: "center" });
+  doc.text("ACTUAL SCORE", startX + boxWidth / 2, boxY + 5, { align: "center" });
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor(26, 122, 74);
@@ -196,11 +196,11 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.5);
   doc.setTextColor(122, 118, 112);
-  doc.text("OFFICIAL GRADE", b2X + boxWidth / 2, boxY + 5, { align: "center" });
+  doc.text("RESULT", b2X + boxWidth / 2, boxY + 5, { align: "center" });
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
+  doc.setFontSize(10.5);
   doc.setTextColor(13, 27, 62);
-  doc.text(options.grade, b2X + boxWidth / 2, boxY + 12, { align: "center" });
+  doc.text("Skill test passed", b2X + boxWidth / 2, boxY + 12, { align: "center" });
 
   // Box 3: Date Issued
   const b3X = b2X + boxWidth + gap;
@@ -245,12 +245,12 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.setTextColor(13, 27, 62);
-  doc.text("Public Ledger Audit", 54, bottomY + 7);
+  doc.text("Certificate Registry Lookup", 54, bottomY + 7);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.5);
   doc.setTextColor(100, 100, 100);
-  doc.text("Scan QR to verify authentic cryptographic status on WEYVORA Registry.", 54, bottomY + 12);
+  doc.text("Scan QR to inspect this certificate record on the WEYVORA Registry.", 54, bottomY + 12);
 
   doc.setFont("courier", "bold");
   doc.setFontSize(7.5);
@@ -260,7 +260,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6);
   doc.setTextColor(122, 118, 112);
-  doc.text("SHA-256 Validated • Tamper-Evident Standard", 54, bottomY + 23);
+  doc.text("WEYVORA Public Credential Record", 54, bottomY + 23);
 
   // Primary Authoritative Signature: Krishna Pandey
   const primarySig = options.signatures?.primary || {

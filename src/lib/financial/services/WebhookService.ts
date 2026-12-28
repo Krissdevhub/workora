@@ -7,12 +7,17 @@ import crypto from "crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { razorpayProvider } from "../providers/RazorpayProvider";
 import { PaymentOrderService } from "./PaymentOrderService";
+import { isWalletEnabled, WALLET_DISABLED_ERROR } from "../featureFlags";
 
 export class WebhookService {
   /**
    * Processes incoming webhook from Razorpay
    */
   public static async handleRazorpayWebhook(rawBody: string, signature: string) {
+    if (!isWalletEnabled()) {
+      throw new Error(WALLET_DISABLED_ERROR);
+    }
+
     const adminClient = (await createAdminClient()) as any;
 
     // 1. Verify HMAC SHA256 Signature using raw body

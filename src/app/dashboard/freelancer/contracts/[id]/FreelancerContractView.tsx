@@ -364,12 +364,12 @@ export function FreelancerContractView({ contract }: FreelancerContractViewProps
 
           <div>
             <span className="text-gray-400 block mb-1">Payment Protection</span>
-            <div className="flex items-center gap-1.5 text-green-700 font-bold">
+            <div className="flex items-center gap-1.5 text-amber-700 font-bold">
               <ShieldCheck className="h-4 w-4" />
-              <span>Milestone Escrow Vault</span>
+              <span>Escrow (Coming soon)</span>
             </div>
             <span className="text-[11px] text-gray-500 block mt-0.5">
-              Funds pre-deposited by client before work begins
+              Payment protection is unavailable during early access
             </span>
           </div>
 
@@ -436,7 +436,7 @@ export function FreelancerContractView({ contract }: FreelancerContractViewProps
                 Contract Milestones &amp; Deliverables
               </h2>
               <p className="text-xs text-gray-500">
-                Submit work per milestone. Clients must review and approve before escrow is released to your ledger.
+                Submit work per milestone for client review and status approval (Escrow &amp; platform payouts Coming soon).
               </p>
             </div>
           </div>
@@ -570,7 +570,7 @@ export function FreelancerContractView({ contract }: FreelancerContractViewProps
                 Time Tracking &amp; Work Diary
               </h2>
               <p className="text-xs text-gray-500">
-                Track live work sessions or log manual timesheet entries. All entries are cryptographically recorded in the contract ledger.
+                Track live work sessions or log manual timesheet entries in the contract work diary.
               </p>
             </div>
             <div className="flex items-center gap-2">

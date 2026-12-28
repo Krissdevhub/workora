@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CheckCircle2, XCircle, ShieldAlert, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Community Guidelines | WEYVORA",
-  description: "WEYVORA's standards for professional communication, project integrity, anti-harassment, and truthful credentials.",
+  title: "Community Guidelines",
+  description: "WEYVORA's standards for professional communication, project integrity, and truthful credentials.",
 };
 
 export default function GuidelinesPage() {
@@ -42,7 +42,7 @@ export default function GuidelinesPage() {
               <li>• Honor agreed timelines, deliverable specifications, and responsiveness standards.</li>
               <li>• Submit truthful credentials, genuine portfolio items, and unassisted assessment attempts.</li>
               <li>• Maintain polite, professional, and respectful discourse across all project chats.</li>
-              <li>• Conduct all communications and contractual agreements strictly through WEYVORA.</li>
+              <li>• Keep pre-contract project discussions and milestone status updates clear and honest on WEYVORA.</li>
             </ul>
           </section>
 
@@ -51,11 +51,11 @@ export default function GuidelinesPage() {
               <XCircle className="h-4 w-4" /> Strictly Prohibited Conduct
             </h3>
             <ul className="space-y-2 pl-2 text-gray-600">
-              <li>• Attempting off-platform payment disintermediation or soliciting external contact information (emails, phone numbers, Telegram, WhatsApp).</li>
+              <li>• Sending unsolicited bulk contact spam (emails, phone numbers, Telegram, WhatsApp) prior to contract acceptance.</li>
               <li>• Submitting automated, generative, or bulk spam proposals to project postings.</li>
               <li>• Cheating, reverse-engineering, or sharing questions from proctored assessments.</li>
               <li>• Discrimination, harassment, or abusive behavior based on nationality, gender, or race.</li>
-              <li>• Directing clients or freelancers to unmonitored external video calling links prior to contract funding.</li>
+              <li>• Directing users to phishing or unverified external links prior to contract acceptance.</li>
             </ul>
           </section>
 
@@ -63,17 +63,17 @@ export default function GuidelinesPage() {
           <section className="p-5 rounded-xl bg-blue-50/50 border border-blue-200 space-y-2">
             <div className="flex items-center gap-2 text-sm font-bold text-[#1B3A6B]">
               <ShieldAlert className="h-4 w-4 text-[#1B3A6B]" />
-              Safe Communications &amp; Anti-Circumvention Policy
+              Safe Communications &amp; Early Access Policy
             </div>
             <p className="text-xs text-blue-900 leading-relaxed">
-              To safeguard both clients and freelancers, WEYVORA employs real-time algorithmic inspection to detect and mask personal contact details. Review the formal restrictions and conversion program.
+              Escrow and platform payment features are unavailable during early access (coming soon). Contracts and relationships started during early access are permanently exempt from conversion fees, any 24-month restriction, and off-platform payment penalties.
             </p>
             <div className="pt-1">
               <Link
                 href="/anti-circumvention"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B3A6B] hover:underline"
               >
-                View Full Anti-Circumvention Policy <ArrowRight className="h-3.5 w-3.5" />
+                View Safe Communication &amp; Early Access Policy <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </section>

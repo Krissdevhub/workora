@@ -15,9 +15,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Categories & Disciplines | WEYVORA",
+  title: "Categories & Disciplines",
   description:
-    "Explore specialized disciplines on WEYVORA. Hire certified web developers, mobile engineers, UI/UX designers, and technical writers.",
+    "Explore specialized disciplines on WEYVORA. Connect with web developers, mobile engineers, UI/UX designers, and technical writers.",
 };
 
 const CATEGORIES = [
@@ -25,7 +25,6 @@ const CATEGORIES = [
     name: "Web Development",
     slug: "web-development",
     icon: Code2,
-    count: "3,400+ projects",
     description: "Modern frontend and backend architectures including Next.js, React, Node.js, TypeScript, and database optimization.",
     subcategories: ["Next.js Developers", "React Specialists", "Full Stack Engineers", "API Developers"],
   },
@@ -33,7 +32,6 @@ const CATEGORIES = [
     name: "Mobile Development",
     slug: "mobile-development",
     icon: Laptop,
-    count: "1,850+ projects",
     description: "Native and cross-platform mobile apps for iOS and Android using Swift, Kotlin, React Native, and Flutter.",
     subcategories: ["React Native Apps", "Flutter Developers", "iOS Engineers", "Android Specialists"],
   },
@@ -41,7 +39,6 @@ const CATEGORIES = [
     name: "UI/UX & Product Design",
     slug: "ui-ux-design",
     icon: Palette,
-    count: "2,100+ projects",
     description: "Component libraries, accessible design systems, user journeys, wireframing, and interactive prototypes in Figma.",
     subcategories: ["Figma Design Systems", "UX Research", "Mobile UI Design", "Web App Interfaces"],
   },
@@ -49,7 +46,6 @@ const CATEGORIES = [
     name: "Data Science & AI",
     slug: "data-science-ai",
     icon: Database,
-    count: "1,240+ projects",
     description: "Machine learning pipelines, predictive modeling, Python data extraction, and LLM application integrations.",
     subcategories: ["Python Data Engineers", "Machine Learning", "ETL Pipelines", "Data Analytics"],
   },
@@ -57,7 +53,6 @@ const CATEGORIES = [
     name: "DevOps & Cloud Infrastructure",
     slug: "devops-cloud",
     icon: Cloud,
-    count: "980+ projects",
     description: "Continuous integration, automated deployments, Docker containers, Kubernetes clusters, AWS, and GCP security.",
     subcategories: ["AWS Architects", "Kubernetes Engineers", "Docker & CI/CD", "PostgreSQL Tuning"],
   },
@@ -65,7 +60,6 @@ const CATEGORIES = [
     name: "Digital Marketing & SEO",
     slug: "digital-marketing",
     icon: TrendingUp,
-    count: "1,450+ projects",
     description: "Technical SEO audits, search performance, conversion rate optimization, SEM campaigns, and analytics reporting.",
     subcategories: ["Technical SEO", "Growth Marketers", "Content Strategy", "PPC Campaigns"],
   },
@@ -73,7 +67,6 @@ const CATEGORIES = [
     name: "Technical Writing & Docs",
     slug: "content-writing",
     icon: FileText,
-    count: "890+ projects",
     description: "Engineering documentation, developer portals, API reference guides, whitepapers, and technical case studies.",
     subcategories: ["API Documentation", "Developer Guides", "Technical Bloggers", "Whitepapers"],
   },
@@ -81,7 +74,6 @@ const CATEGORIES = [
     name: "Video & Motion Design",
     slug: "video-animation",
     icon: Video,
-    count: "740+ projects",
     description: "Product walkthrough videos, UI animation, motion graphics, and corporate video post-production.",
     subcategories: ["Motion Graphics", "Product Demos", "Video Editing", "Explainer Videos"],
   },
@@ -89,7 +81,6 @@ const CATEGORIES = [
     name: "Graphic Design & Branding",
     slug: "graphic-design",
     icon: Brush,
-    count: "1,120+ projects",
     description: "Corporate identity systems, brand guidelines, digital illustrations, presentations, and marketing collateral.",
     subcategories: ["Brand Guidelines", "Vector Illustration", "Pitch Decks", "Marketing Assets"],
   },
@@ -97,7 +88,6 @@ const CATEGORIES = [
     name: "Smart Contracts & Web3",
     slug: "blockchain",
     icon: Coins,
-    count: "620+ projects",
     description: "EVM smart contract development, Solidity protocols, decentralized finance, and contract security audits.",
     subcategories: ["Solidity Developers", "Smart Contract Audits", "EVM Protocols", "Web3 Integrations"],
   },
@@ -142,7 +132,6 @@ export default function CategoriesPage() {
                       <h2 className="text-base font-bold text-gray-900">
                         {cat.name}
                       </h2>
-                      <span className="text-xs text-gray-400">{cat.count}</span>
                     </div>
                   </div>
 

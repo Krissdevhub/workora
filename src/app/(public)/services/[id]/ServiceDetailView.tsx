@@ -295,7 +295,7 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>WEYVORA Escrow-protected milestone release</span>
+                    <span>Escrow &amp; payment protection <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Coming soon</span></span>
                   </li>
                   {selectedTier !== "basic" && (
                     <li className="flex items-center gap-2">
@@ -324,7 +324,7 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
               </Button>
 
               <p className="text-[11px] text-center text-gray-400">
-                Funds deposited into WEYVORA Escrow Vault. Released only upon your approval.
+                Early access inquiry only — Escrow and payment protection are Coming soon.
               </p>
             </div>
           </div>
@@ -362,10 +362,10 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
               </div>
 
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 text-[11px] text-blue-900 space-y-1">
-                <span className="font-bold block">Escrow Protected:</span>
+                <span className="font-bold block">Early Access Notice (Escrow Coming Soon):</span>
                 <p>
-                  Submitting this inquiry initiates a verified contract thread with{" "}
-                  <strong>{freelancer.full_name || "the freelancer"}</strong>. You will review the contract terms and pre-fund escrow before any work commences.
+                  Submitting this inquiry opens a direct project thread with{" "}
+                  <strong>{freelancer.full_name || "the freelancer"}</strong>. Platform escrow and payment protection are unavailable during early access (Coming soon); payments are arranged independently outside WEYVORA.
                 </p>
               </div>
 

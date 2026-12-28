@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { PaymentOrderService } from "@/lib/financial";
+import { PaymentOrderService, isWalletEnabled, WALLET_DISABLED_ERROR } from "@/lib/financial";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isWalletEnabled()) {
+      return NextResponse.json({ error: WALLET_DISABLED_ERROR }, { status: 503 });
+    }
+
     const supabase = (await createClient()) as any;
     const {
       data: { user },
