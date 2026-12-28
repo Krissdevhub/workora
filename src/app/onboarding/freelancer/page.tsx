@@ -31,6 +31,7 @@ import {
 import { toast } from "sonner";
 import { TimezoneSelect } from "@/components/ui/TimezoneSelect";
 import { useTimezoneDetector } from "@/lib/timezone/useTimezoneDetector";
+import { getCurrencySymbol } from "@/lib/currency";
 import {
   updateFreelancerProfile,
   completeOnboarding,
@@ -1084,7 +1085,7 @@ export default function FreelancerOnboardingWizard() {
                           : "bg-white text-gray-700 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                       }`}
                     >
-                      ${rateOption}/hr
+                      {getCurrencySymbol(formData.preferredCurrency)}{rateOption}/hr
                     </button>
                   ))}
                 </div>
@@ -1094,7 +1095,9 @@ export default function FreelancerOnboardingWizard() {
                 <div>
                   <label className="label label-required">Target Hourly Rate</label>
                   <div className="relative">
-                    <DollarSign className="h-4 w-4 text-[#7A7670] absolute left-3 top-3" />
+                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-[#7A7670]">
+                      {getCurrencySymbol(formData.preferredCurrency)}
+                    </span>
                     <input
                       type="number"
                       min={5}
@@ -1102,7 +1105,7 @@ export default function FreelancerOnboardingWizard() {
                       value={formData.hourlyRate}
                       onChange={(e) => handleChange("hourlyRate", e.target.value === "" ? "" : Number(e.target.value))}
                       placeholder="e.g. 50"
-                      className="input pl-9"
+                      className="input pl-10"
                     />
                   </div>
                 </div>
