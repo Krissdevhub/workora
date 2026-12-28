@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "How It Works | Workora",
+  title: "How It Works | WEYVORA",
   description:
-    "Learn how Workora connects businesses with pre-verified talent through proctored assessments, milestone contracts, and a fair 5% platform fee.",
+    "Learn how WEYVORA connects businesses with pre-verified talent through proctored assessments, milestone contracts, and a fair 5% platform fee.",
 };
 
 export default function HowItWorksPage() {
@@ -22,13 +22,13 @@ export default function HowItWorksPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
               Transparent Commerce
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
-              How Workora Works
+              How WEYVORA Works
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
               We replaced resume inflation with proctored skill assessments and high-trust milestone escrow.
@@ -37,7 +37,7 @@ export default function HowItWorksPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12">
+      <div className="container-weyvora py-12">
         {/* 5% Transparency Banner */}
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-6 md:p-8 mb-16 max-w-3xl mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -51,7 +51,7 @@ export default function HowItWorksPage() {
               <div>
                 <h3 className="text-base font-bold text-gray-900">The 5% Fair Commission Standard</h3>
                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  Legacy platforms routinely deduct 20%. Workora charges an honest 5% flat fee on approved work.
+                  Legacy platforms routinely deduct 20%. WEYVORA charges an honest 5% flat fee on approved work.
                 </p>
               </div>
             </div>

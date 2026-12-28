@@ -3,7 +3,7 @@ import { getFreelancerNotifications } from "@/app/actions/freelancer";
 import { NotificationsView } from "./NotificationsView";
 
 export const metadata: Metadata = {
-  title: "Notifications & Activity | Workora",
+  title: "Notifications & Activity | WEYVORA",
   description: "View real-time alerts, proposal updates, and milestone releases.",
 };
 

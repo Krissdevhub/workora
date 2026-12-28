@@ -284,7 +284,7 @@ export default function SupportView({ initialTickets }: SupportViewProps) {
             <div>
               <h3 className="text-base font-bold text-[#1A1915]">Submit Safety Report</h3>
               <p className="text-xs text-[#7A7670]">
-                Workora prohibits harassment, off-platform payment coercion, and scam postings. Reports are audited confidentially.
+                WEYVORA prohibits harassment, off-platform payment coercion, and scam postings. Reports are audited confidentially.
               </p>
             </div>
           </div>

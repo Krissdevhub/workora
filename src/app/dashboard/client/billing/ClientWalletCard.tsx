@@ -42,7 +42,7 @@ export function ClientWalletCard({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-white tracking-tight">
-                  Workora Client Wallet
+                  WEYVORA Client Wallet
                 </h2>
                 <Badge variant="blue" className="bg-white/15 text-blue-200 border-white/20 font-mono text-[10px]">
                   {currency} Ledger

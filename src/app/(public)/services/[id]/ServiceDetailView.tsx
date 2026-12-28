@@ -131,7 +131,7 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
             <div className="pt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-600">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                <span>Workora Escrow-Backed Milestone Guarantee</span>
+                <span>WEYVORA Escrow-Backed Milestone Guarantee</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-blue-700" />
@@ -295,7 +295,7 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Workora Escrow-protected milestone release</span>
+                    <span>WEYVORA Escrow-protected milestone release</span>
                   </li>
                   {selectedTier !== "basic" && (
                     <li className="flex items-center gap-2">
@@ -324,7 +324,7 @@ export default function ServiceDetailView({ service, credentials = [] }: Service
               </Button>
 
               <p className="text-[11px] text-center text-gray-400">
-                Funds deposited into Workora Escrow Vault. Released only upon your approval.
+                Funds deposited into WEYVORA Escrow Vault. Released only upon your approval.
               </p>
             </div>
           </div>

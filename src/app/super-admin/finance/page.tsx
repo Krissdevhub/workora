@@ -30,8 +30,8 @@ export default async function AdminFinancePage() {
     getAdminFinancialSettings().catch(() => ({
       depositFeePercentage: 5.0,
       depositFeeRefundable: false,
-      manualUpiId: "workora@icici",
-      manualUpiName: "Workora Escrow (KrissDevHub Technologies)",
+      manualUpiId: "weyvora@icici",
+      manualUpiName: "WEYVORA Escrow (KrissDevHub Technologies)",
       manualUpiQrUrl: "",
       minDepositAmount: 100,
       maxDepositAmount: 500000,

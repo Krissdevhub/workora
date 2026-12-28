@@ -263,7 +263,7 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
 - Milestone 3: QA testing, polish, and deployment sign-off.
 
 4. Candidate Requirements:
-- Demonstrated experience and verified Workora assessment credentials.
+- Demonstrated experience and verified WEYVORA assessment credentials.
 - Clear, daily milestone communication.`;
 
     setFormData((prev) => ({ ...prev, description: template }));

@@ -412,7 +412,7 @@ export default function InvitationsView({ initialInvitations }: InvitationsViewP
                 <span className="font-bold block">Integration Notice:</span>
                 <p>
                   External WebRTC/telephony provider integration (Daily.co / Zoom SDK) is{" "}
-                  <strong>PENDING CONFIGURATION</strong>. This appointment will be officially confirmed in your Workora database and posted with calendar details directly into the client conversation thread.
+                  <strong>PENDING CONFIGURATION</strong>. This appointment will be officially confirmed in your WEYVORA database and posted with calendar details directly into the client conversation thread.
                 </p>
               </div>
 

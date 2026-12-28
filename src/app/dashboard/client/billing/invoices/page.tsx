@@ -7,7 +7,7 @@ import InvoicesView, { InvoiceItem } from "./InvoicesView";
 import { Receipt, ChevronLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Invoices & Receipts | Workora Client Portal",
+  title: "Invoices & Receipts | WEYVORA Client Portal",
   description: "Download itemized billing receipts and financial statements for approved deliverables.",
 };
 

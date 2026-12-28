@@ -20,7 +20,7 @@ export async function verifyAdminAccess() {
     return { authorized: false, error: "Authentication required." };
   }
 
-  // Workora platform admins or fallback check
+  // WEYVORA platform admins or fallback check
   const { data: userProfile } = await adminClient
     .from("users")
     .select("role, email")

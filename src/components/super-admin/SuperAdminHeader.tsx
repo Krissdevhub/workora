@@ -42,7 +42,7 @@ export function SuperAdminHeader({ session, paymentsLive = false }: SuperAdminHe
           href="/super-admin"
           className="font-mono text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5 shrink-0"
         >
-          <span className="font-semibold text-slate-200">Workora</span>
+          <span className="font-semibold text-slate-200">WEYVORA</span>
           <span className="text-slate-400">/</span>
         </Link>
         {breadcrumbs.map((bc, idx) => (

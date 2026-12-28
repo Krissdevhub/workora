@@ -10,7 +10,7 @@ import {
 import { getAdminBidTransactions } from "@/app/actions/admin";
 
 export const metadata = {
-  title: "Bid Allowances & Ledger Audit | Workora Admin",
+  title: "Bid Allowances & Ledger Audit | WEYVORA Admin",
 };
 
 export const dynamic = "force-dynamic";

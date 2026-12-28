@@ -7,7 +7,7 @@ import ClientMilestonesList from "./ClientMilestonesList";
 import { ListTodo } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Milestone Management | Workora Client Portal",
+  title: "Milestone Management | WEYVORA Client Portal",
   description: "Review deliverables, inspect code submissions, request revisions, and release escrow funds.",
 };
 

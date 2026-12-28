@@ -3,7 +3,7 @@ import { getFreelancerCalendarEvents } from "@/app/actions/freelancer";
 import CalendarView from "./CalendarView";
 
 export const metadata: Metadata = {
-  title: "Workload Calendar & Deadlines | Workora",
+  title: "Workload Calendar & Deadlines | WEYVORA",
   description: "Track all milestone due dates, deliverable submissions, and client review timelines.",
 };
 

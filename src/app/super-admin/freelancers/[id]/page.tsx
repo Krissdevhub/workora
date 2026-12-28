@@ -472,7 +472,7 @@ export default async function AdminFreelancerDetailPage({
                 >
                   <div>
                     <div className="font-semibold text-white">
-                      {cert.assessment?.title || "Workora Verified Assessment"}
+                      {cert.assessment?.title || "WEYVORA Verified Assessment"}
                     </div>
                     <div className="text-[11px] font-mono text-slate-400 mt-0.5">
                       Score: <span className="font-bold text-emerald-400">{cert.score}%</span> · Grade: {cert.grade}

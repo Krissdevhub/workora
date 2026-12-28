@@ -1,5 +1,5 @@
 /**
- * Workora Early Access Sample Listings Catalogue
+ * WEYVORA Early Access Sample Listings Catalogue
  *
  * Transparent demonstration projects for marketplace discovery across 12 domains.
  * All sample listings are explicitly badged as "Early Access Sample" and are

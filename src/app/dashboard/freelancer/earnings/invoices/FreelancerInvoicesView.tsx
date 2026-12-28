@@ -52,7 +52,7 @@ export default function FreelancerInvoicesView({ invoices }: FreelancerInvoicesV
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `workora_freelancer_invoices_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `weyvora_freelancer_invoices_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -154,12 +154,12 @@ export default function FreelancerInvoicesView({ invoices }: FreelancerInvoicesV
                   <div className="h-8 w-8 rounded-lg bg-[#1B3A6B] text-white flex items-center justify-center font-black text-base">
                     W
                   </div>
-                  <span className="text-2xl font-black tracking-tight text-[#1B3A6B]">WORKORA</span>
+                  <span className="text-2xl font-black tracking-tight text-[#1B3A6B]">WEYVORA</span>
                 </div>
                 <p className="text-xs text-[#7A7670] leading-relaxed">
                   KrissDevHub Technologies<br />
                   Work. Prove. Grow. Enterprise Marketplace<br />
-                  Tax ID: WORKORA-SETTLE-88219
+                  Tax ID: WEYVORA-SETTLE-88219
                 </p>
               </div>
 
@@ -183,7 +183,7 @@ export default function FreelancerInvoicesView({ invoices }: FreelancerInvoicesV
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A7670]">Settlement Paid By</span>
                 <p className="font-bold text-sm text-[#1A1915]">{selectedInvoice.clientCompany}</p>
                 <p className="text-[#4A4740]">{selectedInvoice.clientName}</p>
-                <p className="text-[#7A7670]">Workora Verified Enterprise Client</p>
+                <p className="text-[#7A7670]">WEYVORA Verified Enterprise Client</p>
               </div>
 
               <div className="space-y-1.5 text-right">
@@ -227,7 +227,7 @@ export default function FreelancerInvoicesView({ invoices }: FreelancerInvoicesV
                   <span className="font-medium text-[#1A1915]">${selectedInvoice.grossAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-blue-900">
-                  <span>Workora Platform Fee (5%)</span>
+                  <span>WEYVORA Platform Fee (5%)</span>
                   <span className="font-medium">-${selectedInvoice.platformFee.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-sm text-emerald-900 border-t border-[#E5E3DC] pt-2">
@@ -244,7 +244,7 @@ export default function FreelancerInvoicesView({ invoices }: FreelancerInvoicesV
                 <div>
                   <span className="font-bold block">Cryptographically Verified Settlement</span>
                   <span className="text-[11px] text-emerald-800">
-                    Recorded in Workora PostgreSQL Ledger. Status: {selectedInvoice.status.toUpperCase()}.
+                    Recorded in WEYVORA PostgreSQL Ledger. Status: {selectedInvoice.status.toUpperCase()}.
                   </span>
                 </div>
               </div>

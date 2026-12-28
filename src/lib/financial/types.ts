@@ -1,5 +1,5 @@
 /**
- * Workora Financial & Wallet Infrastructure — Core Types
+ * WEYVORA Financial & Wallet Infrastructure — Core Types
  * Double-Entry Accounting & Multi-Currency Standards
  */
 
@@ -19,7 +19,7 @@ export type AccountType =
   | "freelancer_wallet"    // Freelancer available & withdrawable earnings
   | "freelancer_pending"   // Freelancer pending clearance earnings
   | "milestone_escrow"     // Reserved funds locked for active milestones
-  | "platform_revenue"     // Workora 5% commission revenue
+  | "platform_revenue"     // WEYVORA 5% commission revenue
   | "payment_gateway"      // Funds at gateway (Razorpay settlement rail)
   | "payout_clearing"      // Funds disbursed in transit to bank accounts
   | "dispute_holding";     // Funds frozen pending dispute resolution

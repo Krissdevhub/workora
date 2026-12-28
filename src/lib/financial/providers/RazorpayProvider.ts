@@ -1,5 +1,5 @@
 /**
- * Workora Razorpay Provider Adapter
+ * WEYVORA Razorpay Provider Adapter
  * Enterprise Razorpay integration supporting Standard Checkout, Webhooks, HMAC verification & Refunds
  */
 
@@ -63,7 +63,7 @@ export class RazorpayProvider implements PaymentProvider {
       notes: {
         ...(params.notes || {}),
         userId: params.userId,
-        platform: "Workora",
+        platform: "WEYVORA",
       },
     };
 

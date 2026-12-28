@@ -556,7 +556,7 @@ export async function verifyClientBusinessStatus(
         user_id: before.user_id,
         type: "new_message",
         title: "Client Account Approved & Activated",
-        message: "Your company verification was approved by Super Admin. Your Workora client workspace is now unlocked.",
+        message: "Your company verification was approved by Super Admin. Your WEYVORA client workspace is now unlocked.",
         action_url: "/dashboard/client",
         is_read: false,
       });
@@ -874,7 +874,7 @@ export async function getAdminFreelancerDetails(freelancerId: string) {
   const transactions = transactionsRes.data || [];
 
   // Financial reconciliation:
-  // Workora Platform Accounting Rules:
+  // WEYVORA Platform Accounting Rules:
   // - Client funds milestone settlement into platform custody.
   // - Platform retains a 5% commission fee.
   // - Freelancer earns 95% net take-home pay upon milestone approval.
@@ -1097,7 +1097,7 @@ export async function verifyFreelancerIdentityStatus(
         user_id: before.user_id,
         type: "new_message",
         title: "Freelancer Account Approved & Activated",
-        message: "Your identity verification was approved by Super Admin. Your Workora freelancer workspace is now unlocked.",
+        message: "Your identity verification was approved by Super Admin. Your WEYVORA freelancer workspace is now unlocked.",
         action_url: "/dashboard/freelancer",
         is_read: false,
       });
@@ -1262,7 +1262,7 @@ export async function applyAccountControlAction(
           user_id: userId,
           type: "new_message",
           title: `${roleTarget === "client" ? "Client" : "Freelancer"} Account Approved & Activated`,
-          message: "Your Workora account has been approved by a Super Administrator and your workspace is now unlocked.",
+          message: "Your WEYVORA account has been approved by a Super Administrator and your workspace is now unlocked.",
           action_url: dashboardPath,
           is_read: false,
         });
@@ -1927,8 +1927,8 @@ export async function getAdminFinancialSettings() {
   const config: Record<string, any> = {
     depositFeePercentage: 5.0,
     depositFeeRefundable: false,
-    manualUpiId: "workora@icici",
-    manualUpiName: "Workora Escrow (KrissDevHub Technologies)",
+    manualUpiId: "weyvora@icici",
+    manualUpiName: "WEYVORA Escrow (KrissDevHub Technologies)",
     manualUpiQrUrl: "",
     minDepositAmount: 100,
     maxDepositAmount: 500000,
@@ -1985,7 +1985,7 @@ export async function updateAdminFinancialSettings(settings: {
     updates.push({
       key: "financial:manual_upi_id",
       value: settings.manualUpiId.trim(),
-      description: "Admin configured official Workora VPA / UPI ID",
+      description: "Admin configured official WEYVORA VPA / UPI ID",
     });
   }
   if (settings.manualUpiName !== undefined) {

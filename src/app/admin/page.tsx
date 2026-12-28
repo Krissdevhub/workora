@@ -14,7 +14,7 @@ import {
 import { getAdminOverviewStats } from "@/app/actions/admin";
 
 export const metadata = {
-  title: "Admin Console | Workora",
+  title: "Admin Console | WEYVORA",
 };
 
 export const dynamic = "force-dynamic";
@@ -177,7 +177,7 @@ export default async function AdminOverviewPage() {
           Production Early Access Architecture &amp; Data Isolation
         </h2>
         <p className="text-xs text-gray-600 leading-relaxed">
-          Workora enforces strict client data isolation. Unauthenticated visitors accessing <code>/browse-projects</code> cannot inspect client contact details, corporate identity, or private metadata without authenticating through the Controlled Access Login/Register modal. All demonstration sample projects are isolated with <code>visibility = &apos;early_access_sample&apos;</code> and are barred from receiving live financial bids or creating dummy ledger entries.
+          WEYVORA enforces strict client data isolation. Unauthenticated visitors accessing <code>/browse-projects</code> cannot inspect client contact details, corporate identity, or private metadata without authenticating through the Controlled Access Login/Register modal. All demonstration sample projects are isolated with <code>visibility = &apos;early_access_sample&apos;</code> and are barred from receiving live financial bids or creating dummy ledger entries.
         </p>
       </div>
     </div>

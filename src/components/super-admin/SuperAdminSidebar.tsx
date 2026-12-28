@@ -168,7 +168,7 @@ export function SuperAdminSidebar({ session }: SuperAdminSidebarProps) {
           {collapsed ? (
             <img
               src="/images/logo-icon.png"
-              alt="Workora Logo"
+              alt="WEYVORA Logo"
               className="h-7 w-auto object-contain flex-shrink-0"
             />
           ) : (

@@ -3,7 +3,7 @@ import { getFreelancerInvoices } from "@/app/actions/freelancer";
 import FreelancerInvoicesView from "./FreelancerInvoicesView";
 
 export const metadata: Metadata = {
-  title: "Earnings Invoices & Tax Receipts | Workora",
+  title: "Earnings Invoices & Tax Receipts | WEYVORA",
   description: "View, download, and print official tax invoices and settlement statements for completed milestones.",
 };
 

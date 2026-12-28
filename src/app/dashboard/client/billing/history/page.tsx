@@ -6,7 +6,7 @@ import HistoryView from "./HistoryView";
 import { CreditCard, ChevronLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Transaction Ledger | Workora Client Portal",
+  title: "Transaction Ledger | WEYVORA Client Portal",
   description: "Complete chronological history of payments, releases, and escrow movements.",
 };
 

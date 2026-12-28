@@ -1,4 +1,4 @@
-// Workora TypeScript Types
+// WEYVORA TypeScript Types
 // Mirrors the database schema
 
 export type UserRole = "client" | "freelancer" | "admin";

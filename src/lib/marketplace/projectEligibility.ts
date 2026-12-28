@@ -1,5 +1,5 @@
 /**
- * Workora Marketplace Project Eligibility Engine
+ * WEYVORA Marketplace Project Eligibility Engine
  *
  * Authoritative server-side rules for determining whether a project listing
  * is genuinely eligible to appear in the public & freelancer marketplace.

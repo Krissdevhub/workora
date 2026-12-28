@@ -5,14 +5,14 @@ import { InactivityGuard } from "@/components/auth/InactivityGuard";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://workora.com"
+    process.env.NEXT_PUBLIC_APP_URL || "https://weyvora.com"
   ),
   title: {
-    default: "Workora — Work. Prove. Grow.",
-    template: "%s | Workora",
+    default: "WEYVORA — Work. Prove. Grow.",
+    template: "%s | WEYVORA",
   },
   description:
-    "Workora is the global freelance marketplace for verified professionals. Find top talent, prove your skills, and grow your career with certified assessments. Only 5% platform fee.",
+    "WEYVORA is the global freelance marketplace for verified professionals. Find top talent, prove your skills, and grow your career with certified assessments. Only 5% platform fee.",
   keywords: [
     "freelance marketplace",
     "hire freelancers",
@@ -30,18 +30,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://workora.com",
-    siteName: "Workora",
-    title: "Workora — Work. Prove. Grow.",
+    url: "https://weyvora.com",
+    siteName: "WEYVORA",
+    title: "WEYVORA — Work. Prove. Grow.",
     description:
       "The global freelance marketplace for verified professionals. Hire top talent or showcase your verified skills. Just 5% platform fee.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Workora — Work. Prove. Grow.",
+    title: "WEYVORA — Work. Prove. Grow.",
     description:
       "The global freelance marketplace for verified professionals.",
-    creator: "@workora",
+    creator: "@weyvora",
   },
   robots: {
     index: true,

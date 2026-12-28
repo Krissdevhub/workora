@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "My Contracts & Engagements | Workora",
+  title: "My Contracts & Engagements | WEYVORA",
   description: "View active and completed freelance contracts, milestone statuses, and escrow protections.",
 };
 

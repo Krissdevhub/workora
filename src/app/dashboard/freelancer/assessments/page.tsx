@@ -17,7 +17,7 @@ import {
 import { getAvailableAssessments } from "@/app/actions/assessments";
 
 export const metadata = {
-  title: "Skill Assessment Center | Workora Freelancer",
+  title: "Skill Assessment Center | WEYVORA Freelancer",
 };
 
 export default async function FreelancerAssessmentsPage() {
@@ -32,7 +32,7 @@ export default async function FreelancerAssessmentsPage() {
             Skill Assessment Center
           </h1>
           <p className="text-xs sm:text-sm text-[#7A7670] mt-1 max-w-2xl">
-            Demonstrate verified competence through Workora AI skill evaluations. Choose between self-paced practice or take a proctored assessment to earn an official verified certificate for your profile.
+            Demonstrate verified competence through WEYVORA AI skill evaluations. Choose between self-paced practice or take a proctored assessment to earn an official verified certificate for your profile.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

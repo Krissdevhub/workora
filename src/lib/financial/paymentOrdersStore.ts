@@ -1,5 +1,5 @@
 /**
- * Workora Payment Orders & Milestone Funding Store
+ * WEYVORA Payment Orders & Milestone Funding Store
  * Uses dedicated `payment_orders` table when present and seamlessly falls back
  * to `transactions` (with `metadata.record_kind = "payment_order"`) when the
  * optional financial tables migration has not yet been applied in Supabase.

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   WORKORA DESIGN SYSTEM — Linear/Stripe/Airbnb Inspired
+   WEYVORA DESIGN SYSTEM — Linear/Stripe/Airbnb Inspired
    Clean, Professional, Trustworthy Global Freelance Marketplace
    ============================================================================= */
 
@@ -75,7 +75,7 @@
    LAYOUT UTILITIES
    ============================================================================= */
 
-.container-workora {
+.container-weyvora {
   width: 100%;
   max-width: 1200px;
   margin-left: auto;
@@ -85,7 +85,7 @@
 }
 
 @media (min-width: 768px) {
-  .container-workora {
+  .container-weyvora {
     padding-left: 2rem;
     padding-right: 2rem;
   }
@@ -351,13 +351,13 @@
    TABLE
    ============================================================================= */
 
-.table-workora {
+.table-weyvora {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
 
-.table-workora th {
+.table-weyvora th {
   padding: 0.75rem 1rem;
   text-align: left;
   font-size: 0.75rem;
@@ -369,17 +369,17 @@
   border-bottom: 1px solid var(--gray-200);
 }
 
-.table-workora td {
+.table-weyvora td {
   padding: 0.875rem 1rem;
   color: var(--gray-700);
   border-bottom: 1px solid var(--gray-100);
 }
 
-.table-workora tr:last-child td {
+.table-weyvora tr:last-child td {
   border-bottom: none;
 }
 
-.table-workora tbody tr:hover td {
+.table-weyvora tbody tr:hover td {
   background-color: var(--gray-50);
 }
 
@@ -511,12 +511,12 @@
    PROSE
    ============================================================================= */
 
-.prose-workora {
+.prose-weyvora {
   color: var(--gray-700);
   line-height: 1.7;
 }
 
-.prose-workora h2 {
+.prose-weyvora h2 {
   font-size: 1.375rem;
   font-weight: 600;
   color: var(--gray-900);
@@ -525,7 +525,7 @@
   letter-spacing: -0.015em;
 }
 
-.prose-workora h3 {
+.prose-weyvora h3 {
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--gray-900);
@@ -533,17 +533,17 @@
   margin-bottom: 0.5rem;
 }
 
-.prose-workora p {
+.prose-weyvora p {
   margin-bottom: 1rem;
 }
 
-.prose-workora ul {
+.prose-weyvora ul {
   list-style: disc;
   padding-left: 1.5rem;
   margin-bottom: 1rem;
 }
 
-.prose-workora li {
+.prose-weyvora li {
   margin-bottom: 0.25rem;
 }
 

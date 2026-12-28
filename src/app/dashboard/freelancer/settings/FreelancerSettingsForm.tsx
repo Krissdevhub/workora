@@ -360,7 +360,7 @@ export default function FreelancerSettingsForm({
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 text-emerald-700 shrink-0" />
             <p>
-              Your identity has been fully verified and attributed on the Workora immutable ledger. You qualify for featured enterprise proposals and priority payouts.
+              Your identity has been fully verified and attributed on the WEYVORA immutable ledger. You qualify for featured enterprise proposals and priority payouts.
             </p>
           </div>
         ) : idStatus === "pending" ? (
@@ -370,7 +370,7 @@ export default function FreelancerSettingsForm({
               <span>Identity Verification Submitted</span>
             </div>
             <p className="text-[#4A4740] leading-relaxed">
-              Your government ID details have been recorded in the Workora database. Automated KYC verification via external provider (e.g. Sumsub / Persona) is <strong>PENDING CONFIGURATION</strong>. Once provider credentials are tied to the platform, your identity will be audited and issued a verified checkmark.
+              Your government ID details have been recorded in the WEYVORA database. Automated KYC verification via external provider (e.g. Sumsub / Persona) is <strong>PENDING CONFIGURATION</strong>. Once provider credentials are tied to the platform, your identity will be audited and issued a verified checkmark.
             </p>
           </div>
         ) : (

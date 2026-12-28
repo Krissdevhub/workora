@@ -1,5 +1,5 @@
 /**
- * Workora Manual UPI Payment Provider
+ * WEYVORA Manual UPI Payment Provider
  * Adapter for Admin-Configured UPI ID, QR Code Generation, UTR Matching, and Bank Receipt Auditing
  */
 
@@ -39,8 +39,8 @@ export class ManualUPIProvider implements PaymentProvider {
     feePercentage: number;
     isCollectionEnabled: boolean;
   }> {
-    let upiId = process.env.MANUAL_UPI_ID || "workora@icici";
-    let recipientName = process.env.MANUAL_UPI_NAME || "Workora Escrow (KrissDevHub Technologies)";
+    let upiId = process.env.MANUAL_UPI_ID || "weyvora@icici";
+    let recipientName = process.env.MANUAL_UPI_NAME || "WEYVORA Escrow (KrissDevHub Technologies)";
     let qrCodeUrl = process.env.MANUAL_UPI_QR_URL || "";
     let minDeposit = 100;
     let maxDeposit = 500000;
@@ -97,7 +97,7 @@ export class ManualUPIProvider implements PaymentProvider {
     // Build standard UPI intent deep-link
     // upi://pay?pa=address&pn=name&am=amount&cu=INR&tr=ref&tn=note
     const encodedName = encodeURIComponent(config.recipientName);
-    const encodedNote = encodeURIComponent(`Workora Deposit ${params.receipt}`);
+    const encodedNote = encodeURIComponent(`WEYVORA Deposit ${params.receipt}`);
     const upiIntentUrl = `upi://pay?pa=${config.upiId}&pn=${encodedName}&am=${params.amount.toFixed(2)}&cu=${params.currency || "INR"}&tr=${params.receipt}&tn=${encodedNote}`;
 
     return {

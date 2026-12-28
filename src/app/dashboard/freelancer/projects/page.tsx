@@ -22,7 +22,7 @@ import {
 } from "@/lib/marketplace/projectEligibility";
 
 export const metadata = {
-  title: "Browse Projects | Freelancer Workspace | Workora",
+  title: "Browse Projects | Freelancer Workspace | WEYVORA",
   description:
     "Explore verified fixed-price and hourly contracts with milestone payment protection and a flat 5% platform fee.",
 };
@@ -602,7 +602,7 @@ export default async function FreelancerBrowseProjectsPage({ searchParams }: Sea
                 </button>
               </div>
 
-              {/* Workora Guarantee Box */}
+              {/* WEYVORA Guarantee Box */}
               <div className="pt-2">
                 <div className="p-3.5 rounded-lg bg-blue-50/60 border border-blue-100 space-y-2">
                   <div className="flex items-center justify-between">
@@ -615,7 +615,7 @@ export default async function FreelancerBrowseProjectsPage({ searchParams }: Sea
                     </span>
                   </div>
                   <p className="text-[11px] text-gray-600 leading-relaxed">
-                    Workora only charges a flat 5% fee on approved milestones. Keep 95% of everything you earn. Milestone payments are held on the platform ledger under pilot sandbox escrow.
+                    WEYVORA only charges a flat 5% fee on approved milestones. Keep 95% of everything you earn. Milestone payments are held on the platform ledger under pilot sandbox escrow.
                   </p>
                 </div>
               </div>

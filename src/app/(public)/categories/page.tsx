@@ -15,9 +15,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Categories & Disciplines | Workora",
+  title: "Categories & Disciplines | WEYVORA",
   description:
-    "Explore specialized disciplines on Workora. Hire certified web developers, mobile engineers, UI/UX designers, and technical writers.",
+    "Explore specialized disciplines on WEYVORA. Hire certified web developers, mobile engineers, UI/UX designers, and technical writers.",
 };
 
 const CATEGORIES = [
@@ -108,7 +108,7 @@ export default function CategoriesPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block mb-2">
               Browse Marketplace
@@ -123,7 +123,7 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12">
+      <div className="container-weyvora py-12">
         {/* Categories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {CATEGORIES.map((cat) => {

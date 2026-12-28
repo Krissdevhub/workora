@@ -513,7 +513,7 @@ export default function ExamSessionPage() {
             <div className="p-5 rounded-xl bg-[#FEF0F0] border border-[#F5A8A8] space-y-1.5 text-left text-xs text-[#7A1A1A]">
               <p className="font-bold">Result kept private.</p>
               <p className="leading-relaxed">
-                Scores below passing threshold are never displayed publicly. Under Workora&apos;s retake policy, verified credentials have a 7-day cooldown, while practice tests remain accessible anytime.
+                Scores below passing threshold are never displayed publicly. Under WEYVORA&apos;s retake policy, verified credentials have a 7-day cooldown, while practice tests remain accessible anytime.
               </p>
             </div>
           ) : null}
@@ -560,7 +560,7 @@ export default function ExamSessionPage() {
           </div>
           <div>
             <h1 className="text-xs sm:text-sm font-extrabold text-[#1A1915] leading-tight flex items-center gap-2">
-              <span>{sessionData?.assessmentTitle || "Workora Skill Evaluation"}</span>
+              <span>{sessionData?.assessmentTitle || "WEYVORA Skill Evaluation"}</span>
               {sessionData?.mode === "certificate" ? (
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#F0F9F4] text-[#1A7A4A] border border-[#A7D9BC]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#1A7A4A] animate-pulse" />
@@ -804,7 +804,7 @@ export default function ExamSessionPage() {
               <span>Dedicated Exam Environment</span>
             </div>
             <p className="leading-relaxed">
-              Answers are automatically saved to the Workora server in real time. If your network temporarily disconnects, reopening this URL resumes your session.
+              Answers are automatically saved to the WEYVORA server in real time. If your network temporarily disconnects, reopening this URL resumes your session.
             </p>
           </div>
         </div>

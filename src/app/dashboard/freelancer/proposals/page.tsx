@@ -8,7 +8,7 @@ import { WithdrawProposalButton } from "@/components/freelancer/WithdrawProposal
 import { getCurrencySymbol } from "@/lib/currency";
 
 export const metadata = {
-  title: "My Submitted Proposals | Workora",
+  title: "My Submitted Proposals | WEYVORA",
 };
 
 export const dynamic = "force-dynamic";

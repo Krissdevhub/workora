@@ -5,8 +5,8 @@ import { SuperAdminSidebar } from "@/components/super-admin/SuperAdminSidebar";
 import { SuperAdminHeader } from "@/components/super-admin/SuperAdminHeader";
 
 export const metadata = {
-  title: "Workora Super Admin Operations",
-  description: "Enterprise administrative command center for Workora freelance marketplace",
+  title: "WEYVORA Super Admin Operations",
+  description: "Enterprise administrative command center for WEYVORA freelance marketplace",
 };
 
 export default async function SuperAdminLayout({

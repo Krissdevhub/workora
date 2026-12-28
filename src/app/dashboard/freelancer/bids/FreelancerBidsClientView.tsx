@@ -145,7 +145,7 @@ export default function FreelancerBidsClientView({ initialSummary }: Props) {
             20 Total Bids Granted for Early Platform Builders
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Every verified freelancer on Workora starts with <strong>6 standard monthly bids</strong> plus a one-time bonus of <strong>14 promotional bids</strong> (20 total). Unused bonus bids remain valid for 90 days from profile verification. Standard bids refresh automatically on the 1st of each month.
+            Every verified freelancer on WEYVORA starts with <strong>6 standard monthly bids</strong> plus a one-time bonus of <strong>14 promotional bids</strong> (20 total). Unused bonus bids remain valid for 90 days from profile verification. Standard bids refresh automatically on the 1st of each month.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-700">
             <div className="flex items-center gap-1.5">
@@ -404,7 +404,7 @@ export default function FreelancerBidsClientView({ initialSummary }: Props) {
       <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-150 flex items-start gap-3 text-xs text-blue-900">
         <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <span className="font-bold block">Workora Bidding &amp; Anti-Spam Policy</span>
+          <span className="font-bold block">WEYVORA Bidding &amp; Anti-Spam Policy</span>
           <p className="text-blue-800 leading-relaxed text-[11px]">
             Bids are consumed atomically only when a proposal is successfully submitted to an open client project. Demonstrative &ldquo;Early Access Sample&rdquo; projects do not consume bids and cannot receive live proposals. If you withdraw a proposal while its status is still pending review, your bid is restored to your balance immediately.
           </p>

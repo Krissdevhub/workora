@@ -1069,7 +1069,7 @@ export default function FreelancerOnboardingWizard() {
                   Target Hourly Rate & Currency
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Specify your target billing rate. Workora applies a transparent 5% platform fee on completed contracts.
+                  Specify your target billing rate. WEYVORA applies a transparent 5% platform fee on completed contracts.
                 </p>
               </div>
 
@@ -1345,7 +1345,7 @@ export default function FreelancerOnboardingWizard() {
                   Identity Verification *
                 </h2>
                 <p className="text-xs text-[#7A7670] mt-1">
-                  Required: Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) so we can verify quality and fairness for everyone on Workora.
+                  Required: Attach your government-issued ID (Passport, National ID, or Driver&apos;s License) so we can verify quality and fairness for everyone on WEYVORA.
                 </p>
               </div>
 

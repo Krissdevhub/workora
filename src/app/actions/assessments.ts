@@ -1967,7 +1967,7 @@ export async function getCertificatePublicDetails(certificateId: string) {
     year: "numeric",
   });
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://workora.com";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://weyvora.com";
   const canonicalVerificationUrl = `${appUrl}/verify/certificate/${cert.certificate_id}`;
 
   let qrCodeDataUrl = "";
@@ -1994,13 +1994,13 @@ export async function getCertificatePublicDetails(certificateId: string) {
 
   const customConfig = sigSetting?.value_json as CertificateSignatureConfig | undefined;
 
-  // Primary signature is Krishna Pandey, Founder, KrissDevHub Technologies / Workora
+  // Primary signature is Krishna Pandey, Founder, KrissDevHub Technologies / WEYVORA
   // Secondary / Evaluator signatures are rendered ONLY when genuinely configured in platform_settings
   const signatures: CertificateSignatureConfig = {
     primary: {
       name: customConfig?.primary?.name || "Krishna Pandey",
-      title: customConfig?.primary?.title || "Founder, KrissDevHub Technologies / Workora",
-      organization: customConfig?.primary?.organization || "Workora Credential Directorate",
+      title: customConfig?.primary?.title || "Founder, KrissDevHub Technologies / WEYVORA",
+      organization: customConfig?.primary?.organization || "WEYVORA Credential Directorate",
       imageUrl: customConfig?.primary?.imageUrl || null,
       isConfigured: true,
     },
@@ -2008,7 +2008,7 @@ export async function getCertificatePublicDetails(certificateId: string) {
       ? {
           name: customConfig.secondary.name,
           title: customConfig.secondary.title,
-          organization: customConfig.secondary.organization || "Workora Certification Authority",
+          organization: customConfig.secondary.organization || "WEYVORA Certification Authority",
           imageUrl: customConfig.secondary.imageUrl || null,
           isConfigured: true,
         }

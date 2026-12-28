@@ -358,7 +358,7 @@ export function MessagingWorkspace({
       if (res.error) {
         toast.error(res.error);
       } else {
-        toast.success("Abuse report submitted. Workora Trust & Safety team notified.");
+        toast.success("Abuse report submitted. WEYVORA Trust & Safety team notified.");
         setReportModalOpen(false);
         setReportNotes("");
       }
@@ -552,7 +552,7 @@ export function MessagingWorkspace({
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#1B3A6B] shrink-0" />
                   <span>
-                    <strong>Anti-Circumvention Policy:</strong> All communication must stay on Workora. Direct emails, phone numbers, and external meeting links are automatically masked (***) for your escrow protection.
+                    <strong>Anti-Circumvention Policy:</strong> All communication must stay on WEYVORA. Direct emails, phone numbers, and external meeting links are automatically masked (***) for your escrow protection.
                   </span>
                 </div>
                 <button
@@ -732,7 +732,7 @@ export function MessagingWorkspace({
                 </form>
 
                 <p className="text-[10px] text-[#7A7670] text-center">
-                  Workora escrow terms apply. Direct contact info sharing is prohibited for client and specialist security.
+                  WEYVORA escrow terms apply. Direct contact info sharing is prohibited for client and specialist security.
                 </p>
               </div>
             </>
@@ -767,7 +767,7 @@ export function MessagingWorkspace({
             </div>
 
             <p className="text-xs text-[#7A7670]">
-              If a milestone deliverable does not match the agreed specification or requires neutral mediation, Workora Escrow Support can assist.
+              If a milestone deliverable does not match the agreed specification or requires neutral mediation, WEYVORA Escrow Support can assist.
             </p>
 
             <form onSubmit={handleSubmitDispute} className="space-y-4">

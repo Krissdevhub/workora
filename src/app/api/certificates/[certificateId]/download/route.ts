@@ -21,7 +21,7 @@ export async function GET(
 
     if (!found || !certificate) {
       return NextResponse.json(
-        { error: error || "Certificate not found on Workora Public Registry." },
+        { error: error || "Certificate not found on WEYVORA Public Registry." },
         { status: 404 }
       );
     }
@@ -45,7 +45,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Workora-Certificate-${certificate.certificateId}.pdf"`,
+        "Content-Disposition": `attachment; filename="WEYVORA-Certificate-${certificate.certificateId}.pdf"`,
         "Cache-Control": "public, max-age=3600, s-maxage=3600",
       },
     });

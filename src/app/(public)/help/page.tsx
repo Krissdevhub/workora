@@ -9,9 +9,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Help Center | Workora",
+  title: "Help Center | WEYVORA",
   description:
-    "Find answers to common questions about hiring, skill assessments, milestone approvals, platform commissions, and account verification on Workora.",
+    "Find answers to common questions about hiring, skill assessments, milestone approvals, platform commissions, and account verification on WEYVORA.",
 };
 
 const HELP_CATEGORIES = [
@@ -62,12 +62,12 @@ export default function HelpCenterPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora max-w-2xl text-center space-y-4">
+        <div className="container-weyvora max-w-2xl text-center space-y-4">
           <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
             Support Resources
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
-            Workora Help Center
+            WEYVORA Help Center
           </h1>
           <p className="text-sm text-gray-500 leading-relaxed">
             Everything you need to navigate project collaboration, skill verification, and milestone escrow.
@@ -86,7 +86,7 @@ export default function HelpCenterPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12 max-w-4xl">
+      <div className="container-weyvora py-12 max-w-4xl">
         {/* Categories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
           {HELP_CATEGORIES.map((cat) => {

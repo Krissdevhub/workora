@@ -123,7 +123,7 @@ export async function requireAdminPermission(permission: AdminPermission): Promi
 export async function requireSuperAdmin(): Promise<AdminSession> {
   const session = await getAdminSession();
   if (!session || session.role !== "SUPER_ADMIN") {
-    throw new Error("FORBIDDEN: Operation restricted to Workora Super Administrators only.");
+    throw new Error("FORBIDDEN: Operation restricted to WEYVORA Super Administrators only.");
   }
   return session;
 }

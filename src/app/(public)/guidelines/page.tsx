@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CheckCircle2, XCircle, ShieldAlert, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Community Guidelines | Workora",
-  description: "Workora's standards for professional communication, project integrity, anti-harassment, and truthful credentials.",
+  title: "Community Guidelines | WEYVORA",
+  description: "WEYVORA's standards for professional communication, project integrity, anti-harassment, and truthful credentials.",
 };
 
 export default function GuidelinesPage() {
@@ -11,7 +11,7 @@ export default function GuidelinesPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora max-w-3xl">
+        <div className="container-weyvora max-w-3xl">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
             Standards of Conduct
           </span>
@@ -22,14 +22,14 @@ export default function GuidelinesPage() {
         </div>
       </div>
 
-      <div className="container-workora max-w-3xl py-12">
+      <div className="container-weyvora max-w-3xl py-12">
         <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-10 space-y-8 text-xs sm:text-sm text-gray-600 leading-relaxed shadow-xs">
           <section className="space-y-3">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
               Core Principles of Professionalism
             </h2>
             <p>
-              Workora is an international platform designed for high-caliber collaboration. Every participant—whether hiring or executing projects—is held to the highest standard of accountability.
+              WEYVORA is an international platform designed for high-caliber collaboration. Every participant—whether hiring or executing projects—is held to the highest standard of accountability.
             </p>
           </section>
 
@@ -42,7 +42,7 @@ export default function GuidelinesPage() {
               <li>• Honor agreed timelines, deliverable specifications, and responsiveness standards.</li>
               <li>• Submit truthful credentials, genuine portfolio items, and unassisted assessment attempts.</li>
               <li>• Maintain polite, professional, and respectful discourse across all project chats.</li>
-              <li>• Conduct all communications and contractual agreements strictly through Workora.</li>
+              <li>• Conduct all communications and contractual agreements strictly through WEYVORA.</li>
             </ul>
           </section>
 
@@ -66,7 +66,7 @@ export default function GuidelinesPage() {
               Safe Communications &amp; Anti-Circumvention Policy
             </div>
             <p className="text-xs text-blue-900 leading-relaxed">
-              To safeguard both clients and freelancers, Workora employs real-time algorithmic inspection to detect and mask personal contact details. Review the formal restrictions and conversion program.
+              To safeguard both clients and freelancers, WEYVORA employs real-time algorithmic inspection to detect and mask personal contact details. Review the formal restrictions and conversion program.
             </p>
             <div className="pt-1">
               <Link

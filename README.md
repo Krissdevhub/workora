@@ -1,6 +1,6 @@
-# Workora — Enterprise Freelance Marketplace Platform
+# WEYVORA — Enterprise Freelance Marketplace Platform
 
-Workora is a modern, enterprise-grade freelance marketplace platform developed by KrissDevHub Technologies. It connects clients and vetted freelance talent with end-to-end milestone management, double-entry financial settlement, secure messaging, escrow contracts, verified assessments, and an integrated Super Admin Command Center.
+WEYVORA is a modern, enterprise-grade freelance marketplace platform developed by KrissDevHub Technologies. It connects clients and vetted freelance talent with end-to-end milestone management, double-entry financial settlement, secure messaging, escrow contracts, verified assessments, and an integrated Super Admin Command Center.
 
 ---
 
@@ -70,7 +70,7 @@ Workora is a modern, enterprise-grade freelance marketplace platform developed b
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
    NEXT_PUBLIC_APP_URL=http://localhost:3000
-   NEXT_PUBLIC_APP_NAME=Workora
+   NEXT_PUBLIC_APP_NAME=WEYVORA
    \`\`\`
 
 4. **Initialize Database Schema:**

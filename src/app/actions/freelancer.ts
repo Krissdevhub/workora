@@ -428,7 +428,7 @@ export async function raiseContractDispute(
       user_id: clientUserId,
       type: "dispute_raised",
       title: "Contract Dispute Raised",
-      message: `${flProfile.full_name} has raised a dispute on contract "${contract.title}". Workora Mediation is reviewing the matter.`,
+      message: `${flProfile.full_name} has raised a dispute on contract "${contract.title}". WEYVORA Mediation is reviewing the matter.`,
       actionUrl: `/dashboard/client/contracts/${contractId}`,
       is_read: false,
     });
@@ -1272,7 +1272,7 @@ export async function getFreelancerInvoices() {
         date: t.created_at,
         contractTitle: "Client Work Settlement",
         milestoneTitle: t.description || "Completed Milestone",
-        clientCompany: "Workora Enterprise Client",
+        clientCompany: "WEYVORA Enterprise Client",
         clientName: "Client Organization",
         grossAmount: Number(t.amount) / 0.95,
         platformFee: (Number(t.amount) / 0.95) * 0.05,

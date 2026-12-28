@@ -1,5 +1,5 @@
 /**
- * Workora Contact Masking & Anti-Circumvention Protection Engine
+ * WEYVORA Contact Masking & Anti-Circumvention Protection Engine
  *
  * Scans user messages, proposals, and profile fields for direct contact details,
  * replaces prohibited strings with '***', and provides audit feedback.

@@ -3,8 +3,8 @@ import { getFreelancerReputationData } from "@/app/actions/freelancer";
 import ReputationView from "./ReputationView";
 
 export const metadata: Metadata = {
-  title: "Reputation & Career Growth | Workora",
-  description: "View verified client reviews, on-time delivery rates, and unlocked achievements on Workora.",
+  title: "Reputation & Career Growth | WEYVORA",
+  description: "View verified client reviews, on-time delivery rates, and unlocked achievements on WEYVORA.",
 };
 
 export default async function FreelancerReputationPage() {

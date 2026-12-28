@@ -38,7 +38,7 @@ import {
 } from "@/lib/marketplace/projectEligibility";
 
 export const metadata = {
-  title: "Freelancer Dashboard | Workora",
+  title: "Freelancer Dashboard | WEYVORA",
 };
 
 export const dynamic = "force-dynamic";

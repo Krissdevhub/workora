@@ -4,8 +4,8 @@ import { getFreelancerBidSummary } from "@/app/actions/bids";
 import FreelancerBidsClientView from "./FreelancerBidsClientView";
 
 export const metadata = {
-  title: "Membership & Bids | Workora Freelancer",
-  description: "Manage your Workora bidding allowance, early access bonus, and membership tier.",
+  title: "Membership & Bids | WEYVORA Freelancer",
+  description: "Manage your WEYVORA bidding allowance, early access bonus, and membership tier.",
 };
 
 export const dynamic = "force-dynamic";

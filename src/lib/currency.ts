@@ -112,7 +112,7 @@ export interface FormatCurrencyOptions {
 }
 
 /**
- * Global Workora Currency Formatter with Conversion
+ * Global WEYVORA Currency Formatter with Conversion
  * Converts from original stored currency to target display currency.
  * e.g.:
  * - $1,400 USD -> INR: displays "₹1.2 lakh" (or "₹1,21,590" when standard notation requested)

@@ -159,7 +159,7 @@ export default function BrowseProjectsClientView({
           <div className="p-3 bg-amber-50 rounded-xl border border-amber-200/80 text-xs text-amber-900 flex items-center gap-2 max-w-sm">
             <Lock className="h-4 w-4 text-amber-700 shrink-0" />
             <span>
-              <strong>Controlled Access:</strong> Protected project specs and client terms require an authenticated Workora account.
+              <strong>Controlled Access:</strong> Protected project specs and client terms require an authenticated WEYVORA account.
             </span>
           </div>
         )}
@@ -483,7 +483,7 @@ export default function BrowseProjectsClientView({
             </div>
 
             <p className="text-xs text-gray-600 leading-relaxed">
-              Workora enforces strict client data privacy and milestone accounting security. Unauthenticated visitors may discover opportunities, but full deliverables, architecture requirements, and proposal submission are protected.
+              WEYVORA enforces strict client data privacy and milestone accounting security. Unauthenticated visitors may discover opportunities, but full deliverables, architecture requirements, and proposal submission are protected.
             </p>
 
             {/* Actions: Log In, Create Account, Continue Browsing */}

@@ -27,7 +27,7 @@ export function Footer() {
     {
       title: "Company",
       links: [
-        { label: "About Workora", href: "/about" },
+        { label: "About WEYVORA", href: "/about" },
         { label: "Categories", href: "/categories" },
         { label: "Contact Us", href: "/contact" },
         { label: "Help Center", href: "/help" },
@@ -48,7 +48,7 @@ export function Footer() {
     <footer className="bg-gray-50 border-t border-gray-200">
       {/* Trust bar */}
       <div className="border-b border-gray-200 bg-white py-4">
-        <div className="container-workora flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
+        <div className="container-weyvora flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-green-600" />
             <span>Secure Payments</span>
@@ -69,7 +69,7 @@ export function Footer() {
       </div>
 
       {/* Main footer */}
-      <div className="container-workora py-12">
+      <div className="container-weyvora py-12">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           {/* Brand with official logo image & KrissDevHub branding */}
           <div className="col-span-2 md:col-span-1">
@@ -120,9 +120,9 @@ export function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-gray-200 bg-white">
-        <div className="container-workora flex flex-col sm:flex-row items-center justify-between gap-4 py-5">
+        <div className="container-weyvora flex flex-col sm:flex-row items-center justify-between gap-4 py-5">
           <p className="text-xs text-gray-500">
-            © {year} Workora Inc. A product of{" "}
+            © {year} WEYVORA Inc. A product of{" "}
             <a
               href="https://www.krissdevhub.dev/"
               target="_blank"

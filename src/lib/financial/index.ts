@@ -1,5 +1,5 @@
 /**
- * Workora Financial & Wallet Infrastructure
+ * WEYVORA Financial & Wallet Infrastructure
  * Public Module Exports
  */
 

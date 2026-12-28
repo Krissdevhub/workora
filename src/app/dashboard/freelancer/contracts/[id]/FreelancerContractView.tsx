@@ -265,7 +265,7 @@ export function FreelancerContractView({ contract }: FreelancerContractViewProps
         setIsDisputing(false);
         return;
       }
-      toast.success("Dispute filed. Workora Mediation team notified.");
+      toast.success("Dispute filed. WEYVORA Mediation team notified.");
       setDisputeModalOpen(false);
       router.refresh();
     } catch (err: any) {
@@ -1028,7 +1028,7 @@ export function FreelancerContractView({ contract }: FreelancerContractViewProps
               </div>
 
               <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-                Filing a dispute pauses milestone deadlines and notifies the Workora Dispute Mediation team. Escrow funds remain locked until resolution.
+                Filing a dispute pauses milestone deadlines and notifies the WEYVORA Dispute Mediation team. Escrow funds remain locked until resolution.
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">

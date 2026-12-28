@@ -736,7 +736,7 @@ export async function acceptProposalAndCreateContract(proposalId: string): Promi
   if (walletCoverage.isFrozen) {
     return {
       success: false,
-      error: "Your client wallet is currently frozen. Please contact Workora support before creating new contracts.",
+      error: "Your client wallet is currently frozen. Please contact WEYVORA support before creating new contracts.",
       walletCoverage,
     };
   }
@@ -952,7 +952,7 @@ export async function approveMilestone(milestoneId: string) {
 
   if (updateErr) throw new Error(updateErr.message);
 
-  // 3. Double-entry Financial Settlement (5% Workora commission, 95% Freelancer Net Take-Home)
+  // 3. Double-entry Financial Settlement (5% WEYVORA commission, 95% Freelancer Net Take-Home)
 
   const currency = (milestone.currency || DEFAULT_CURRENCY) as import("@/lib/financial").SupportedCurrency;
   const commission = calculatePlatformCommission(Number(milestone.amount), currency);
@@ -1006,11 +1006,11 @@ export async function approveMilestone(milestoneId: string) {
       },
       {
         accountType: "platform_revenue",
-        accountId: "workora_treasury",
+        accountId: "weyvora_treasury",
         entryType: "credit",
         amount: platformFee,
         currency,
-        description: `Workora platform commission (5%)`,
+        description: `WEYVORA platform commission (5%)`,
       },
     ],
   });

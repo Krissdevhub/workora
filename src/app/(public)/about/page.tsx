@@ -3,9 +3,9 @@ import Image from "next/image";
 import { ShieldCheck, Award, Globe, ArrowRight, ExternalLink } from "lucide-react";
 
 export const metadata = {
-  title: "About | Workora — A Product of KrissDevHub Technologies",
+  title: "About | WEYVORA — A Product of KrissDevHub Technologies",
   description:
-    "Learn about Workora's mission: transforming freelance hiring into a high-trust, merit-based ecosystem through objective skill certifications and transparent 5% fees. Engineered by KrissDevHub Technologies.",
+    "Learn about WEYVORA's mission: transforming freelance hiring into a high-trust, merit-based ecosystem through objective skill certifications and transparent 5% fees. Engineered by KrissDevHub Technologies.",
 };
 
 export default function AboutPage() {
@@ -13,7 +13,7 @@ export default function AboutPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
               Our Mission &amp; Company
@@ -22,7 +22,7 @@ export default function AboutPage() {
               Work. Prove. Grow.
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
-              Workora is a flagship product engineered by{" "}
+              WEYVORA is a flagship product engineered by{" "}
               <a
                 href="https://www.krissdevhub.dev/"
                 target="_blank"
@@ -37,11 +37,11 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12 max-w-4xl">
+      <div className="container-weyvora py-12 max-w-4xl">
         {/* Narrative Section */}
         <div className="rounded-xl border border-gray-200 bg-white p-6 md:p-10 mb-12 space-y-6 text-sm text-gray-600 leading-relaxed">
           <h2 className="text-xl font-bold text-gray-900">
-            Why Workora Exists
+            Why WEYVORA Exists
           </h2>
           <p>
             The global freelance economy is fractured by two systemic issues:
@@ -61,12 +61,12 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <h3 className="text-base font-bold text-gray-900 pt-2">The Workora Standard</h3>
+          <h3 className="text-base font-bold text-gray-900 pt-2">The WEYVORA Standard</h3>
           <p>
             We created an infrastructure where skills are independently verified through proctored evaluations, certificates are cryptographically auditable, and the platform commission is fixed at an honest 5%.
           </p>
           <p>
-            Whether you are an engineering director in London looking for an expert Next.js architect or an ambitious designer in Tokyo proving your Figma design system mastery, Workora provides the verifiable credibility layer.
+            Whether you are an engineering director in London looking for an expert Next.js architect or an ambitious designer in Tokyo proving your Figma design system mastery, WEYVORA provides the verifiable credibility layer.
           </p>
         </div>
 
@@ -142,7 +142,7 @@ export default function AboutPage() {
               </div>
 
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Workora was conceptualized and engineered under the technology umbrella of{" "}
+                WEYVORA was conceptualized and engineered under the technology umbrella of{" "}
                 <strong className="text-gray-900">KrissDevHub Technologies</strong> (<a href="https://www.krissdevhub.dev/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-medium">krissdevhub.dev</a>) with a single conviction: global developers and creative talent deserve an honest platform where verified technical merit matters more than marketing noise, and where earnings aren&apos;t stripped by 20% intermediary deductions.
               </p>
 
@@ -168,7 +168,7 @@ export default function AboutPage() {
             className="inline-flex items-center justify-center py-2.5 px-6 rounded-lg text-xs font-semibold text-white transition-colors cursor-pointer shadow-xs hover:shadow-sm"
             style={{ backgroundColor: "#1B3A6B" }}
           >
-            Join the Workora Network <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+            Join the WEYVORA Network <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
           </Link>
         </div>
       </div>

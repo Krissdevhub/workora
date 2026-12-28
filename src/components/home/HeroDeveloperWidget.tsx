@@ -106,7 +106,7 @@ export function HeroDeveloperWidget() {
 
             {/* Code Block / Proof */}
             <div className="rounded-xl bg-[#0F172A] text-slate-200 p-4 font-mono text-[11px] leading-relaxed overflow-x-auto shadow-inner">
-              <div className="text-slate-400">// Cryptographically validated on Workora Ledger</div>
+              <div className="text-slate-400">// Cryptographically validated on WEYVORA Ledger</div>
               <div>
                 <span className="text-[#38BDF8]">const</span> candidate = &#123;
               </div>
@@ -161,7 +161,7 @@ export function HeroDeveloperWidget() {
                 <span className="text-[#34D399]">&quot;$4,500.00 USD&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;workoraFee&quot;:</span>{" "}
+                <span className="text-[#94A3B8]">&quot;weyvoraFee&quot;:</span>{" "}
                 <span className="text-[#FBBF24]">&quot;$225.00 (5.0%)&quot;</span>,
               </div>
               <div className="pl-4">

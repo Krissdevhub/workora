@@ -29,7 +29,7 @@ export default function AuthLayout({
           <span className="text-gray-300">•</span>
           <Link href="/help" className="hover:text-gray-900 transition-colors">Help Center</Link>
         </div>
-        <p className="mt-2 text-gray-400">© {new Date().getFullYear()} Workora Inc. Secure 256-bit SSL encrypted.</p>
+        <p className="mt-2 text-gray-400">© {new Date().getFullYear()} WEYVORA Inc. Secure 256-bit SSL encrypted.</p>
       </div>
     </div>
   );

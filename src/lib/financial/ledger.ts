@@ -1,5 +1,5 @@
 /**
- * Workora Double-Entry Financial Ledger Engine
+ * WEYVORA Double-Entry Financial Ledger Engine
  * Enforces immutable, balanced debit/credit bookkeeping for all platform financial events
  */
 

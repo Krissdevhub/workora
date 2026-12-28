@@ -22,18 +22,18 @@ export async function generateMetadata({
   const normalizedId = (certificateId || "").trim();
   const { found, certificate } = await getCertificatePublicDetails(normalizedId);
 
-  const publicDomain = process.env.NEXT_PUBLIC_APP_URL || "https://workora.com";
+  const publicDomain = process.env.NEXT_PUBLIC_APP_URL || "https://weyvora.com";
 
   if (!found || !certificate) {
     return {
-      title: "Certificate Verification | Workora Credential Registry",
+      title: "Certificate Verification | WEYVORA Credential Registry",
       description:
-        "Official verification page for Workora timed skill evaluation certificates.",
+        "Official verification page for WEYVORA timed skill evaluation certificates.",
     };
   }
 
-  const title = `Workora Verified Skill Certificate — ${certificate.candidateName} (${certificate.skillName})`;
-  const description = `Excited to share that ${certificate.candidateName} has successfully earned a Workora Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}). Credential independently verifiable on Workora Public Registry.`;
+  const title = `WEYVORA Verified Skill Certificate — ${certificate.candidateName} (${certificate.skillName})`;
+  const description = `Excited to share that ${certificate.candidateName} has successfully earned a WEYVORA Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}). Credential independently verifiable on WEYVORA Public Registry.`;
   const canonicalUrl = `${publicDomain}/verify/certificate/${certificate.certificateId}`;
   const ogImageUrl = `${publicDomain}/api/og/certificate/${certificate.certificateId}`;
 
@@ -44,13 +44,13 @@ export async function generateMetadata({
       title,
       description,
       url: canonicalUrl,
-      siteName: "Workora Public Credential Registry",
+      siteName: "WEYVORA Public Credential Registry",
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `Workora Verified Certificate — ${certificate.candidateName}`,
+          alt: `WEYVORA Verified Certificate — ${certificate.candidateName}`,
         },
       ],
       type: "article",
@@ -77,7 +77,7 @@ export default async function CertificateVerificationPage({
   if (!result.found || !result.certificate) {
     return (
       <div className="bg-[#F8F7F4] min-h-screen py-10 md:py-16">
-        <div className="container-workora max-w-2xl text-center">
+        <div className="container-weyvora max-w-2xl text-center">
           <div className="mb-6 flex items-center justify-start">
             <Link
               href="/assessments"
@@ -105,7 +105,7 @@ export default async function CertificateVerificationPage({
               <span className="font-mono font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">
                 {normalizedId}
               </span>{" "}
-              in the Workora Public Credential Registry.
+              in the WEYVORA Public Credential Registry.
             </p>
 
             <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-left text-xs text-gray-600 space-y-1.5">
@@ -123,13 +123,13 @@ export default async function CertificateVerificationPage({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white transition-colors cursor-pointer"
                 style={{ backgroundColor: "#1B3A6B" }}
               >
-                Explore Workora Assessments
+                Explore WEYVORA Assessments
               </Link>
               <Link
                 href="/"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors"
               >
-                Return to Workora Home
+                Return to WEYVORA Home
               </Link>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default async function CertificateVerificationPage({
 
   return (
     <div className="bg-[#F8F7F4] min-h-screen py-8 sm:py-12 md:py-16">
-      <div className="container-workora max-w-5xl space-y-6">
+      <div className="container-weyvora max-w-5xl space-y-6">
         {/* Navigation Breadcrumb & Registry Ledger Pill */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
@@ -171,7 +171,7 @@ export default async function CertificateVerificationPage({
                   : "text-gray-600"
               }`}
             >
-              Workora Public Ledger • Cryptographically Verified
+              WEYVORA Public Ledger • Cryptographically Verified
             </span>
           </div>
         </div>
@@ -209,7 +209,7 @@ export default async function CertificateVerificationPage({
                 Assessing Authority
               </span>
               <span className="text-sm font-semibold text-[#0D1B3E]">
-                Workora Credential Directorate
+                WEYVORA Credential Directorate
               </span>
               <span className="text-[10px] text-[#7A7670] block">
                 KrissDevHub Technologies

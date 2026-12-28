@@ -5,8 +5,8 @@ import { Logo } from "@/components/ui/Logo";
 import { PendingReviewActions } from "./PendingReviewActions";
 
 export const metadata = {
-  title: "Thank You — Profile Under Review | Workora",
-  description: "Your Workora profile has been submitted for quality and verification review.",
+  title: "Thank You — Profile Under Review | WEYVORA",
+  description: "Your WEYVORA profile has been submitted for quality and verification review.",
 };
 
 export const dynamic = "force-dynamic";
@@ -126,9 +126,9 @@ export default async function PendingReviewPage() {
             </h1>
             <p className="text-sm text-[#4A4740] leading-relaxed max-w-md mx-auto">
               {isSuspended ? (
-                "Your account is currently restricted and cannot access the Workora workspace. Please reach out to compliance@workora.com for assistance."
+                "Your account is currently restricted and cannot access the WEYVORA workspace. Please reach out to compliance@weyvora.com for assistance."
               ) : isRejected ? (
-                "Our Trust & Quality team was unable to approve your verification request at this time. Please contact compliance@workora.com for next steps."
+                "Our Trust & Quality team was unable to approve your verification request at this time. Please contact compliance@weyvora.com for next steps."
               ) : (
                 <>
                   Thank you, <strong className="text-[#1A1915]">{displayName}</strong>. We have received your profile and verification details. We are reviewing your profile and will inform you shortly once your workspace is activated.
@@ -164,7 +164,7 @@ export default async function PendingReviewPage() {
             <div className="flex items-start gap-2.5 text-left p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900">
               <Mail className="h-4 w-4 text-[#1B3A6B] shrink-0 mt-0.5" />
               <span>
-                We carefully review every profile to maintain marketplace quality and ensure equal, fair opportunity for everyone on Workora. Once approved, we will inform you via email at <strong className="font-mono">{user.email}</strong>.
+                We carefully review every profile to maintain marketplace quality and ensure equal, fair opportunity for everyone on WEYVORA. Once approved, we will inform you via email at <strong className="font-mono">{user.email}</strong>.
               </span>
             </div>
           )}

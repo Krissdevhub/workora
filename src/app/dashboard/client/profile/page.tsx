@@ -5,7 +5,7 @@ import { parseHiringMetadata } from "@/lib/client-utils";
 import ClientProfileForm from "./ClientProfileForm";
 
 export const metadata: Metadata = {
-  title: "Company Profile & Identity | Client Portal | Workora",
+  title: "Company Profile & Identity | Client Portal | WEYVORA",
   description: "Manage your client and company profile, branding, contact details, and public verification.",
 };
 
@@ -111,7 +111,7 @@ export default async function ClientProfilePage() {
           Company Profile &amp; Identity
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          Manage your verified organization profile, business presence, and hiring identity across Workora.
+          Manage your verified organization profile, business presence, and hiring identity across WEYVORA.
         </p>
       </div>
 

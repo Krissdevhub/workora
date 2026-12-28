@@ -236,7 +236,7 @@ function FreelancersContent() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-10">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs font-semibold text-blue-700 mb-3">
               <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
@@ -252,7 +252,7 @@ function FreelancersContent() {
         </div>
       </div>
 
-      <div className="container-workora py-8">
+      <div className="container-weyvora py-8">
         {/* Search & Filter Bar */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6 shadow-xs space-y-4">
           <form

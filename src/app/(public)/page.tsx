@@ -93,7 +93,7 @@ export default async function HomePage() {
         {/* Subtle radial center accent */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(37,99,235,0.06),transparent_100%)] pointer-events-none" />
 
-        <div className="container-workora relative z-10">
+        <div className="container-weyvora relative z-10">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             {/* Left: Value Proposition & Developer Search */}
             <div className="lg:col-span-7 space-y-6">
@@ -203,7 +203,7 @@ export default async function HomePage() {
           STATS BAR
       ═══════════════════════════════════════════ */}
       <section className="border-b border-gray-200 bg-gray-50/70 py-8">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 divide-x-0 md:divide-x divide-gray-200">
             <div className="stat-item pl-0 md:pl-8 first:pl-0">
               <div className="stat-value">{fCount.toLocaleString()}+</div>
@@ -229,7 +229,7 @@ export default async function HomePage() {
           CATEGORIES DISCOVERY
       ═══════════════════════════════════════════ */}
       <section className="section bg-white">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="flex items-end justify-between mb-8">
             <div>
               <p className="text-label mb-2">Explore by category</p>
@@ -294,15 +294,15 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          WHY WORKORA — VALUE PROPOSITION & TRUST
+          WHY WEYVORA — VALUE PROPOSITION & TRUST
       ═══════════════════════════════════════════ */}
       <section className="section bg-gray-50/70 border-t border-gray-200">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <p className="text-label mb-2">Engineered For Quality</p>
             <h2 className="heading-2">Everything you need to hire, build, and scale with certainty</h2>
             <p className="text-sm sm:text-base text-gray-600 mt-2">
-              Workora combines proctored technical vetting, milestone escrow protection, and a transparent 5% platform fee to guarantee high-performance collaboration.
+              WEYVORA combines proctored technical vetting, milestone escrow protection, and a transparent 5% platform fee to guarantee high-performance collaboration.
             </p>
           </div>
 
@@ -342,7 +342,7 @@ export default async function HomePage() {
                 Fair 5% Flat Platform Fee
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Legacy platforms deduct 10%–20% and charge for &apos;connects&apos; tokens. Workora charges a flat 5% on completed milestones—meaning engineers keep 95% of their gross earnings.
+                Legacy platforms deduct 10%–20% and charge for &apos;connects&apos; tokens. WEYVORA charges a flat 5% on completed milestones—meaning engineers keep 95% of their gross earnings.
               </p>
             </div>
 
@@ -435,13 +435,13 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          HOW WORKORA WORKS (DUAL WORKFLOW)
+          HOW WEYVORA WORKS (DUAL WORKFLOW)
       ═══════════════════════════════════════════ */}
       <section className="section bg-white border-t border-gray-200">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="text-center mb-12">
             <p className="text-label mb-2">Merit-Based Process</p>
-            <h2 className="heading-2">How Workora operates</h2>
+            <h2 className="heading-2">How WEYVORA operates</h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
@@ -484,7 +484,7 @@ export default async function HomePage() {
                 {[
                   { step: "01", title: "Pass proctored evaluation", desc: "Take timed assessments in React, Next.js, Python, or SQL and earn tamper-proof certificates." },
                   { step: "02", title: "Bid without artificial fees", desc: "Zero 'connects' tokens or bidding charges. Apply freely to projects matching your rank." },
-                  { step: "03", title: "Keep 95% of your contract", desc: "Workora takes only 5% on approved milestones. 95% goes directly to your earnings ledger." },
+                  { step: "03", title: "Keep 95% of your contract", desc: "WEYVORA takes only 5% on approved milestones. 95% goes directly to your earnings ledger." },
                 ].map(({ step, title, desc }) => (
                   <li key={step} className="flex gap-4">
                     <span
@@ -506,10 +506,10 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════
-          THE WORKORA DIFFERENCE (5% vs 20%)
+          THE WEYVORA DIFFERENCE (5% vs 20%)
       ═══════════════════════════════════════════ */}
       <section className="section bg-gray-50/70 border-t border-gray-200">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="text-center mb-10">
             <p className="text-label mb-2">Marketplace Comparison</p>
             <h2 className="heading-2">Built for fairness &amp; developer trust</h2>
@@ -522,7 +522,7 @@ export default async function HomePage() {
                   Capability
                 </div>
                 <div className="p-3.5 bg-blue-50/70 border-r border-gray-200 text-xs font-bold text-blue-900 uppercase tracking-wider">
-                  Workora
+                  WEYVORA
                 </div>
                 <div className="p-3.5 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Legacy Platforms
@@ -535,7 +535,7 @@ export default async function HomePage() {
                 ["Certificate authenticity", "Cryptographic URL & QR", "None / Screenshots"],
                 ["Project posting", "Free", "Free / Up-charges"],
                 ["Multi-currency escrow", "9 Currencies supported", "High FX Conversion Rates"],
-              ].map(([feature, workora, others], i) => (
+              ].map(([feature, weyvora, others], i) => (
                 <div
                   key={feature}
                   className={`grid grid-cols-3 text-center border-b last:border-b-0 border-gray-100 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/30"}`}
@@ -545,7 +545,7 @@ export default async function HomePage() {
                   </div>
                   <div className="p-3.5 border-r border-gray-100 text-xs sm:text-sm font-semibold text-green-700 flex items-center justify-center gap-1 bg-green-50/40">
                     <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
-                    {workora}
+                    {weyvora}
                   </div>
                   <div className="p-3.5 text-xs sm:text-sm text-gray-400">
                     {others}
@@ -561,7 +561,7 @@ export default async function HomePage() {
           FINAL CTA
       ═══════════════════════════════════════════ */}
       <section className="py-16 border-t border-gray-200" style={{ backgroundColor: "#0D1B3E" }}>
-        <div className="container-workora text-center">
+        <div className="container-weyvora text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 tracking-tight">
             Ready to hire or prove your engineering skills?
           </h2>

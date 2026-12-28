@@ -187,7 +187,7 @@ export default function ClientReviewsView({
             </h3>
           </div>
           <p className="text-xs text-gray-600">
-            Leaving verified reviews strengthens the Workora network and helps top freelancers showcase their reputation.
+            Leaving verified reviews strengthens the WEYVORA network and helps top freelancers showcase their reputation.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">

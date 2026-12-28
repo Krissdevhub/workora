@@ -1083,7 +1083,7 @@ export function FinanceClientView({
                     required
                   />
                   <p className="text-[10px] text-slate-500 mt-1">
-                    Workora standard is 5.0%. Deducted immediately upon verified wallet credit (e.g. ₹1,000 -&gt; ₹50 fee -&gt; ₹950 credit).
+                    WEYVORA standard is 5.0%. Deducted immediately upon verified wallet credit (e.g. ₹1,000 -&gt; ₹50 fee -&gt; ₹950 credit).
                   </p>
                 </div>
 
@@ -1116,7 +1116,7 @@ export function FinanceClientView({
 
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">
-                    Workora Official UPI ID / VPA
+                    WEYVORA Official UPI ID / VPA
                   </label>
                   <input
                     type="text"
@@ -1124,7 +1124,7 @@ export function FinanceClientView({
                     onChange={(e) =>
                       setSettingsForm({ ...settingsForm, manualUpiId: e.target.value })
                     }
-                    placeholder="e.g. workora@icici"
+                    placeholder="e.g. weyvora@icici"
                     className="w-full bg-[#0A0E1A] border border-slate-800 rounded-lg p-2.5 text-xs text-white font-mono font-bold focus:outline-none focus:border-blue-500"
                     required
                   />
@@ -1140,7 +1140,7 @@ export function FinanceClientView({
                     onChange={(e) =>
                       setSettingsForm({ ...settingsForm, manualUpiName: e.target.value })
                     }
-                    placeholder="e.g. Workora Escrow (KrissDevHub Technologies)"
+                    placeholder="e.g. WEYVORA Escrow (KrissDevHub Technologies)"
                     className="w-full bg-[#0A0E1A] border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
                     required
                   />

@@ -22,7 +22,7 @@ export default function ReputationView({ reviews, achievements, stats }: Reputat
       <div>
         <h1 className="text-2xl font-bold text-[#1A1915]">Reputation & Career Growth</h1>
         <p className="text-sm text-[#7A7670]">
-          Workora reputation is computed strictly from authentic completed contracts, client reviews, and verified assessments.
+          WEYVORA reputation is computed strictly from authentic completed contracts, client reviews, and verified assessments.
         </p>
       </div>
 

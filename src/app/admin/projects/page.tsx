@@ -3,7 +3,7 @@ import { isSampleProject } from "@/lib/marketplace/sampleListings";
 import AdminProjectsClientView from "./AdminProjectsClientView";
 
 export const metadata = {
-  title: "Project Moderation & Early Access Samples | Workora Admin",
+  title: "Project Moderation & Early Access Samples | WEYVORA Admin",
 };
 
 export const dynamic = "force-dynamic";

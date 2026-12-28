@@ -1,5 +1,5 @@
 /**
- * Workora Payment Provider Abstraction
+ * WEYVORA Payment Provider Abstraction
  * Defines universal contracts for payment order generation, signature verification, webhooks, and refunds
  */
 

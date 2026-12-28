@@ -8,7 +8,7 @@ envLocal.split('\n').forEach(line => {
   const trimmed = line.trim();
   if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
     const val = trimmed.slice(trimmed.indexOf('=') + 1).trim().replace(/^['"]|['"]$/g, '');
-    if (val && val.length > 8 && !val.includes('localhost') && !val.includes('Workora') && !val.includes('noreply')) {
+    if (val && val.length > 8 && !val.includes('localhost') && !val.includes('WEYVORA') && !val.includes('noreply')) {
       realSecrets.push(val);
     }
   }

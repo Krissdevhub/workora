@@ -160,12 +160,12 @@ export function AddFundsModal({
     onClose();
   };
 
-  const upiIdToDisplay = createdOrder?.upiId || "workora@icici";
+  const upiIdToDisplay = createdOrder?.upiId || "weyvora@icici";
   const upiIntentUrl = createdOrder?.upiIntentUrl;
   const qrCodeImageUrl =
     createdOrder?.qrCodeUrl ||
     `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-      upiIntentUrl || `upi://pay?pa=${upiIdToDisplay}&pn=Workora&am=${numericAmount}&cu=INR`
+      upiIntentUrl || `upi://pay?pa=${upiIdToDisplay}&pn=WEYVORA&am=${numericAmount}&cu=INR`
     )}`;
 
   return (
@@ -185,7 +185,7 @@ export function AddFundsModal({
             Add Funds to Client Wallet
           </DialogTitle>
           <DialogDescription className="text-xs text-blue-100/90 mt-1">
-            Deposit cash into your Workora wallet to immediately fund milestones. {platformFeePercentage}% platform fee is deducted upon verified wallet credit.
+            Deposit cash into your WEYVORA wallet to immediately fund milestones. {platformFeePercentage}% platform fee is deducted upon verified wallet credit.
           </DialogDescription>
         </div>
 
@@ -256,7 +256,7 @@ export function AddFundsModal({
                   </span>
                 </div>
                 <div className="flex justify-between text-amber-800">
-                  <span>Workora Platform Fee ({platformFeePercentage}%):</span>
+                  <span>WEYVORA Platform Fee ({platformFeePercentage}%):</span>
                   <span className="font-mono font-bold text-amber-700">
                     -{currencySym}{platformFeeAmount.toFixed(2)}
                   </span>
@@ -377,7 +377,7 @@ export function AddFundsModal({
                 <div className="inline-block p-2 bg-white rounded-xl border border-slate-200 shadow-xs">
                   <img
                     src={qrCodeImageUrl}
-                    alt="Workora Official UPI QR Code"
+                    alt="WEYVORA Official UPI QR Code"
                     className="w-36 h-36 mx-auto object-contain"
                   />
                 </div>

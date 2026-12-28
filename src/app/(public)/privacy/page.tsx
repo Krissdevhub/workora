@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Privacy Policy | Workora Legal",
-  description: "Workora's commitment to user data privacy, GDPR, CCPA compliance, and secure handling of professional credentials.",
+  title: "Privacy Policy | WEYVORA Legal",
+  description: "WEYVORA's commitment to user data privacy, GDPR, CCPA compliance, and secure handling of professional credentials.",
 };
 
 export default function PrivacyPage() {
@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora max-w-3xl">
+        <div className="container-weyvora max-w-3xl">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
             Data Protection
           </span>
@@ -19,12 +19,12 @@ export default function PrivacyPage() {
         </div>
       </div>
 
-      <div className="container-workora max-w-3xl py-12">
+      <div className="container-weyvora max-w-3xl py-12">
         <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-10 space-y-8 text-xs sm:text-sm text-gray-600 leading-relaxed shadow-xs">
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">1. Data Minimization Principles</h2>
             <p>
-              Workora complies with global data privacy frameworks including the General Data Protection Regulation (GDPR) and California Consumer Privacy Act (CCPA). We only collect information necessary to operate the talent marketplace, administer skill assessments, and ensure project collaboration.
+              WEYVORA complies with global data privacy frameworks including the General Data Protection Regulation (GDPR) and California Consumer Privacy Act (CCPA). We only collect information necessary to operate the talent marketplace, administer skill assessments, and ensure project collaboration.
             </p>
           </section>
 

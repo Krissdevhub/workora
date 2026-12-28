@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Workora Examination Session",
+  title: "WEYVORA Examination Session",
   description: "Secure, distraction-free skill assessment environment.",
 };
 

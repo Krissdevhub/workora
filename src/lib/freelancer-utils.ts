@@ -1,5 +1,5 @@
 /**
- * Workora Freelancer Profile Completion & Evaluation Engine
+ * WEYVORA Freelancer Profile Completion & Evaluation Engine
  *
  * Computes profile strength from authoritative persisted database records
  * using configured weighting across professional identity, technical skills,

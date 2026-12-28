@@ -53,7 +53,7 @@ function OnboardingContent() {
             W
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-            How do you plan to use Workora?
+            How do you plan to use WEYVORA?
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 max-w-sm mx-auto">
             Select your primary objective to customize your onboarding setup.

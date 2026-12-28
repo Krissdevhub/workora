@@ -6,7 +6,7 @@ import { Activity } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 
 export const metadata: Metadata = {
-  title: "Client Activity History | Workora Client Portal",
+  title: "Client Activity History | WEYVORA Client Portal",
   description: "Unified chronological audit trail of all projects, proposals, contracts, milestones, and disbursements.",
 };
 

@@ -1,9 +1,9 @@
 import { Mail, Building2, ShieldAlert } from "lucide-react";
 
 export const metadata = {
-  title: "Contact Us | Workora",
+  title: "Contact Us | WEYVORA",
   description:
-    "Get in touch with Workora support, enterprise partnerships, compliance, or dispute resolution teams.",
+    "Get in touch with WEYVORA support, enterprise partnerships, compliance, or dispute resolution teams.",
 };
 
 export default function ContactPage() {
@@ -11,7 +11,7 @@ export default function ContactPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
               Support & Partnerships
@@ -26,7 +26,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12 max-w-4xl">
+      <div className="container-weyvora py-12 max-w-4xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Contact Details */}
           <div className="space-y-4">
@@ -34,21 +34,21 @@ export default function ContactPage() {
               <div className="flex items-center gap-2.5 text-xs font-semibold text-gray-900 mb-1">
                 <Mail className="h-4 w-4 text-blue-700" /> General Support
               </div>
-              <p className="text-xs text-gray-500">support@workora.com</p>
+              <p className="text-xs text-gray-500">support@weyvora.com</p>
             </div>
 
             <div className="rounded-xl border border-gray-200 p-5 bg-white">
               <div className="flex items-center gap-2.5 text-xs font-semibold text-gray-900 mb-1">
                 <Building2 className="h-4 w-4 text-blue-700" /> Enterprise Hiring
               </div>
-              <p className="text-xs text-gray-500">enterprise@workora.com</p>
+              <p className="text-xs text-gray-500">enterprise@weyvora.com</p>
             </div>
 
             <div className="rounded-xl border border-gray-200 p-5 bg-white">
               <div className="flex items-center gap-2.5 text-xs font-semibold text-gray-900 mb-1">
                 <ShieldAlert className="h-4 w-4 text-amber-700" /> Trust & Compliance
               </div>
-              <p className="text-xs text-gray-500">compliance@workora.com</p>
+              <p className="text-xs text-gray-500">compliance@weyvora.com</p>
             </div>
           </div>
 

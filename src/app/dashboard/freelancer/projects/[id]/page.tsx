@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: PageProps) {
     .maybeSingle();
 
   return {
-    title: project ? `${project.title} | Workora Projects` : "Project Details | Workora",
+    title: project ? `${project.title} | WEYVORA Projects` : "Project Details | WEYVORA",
   };
 }
 
@@ -479,7 +479,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
                 {isHourly ? "Hourly Engagement" : "Fixed-Price Milestone"}
               </span>
               <p className="text-[11px] text-gray-400">
-                {isHourly ? "Time logged via Workora tracker" : "Deliverables tied to escrow releases"}
+                {isHourly ? "Time logged via WEYVORA tracker" : "Deliverables tied to escrow releases"}
               </p>
             </div>
 
@@ -614,7 +614,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
               </div>
 
               <div className="flex items-center justify-between text-gray-700 pb-1.5 border-b border-gray-200/60">
-                <span className="text-gray-500">Member On Workora:</span>
+                <span className="text-gray-500">Member On WEYVORA:</span>
                 <span className="font-medium">{clientMemberSince}</span>
               </div>
 
@@ -636,7 +636,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
             <div className="pt-1 text-[11px] text-gray-500 flex items-start gap-1.5">
               <Lock className="h-3.5 w-3.5 text-gray-400 shrink-0 mt-0.5" />
               <span>
-                Client direct email and phone numbers are strictly protected by Workora privacy controls until milestone agreement execution.
+                Client direct email and phone numbers are strictly protected by WEYVORA privacy controls until milestone agreement execution.
               </span>
             </div>
           </div>
@@ -656,7 +656,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
             <div className="space-y-2 text-xs text-blue-950">
               <div className="flex items-center justify-between pb-1.5 border-b border-blue-100">
                 <span className="text-blue-700">Accounting Rail:</span>
-                <span className="font-semibold text-blue-900">Workora Milestone Ledger</span>
+                <span className="font-semibold text-blue-900">WEYVORA Milestone Ledger</span>
               </div>
 
               <div className="flex items-center justify-between pb-1.5 border-b border-blue-100">
@@ -676,7 +676,7 @@ export default async function FreelancerProjectDetailPage({ params }: PageProps)
             </div>
 
             <div className="pt-1 text-[11px] text-blue-800 leading-relaxed bg-white/70 p-2.5 rounded-lg border border-blue-100">
-              <strong>Transparency Disclosure:</strong> Milestone payments are held on the Workora platform accounting ledger. Automatic external card payouts are undergoing sandbox certification before production gateway activation.
+              <strong>Transparency Disclosure:</strong> Milestone payments are held on the WEYVORA platform accounting ledger. Automatic external card payouts are undergoing sandbox certification before production gateway activation.
             </div>
           </div>
         </div>

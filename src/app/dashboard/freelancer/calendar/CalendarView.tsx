@@ -28,7 +28,7 @@ export default function CalendarView({ events }: CalendarViewProps) {
     const icsLines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Workora//Milestones Calendar//EN",
+      "PRODID:-//WEYVORA//Milestones Calendar//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH"
     ];
@@ -37,7 +37,7 @@ export default function CalendarView({ events }: CalendarViewProps) {
       const dtStr = d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
       icsLines.push(
         "BEGIN:VEVENT",
-        `UID:${ev.id}@workora.dev`,
+        `UID:${ev.id}@weyvora.dev`,
         `DTSTAMP:${dtStr}`,
         `DTSTART:${dtStr}`,
         `SUMMARY:Milestone Deadline: ${ev.title}`,
@@ -51,7 +51,7 @@ export default function CalendarView({ events }: CalendarViewProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `workora_milestones_${new Date().toISOString().slice(0, 10)}.ics`);
+    link.setAttribute("download", `weyvora_milestones_${new Date().toISOString().slice(0, 10)}.ics`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -1,5 +1,5 @@
 /**
- * Workora Wallet Service
+ * WEYVORA Wallet Service
  * Multi-Currency Client and Freelancer Wallet Management with Full Ledger Synchronization
  */
 

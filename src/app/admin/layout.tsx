@@ -45,7 +45,7 @@ export default function AdminLayout({
             </div>
             <div>
               <span className="text-sm font-bold tracking-tight block leading-tight">
-                Workora Admin
+                WEYVORA Admin
               </span>
               <span className="text-[10px] text-gray-400 font-medium">
                 Operations Console

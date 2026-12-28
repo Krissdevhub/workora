@@ -1,5 +1,5 @@
 /**
- * Workora Withdrawal & Bank Account Service
+ * WEYVORA Withdrawal & Bank Account Service
  * Governs freelancer payout requests, threshold validation, double-entry clearing, and bank details
  */
 

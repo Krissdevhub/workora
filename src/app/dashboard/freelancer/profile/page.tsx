@@ -258,7 +258,7 @@ export default function FreelancerProfilePage() {
               </h2>
             </div>
             <p className="text-xs text-[#7A7670] mt-0.5">
-              Publicly verifiable badges issued under the Workora Proctored Examination Standard.
+              Publicly verifiable badges issued under the WEYVORA Proctored Examination Standard.
             </p>
           </div>
 

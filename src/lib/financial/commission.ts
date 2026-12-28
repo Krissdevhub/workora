@@ -1,5 +1,5 @@
 /**
- * Workora Platform Commission Engine
+ * WEYVORA Platform Commission Engine
  * Flat 5% Platform Take-Rate across all contracts, milestones, and payouts
  */
 
@@ -12,7 +12,7 @@ import { toMinorUnits, toMajorUnits } from "./currency";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const DEFAULT_PLATFORM_COMMISSION_RATE = 0.05; // 5% Flat Platform Fee
-export const WORKORA_COMMISSION_RATE = 0.05; // Backward-compatibility alias
+export const WEYVORA_COMMISSION_RATE = 0.05; // Backward-compatibility alias
 export const FREELANCER_SHARE_RATE = 0.95; // 95% Freelancer Net Take-Home
 
 export interface CommissionCalculationResult {

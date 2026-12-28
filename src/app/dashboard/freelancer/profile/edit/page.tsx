@@ -4,7 +4,7 @@ import { getFreelancerProfileForEdit } from "@/app/actions/profile";
 import { FreelancerProfileEditForm } from "./FreelancerProfileEditForm";
 
 export const metadata = {
-  title: "Edit Freelancer Profile | Workora",
+  title: "Edit Freelancer Profile | WEYVORA",
   description: "Edit your professional headline, bio, working timezone, skills, and portfolio projects.",
 };
 

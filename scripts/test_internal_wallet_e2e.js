@@ -1,5 +1,5 @@
 /**
- * WORKORA INTERNAL WALLET & MULTI-PORTAL INTEGRATION TEST SUITE
+ * WEYVORA INTERNAL WALLET & MULTI-PORTAL INTEGRATION TEST SUITE
  * Compiles and executes the REAL TypeScript financial modules and Server Actions
  * (src/lib/financial/*, src/app/actions/payments.ts, client.ts, freelancer.ts, bank-accounts.ts)
  * against an isolated in-memory Supabase relational & double-entry ledger store.
@@ -16,7 +16,7 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 const SCRATCH_DIR = path.join(ROOT_DIR, "scratch", "wallet_test_dist");
 
 console.log("\n======================================================================");
-console.log("  WORKORA INTERNAL WALLET & PORTAL E2E INTEGRATION TEST SUITE");
+console.log("  WEYVORA INTERNAL WALLET & PORTAL E2E INTEGRATION TEST SUITE");
 console.log("======================================================================\n");
 
 // 1. Compile actual TypeScript sources into scratch/wallet_test_dist
@@ -97,8 +97,8 @@ const db = {
   platform_settings: [
     { key: "financial:deposit_fee_percentage", value: "5.0" },
     { key: "financial:deposit_fee_refundable", value: "false" },
-    { key: "financial:manual_upi_id", value: "workora@icici" },
-    { key: "financial:manual_upi_name", value: "Workora Escrow" },
+    { key: "financial:manual_upi_id", value: "weyvora@icici" },
+    { key: "financial:manual_upi_name", value: "WEYVORA Escrow" },
     { key: "financial:min_deposit_amount", value: "100" },
     { key: "financial:max_deposit_amount", value: "500000" },
   ],
@@ -445,10 +445,10 @@ const projectActions = require(path.join(SCRATCH_DIR, "app/actions/projects.js")
 const messageActions = require(path.join(SCRATCH_DIR, "app/actions/messages.js"));
 
 // 5. Seed test personas, project, and proposal
-const clientUser = { id: "user-client-1", email: "client1@workora.test", user_metadata: { full_name: "Aarav Client" } };
-const clientBUser = { id: "user-client-2", email: "client2@workora.test", user_metadata: { full_name: "Other Client" } };
-const flUser = { id: "user-fl-1", email: "fl1@workora.test", user_metadata: { full_name: "Riya Freelancer" } };
-const adminUser = { id: "user-admin-1", email: "admin@workora.test" };
+const clientUser = { id: "user-client-1", email: "client1@weyvora.test", user_metadata: { full_name: "Aarav Client" } };
+const clientBUser = { id: "user-client-2", email: "client2@weyvora.test", user_metadata: { full_name: "Other Client" } };
+const flUser = { id: "user-fl-1", email: "fl1@weyvora.test", user_metadata: { full_name: "Riya Freelancer" } };
+const adminUser = { id: "user-admin-1", email: "admin@weyvora.test" };
 
 db.users.push(
   { id: clientUser.id, email: clientUser.email, role: "client", profile_status: "active", onboarding_completed: true, is_active: true, is_verified: true },
@@ -523,7 +523,7 @@ async function runSuite() {
     assert.strictEqual(res.data.feeAmount, 500);
     assert.strictEqual(res.data.netAmount, 9500);
     assert.strictEqual(res.data.provider, "manual_upi");
-    assert(res.data.upiIntentUrl.startsWith("upi://pay?pa=workora@icici"));
+    assert(res.data.upiIntentUrl.startsWith("upi://pay?pa=weyvora@icici"));
     depositOrderRef = res.data.orderReference;
   });
 
@@ -630,7 +630,7 @@ async function runSuite() {
     currentAuthUser = flUser;
     const subRes = await freelancerActions.submitMilestoneDeliverable(
       createdMilestoneId,
-      "https://github.com/workora/wallet-pr-1",
+      "https://github.com/weyvora/wallet-pr-1",
       "Implemented double-entry wallet and escrow tests."
     );
     assert.strictEqual(subRes.error, null);
@@ -711,7 +711,7 @@ async function runSuite() {
   });
 
   await test("12. Client onboarding queues for Super Admin review, blocks dashboard actions until approved, then unlocks", async () => {
-    const newClientUser = { id: "user-client-pending", email: "shreya.pending@workora.test", user_metadata: { full_name: "Shreya Pandey" } };
+    const newClientUser = { id: "user-client-pending", email: "shreya.pending@weyvora.test", user_metadata: { full_name: "Shreya Pandey" } };
     db.users.push({
       id: newClientUser.id,
       email: newClientUser.email,
@@ -741,7 +741,7 @@ async function runSuite() {
       from: (bucket) => ({
         upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
         createSignedUrl: async (key) => ({
-          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}` },
+          data: { signedUrl: `https://signed.weyvora.test/${bucket}/${key}` },
           error: null,
         }),
       }),
@@ -793,7 +793,7 @@ async function runSuite() {
   });
 
   await test("13. Freelancer onboarding queues for Super Admin review, blocks workspace until approved, then unlocks", async () => {
-    const newFlUser = { id: "user-fl-pending", email: "fl.pending@workora.test", user_metadata: { full_name: "Karan Dev" } };
+    const newFlUser = { id: "user-fl-pending", email: "fl.pending@weyvora.test", user_metadata: { full_name: "Karan Dev" } };
     db.users.push({
       id: newFlUser.id,
       email: newFlUser.email,
@@ -823,7 +823,7 @@ async function runSuite() {
       from: (bucket) => ({
         upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
         createSignedUrl: async (key) => ({
-          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}` },
+          data: { signedUrl: `https://signed.weyvora.test/${bucket}/${key}` },
           error: null,
         }),
       }),
@@ -870,7 +870,7 @@ async function runSuite() {
     const clientUtils = require(path.join(SCRATCH_DIR, "lib/client-utils.js"));
     const onbClientUser = {
       id: "cli-onb-persist-1",
-      email: "shreya.onb@workora.test",
+      email: "shreya.onb@weyvora.test",
       user_metadata: { full_name: "Shreya Pandey" },
     };
     currentAuthUser = onbClientUser;
@@ -880,7 +880,7 @@ async function runSuite() {
       from: (bucket) => ({
         upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
         getPublicUrl: (key) => ({
-          data: { publicUrl: `https://storage.workora.test/avatars/${key}` },
+          data: { publicUrl: `https://storage.weyvora.test/avatars/${key}` },
         }),
       }),
     };
@@ -917,7 +917,7 @@ async function runSuite() {
       assert.strictEqual(savedProfile.country, "India");
       assert.strictEqual(savedProfile.timezone, "Asia/Kolkata");
       assert(
-        savedProfile.avatar_url.startsWith("https://storage.workora.test/avatars/"),
+        savedProfile.avatar_url.startsWith("https://storage.weyvora.test/avatars/"),
         "Onboarding avatar should be stored as a Storage URL"
       );
       assert.strictEqual(savedProfile.profile_completion, 100);
@@ -998,7 +998,7 @@ async function runSuite() {
 
       // Case B: Configured RESEND_API_KEY dispatches approval email to user
       process.env.RESEND_API_KEY = "re_test_dummy_key";
-      process.env.NEXT_PUBLIC_APP_URL = "https://workora-two-steel.vercel.app";
+      process.env.NEXT_PUBLIC_APP_URL = "https://weyvora-two-steel.vercel.app";
       sentResendEmails.length = 0;
 
       const emailFlUser = {
@@ -1032,7 +1032,7 @@ async function runSuite() {
       assert(sentResendEmails[0].payload.subject.includes("Approved & Activated"));
       assert(
         sentResendEmails[0].payload.html.includes(
-          "https://workora-two-steel.vercel.app/dashboard/freelancer"
+          "https://weyvora-two-steel.vercel.app/dashboard/freelancer"
         )
       );
     } finally {
@@ -1050,7 +1050,7 @@ async function runSuite() {
 
     const pendingCtrlUser = {
       id: "cli-ctrl-pending-1",
-      email: "pending.ctrl@workora.test",
+      email: "pending.ctrl@weyvora.test",
       role: "client",
       onboarding_completed: true,
       profile_status: "pending_verification",
@@ -1085,7 +1085,7 @@ async function runSuite() {
       assert.strictEqual(ctrlRes.success, true);
       assert.strictEqual(ctrlRes.emailDelivery.sent, true);
       assert.strictEqual(sentResendEmails.length, 1);
-      assert.deepStrictEqual(sentResendEmails[0].payload.to, ["pending.ctrl@workora.test"]);
+      assert.deepStrictEqual(sentResendEmails[0].payload.to, ["pending.ctrl@weyvora.test"]);
 
       const updatedUser = db.users.find((u) => u.id === pendingCtrlUser.id);
       const updatedProfile = db.client_profiles.find((c) => c.id === pendingCtrlProfile.id);
@@ -1105,7 +1105,7 @@ async function runSuite() {
   await test("17. Client onboarding uploads company document to Storage and surfaces signed doc URL + full dossier & activity in Super Admin", async () => {
     const docClientUser = {
       id: "cli-doc-user-1",
-      email: "docclient@workora.test",
+      email: "docclient@weyvora.test",
       role: "client",
       onboarding_completed: false,
       onboarding_step: 8,
@@ -1140,7 +1140,7 @@ async function runSuite() {
       from: (bucket) => ({
         upload: async (key) => ({ data: { path: `${bucket}/${key}` }, error: null }),
         createSignedUrl: async (key) => ({
-          data: { signedUrl: `https://signed.workora.test/${bucket}/${key}?token=abc` },
+          data: { signedUrl: `https://signed.weyvora.test/${bucket}/${key}?token=abc` },
           error: null,
         }),
       }),
@@ -1148,7 +1148,7 @@ async function runSuite() {
 
     try {
       currentAuthUser = docClientUser;
-      const pdfBytes = Buffer.from("%PDF-1.4\n%Workora Test Certificate\n%%EOF");
+      const pdfBytes = Buffer.from("%PDF-1.4\n%WEYVORA Test Certificate\n%%EOF");
       const mockForm = {
         get: (field) =>
           field === "file"
@@ -1189,7 +1189,7 @@ async function runSuite() {
       assert.strictEqual(details.onboardingMetadata.phone, "+91 9988776655");
       assert(details.verificationDocument, "Client detail dossier must include uploaded document");
       assert(
-        details.verificationDocument.signedUrl.includes("https://signed.workora.test/"),
+        details.verificationDocument.signedUrl.includes("https://signed.weyvora.test/"),
         "Client detail dossier must include signed download link"
       );
       assert(Array.isArray(details.paymentOrders), "Post-verification chittha includes paymentOrders");
@@ -1202,7 +1202,7 @@ async function runSuite() {
   await test("18. Freelancer cannot submit duplicate proposal on same project until previous bid is withdrawn", async () => {
     const bidFlUser = {
       id: "fl-dup-bid-1",
-      email: "dupbid.fl@workora.test",
+      email: "dupbid.fl@weyvora.test",
       role: "freelancer",
       profile_status: "active",
       is_active: true,
@@ -1290,7 +1290,7 @@ async function runSuite() {
   await test("19. Proposal messaging enforces client-first rule, attaches project context on first message, and unlocks freelancer replies", async () => {
     const msgClientUser = {
       id: "cli-msg-user-1",
-      email: "client.msg@workora.test",
+      email: "client.msg@weyvora.test",
       user_metadata: { full_name: "Msg Client" },
     };
     const msgClientProfile = {
@@ -1303,7 +1303,7 @@ async function runSuite() {
     };
     const msgFlUser = {
       id: "fl-msg-user-1",
-      email: "fl.msg@workora.test",
+      email: "fl.msg@weyvora.test",
       user_metadata: { full_name: "Msg Freelancer" },
     };
     const msgFlProfile = {
@@ -1434,7 +1434,7 @@ async function runSuite() {
   await test("20. Proposal approval requires >= 30% of project amount in Client Wallet and blocks shortfall", async () => {
     const covClientUser = {
       id: "cli-cov-user-1",
-      email: "client.cov@workora.test",
+      email: "client.cov@weyvora.test",
       user_metadata: { full_name: "Coverage Client" },
     };
     const covClientProfile = {
@@ -1526,7 +1526,7 @@ async function runSuite() {
   await test("21. Manual UPI deposit order, UTR submission, Super Admin approval, and wallet balance work even when payment_orders/wallets return PGRST205", async () => {
     const fallbackClientUser = {
       id: "cli-fb-user-1",
-      email: "client.fallback@workora.test",
+      email: "client.fallback@weyvora.test",
       user_metadata: { full_name: "Fallback Client" },
     };
     const fallbackClientProfile = {

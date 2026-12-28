@@ -464,7 +464,7 @@ function SubmitProposalForm() {
           Submit Your Proposal
         </h1>
         <p className="text-xs text-[#7A7670] mt-1">
-          Zero connects or bidding fees. Workora applies a flat 5% platform service fee only upon approved milestone disbursements.
+          Zero connects or bidding fees. WEYVORA applies a flat 5% platform service fee only upon approved milestone disbursements.
         </p>
       </div>
 
@@ -528,7 +528,7 @@ function SubmitProposalForm() {
             <span className="text-gray-500 block text-[11px] mb-0.5">Verification Status:</span>
             {freelancerProfile?.isVerified ? (
               <p className="text-emerald-700 font-medium">
-                Verified Profile — Government identity verified by Workora.
+                Verified Profile — Government identity verified by WEYVORA.
               </p>
             ) : (
               <p className="text-gray-600">
@@ -664,7 +664,7 @@ function SubmitProposalForm() {
             </span>
           </div>
           <div className="flex items-center justify-between text-[#7A1A1A]">
-            <span>Workora Flat Platform Take-Rate (5.0%):</span>
+            <span>WEYVORA Flat Platform Take-Rate (5.0%):</span>
             <span className="font-semibold">
               - {currency} {platformFee.toFixed(2)}{isHourly ? "/hr" : ""}
             </span>

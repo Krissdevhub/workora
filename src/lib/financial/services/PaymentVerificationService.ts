@@ -1,5 +1,5 @@
 /**
- * Workora Payment Verification Service
+ * WEYVORA Payment Verification Service
  * Handles Manual UPI payment submission, duplicate UTR prevention, Super Admin verification,
  * 5% deposit platform fee deduction, and double-entry ledger settlement.
  */
@@ -232,7 +232,7 @@ export class PaymentVerificationService {
           amount: feeAmount,
           amountMinor: feeMinor,
           currency,
-          description: `Workora platform deposit fee (${configuredFeePercentage}%)`,
+          description: `WEYVORA platform deposit fee (${configuredFeePercentage}%)`,
         },
       ],
     });

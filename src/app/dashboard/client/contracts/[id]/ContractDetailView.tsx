@@ -340,7 +340,7 @@ export default function ContractDetailView({
               })}
             </p>
             <span className="text-[11px] text-emerald-600 font-medium">
-              Workora Escrow Protected
+              WEYVORA Escrow Protected
             </span>
           </div>
 
@@ -378,7 +378,7 @@ export default function ContractDetailView({
             </h3>
             <div className="prose prose-sm text-gray-600 max-w-none whitespace-pre-wrap leading-relaxed">
               {contract.description ||
-                "Standard professional freelance engagement adhering to Workora Master Services Agreement and project specification."}
+                "Standard professional freelance engagement adhering to WEYVORA Master Services Agreement and project specification."}
             </div>
           </div>
 
@@ -657,12 +657,12 @@ export default function ContractDetailView({
             </div>
           )}
 
-          {/* Workora Escrow Trust Badge */}
+          {/* WEYVORA Escrow Trust Badge */}
           <div className="bg-gradient-to-br from-[#1B3A6B] to-[#0A2540] rounded-2xl p-6 text-white shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-emerald-400" />
             </div>
-            <h4 className="text-base font-bold">Workora Escrow Guarantee</h4>
+            <h4 className="text-base font-bold">WEYVORA Escrow Guarantee</h4>
             <p className="text-xs text-blue-100 leading-relaxed">
               Your deposited funds are held in secure escrow. Milestones are only released when you inspect and explicitly sign off on deliverables.
             </p>

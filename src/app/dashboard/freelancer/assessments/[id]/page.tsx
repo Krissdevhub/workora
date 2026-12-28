@@ -226,7 +226,7 @@ export default function AssessmentModeSelectionPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B3A6B] block mb-1">
-              Workora AI Skill Evaluation Engine
+              WEYVORA AI Skill Evaluation Engine
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1A1915] tracking-tight">
               {meta.title}
@@ -265,7 +265,7 @@ export default function AssessmentModeSelectionPage() {
                 Seven-Day Retake Restriction Active
               </h3>
               <p className="text-xs text-[#4A4740] leading-relaxed">
-                Under Workora&apos;s Certification Retake Policy, verified certificate attempts have a mandatory 7-day cooldown from the initial start time.
+                Under WEYVORA&apos;s Certification Retake Policy, verified certificate attempts have a mandatory 7-day cooldown from the initial start time.
               </p>
               <p className="text-xs font-bold text-[#1A1915] pt-0.5">
                 Next eligible attempt:{" "}
@@ -385,7 +385,7 @@ export default function AssessmentModeSelectionPage() {
                 Verified Certificate Assessment
               </h3>
               <p className="text-xs text-[#7A7670] mt-1">
-                Earn an authentic, publicly verifiable credential issued by Workora and attached to your profile.
+                Earn an authentic, publicly verifiable credential issued by WEYVORA and attached to your profile.
               </p>
             </div>
 
@@ -456,7 +456,7 @@ export default function AssessmentModeSelectionPage() {
             <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC] flex items-start gap-2 text-[11px] text-[#7A7670] leading-normal">
               <Info className="h-4 w-4 text-[#7A7670] shrink-0 mt-0.5" />
               <p>
-                <strong>Technical Disclosure:</strong> Workora monitors browser events (tab switches, focus loss, fullscreen status). Browser APIs cannot detect external cameras, auxiliary screens, or OS background recording. Professional honesty is required.
+                <strong>Technical Disclosure:</strong> WEYVORA monitors browser events (tab switches, focus loss, fullscreen status). Browser APIs cannot detect external cameras, auxiliary screens, or OS background recording. Professional honesty is required.
               </p>
             </div>
           </div>

@@ -8,7 +8,7 @@ import ContractDetailView from "./ContractDetailView";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contract Details | Workora Client Portal",
+  title: "Contract Details | WEYVORA Client Portal",
   description: "View contract scope, deliverables, payment milestones, and release escrow funds.",
 };
 

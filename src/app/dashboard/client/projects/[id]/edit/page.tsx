@@ -6,7 +6,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import EditProjectForm from "./EditProjectForm";
 
 export const metadata: Metadata = {
-  title: "Edit Project Listing | Client Portal | Workora",
+  title: "Edit Project Listing | Client Portal | WEYVORA",
   description: "Modify scope, deliverables, budget parameters, and lifecycle status for your project.",
 };
 

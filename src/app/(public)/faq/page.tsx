@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ChevronDown, HelpCircle, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Frequently Asked Questions | Workora",
+  title: "Frequently Asked Questions | WEYVORA",
   description:
-    "Common questions regarding Workora's marketplace operations, skill tests, milestone security, and 5% platform fees.",
+    "Common questions regarding WEYVORA's marketplace operations, skill tests, milestone security, and 5% platform fees.",
 };
 
 const FAQS = [
@@ -12,16 +12,16 @@ const FAQS = [
     category: "Marketplace & Hiring",
     items: [
       {
-        q: "How does Workora protect clients from incomplete work?",
-        a: "Workora uses a milestone-based architecture. Clients fund milestones in advance, but funds are only released to the freelancer's payable balance after the client reviews and approves the deliverable. Revisions can be requested directly in the milestone workspace.",
+        q: "How does WEYVORA protect clients from incomplete work?",
+        a: "WEYVORA uses a milestone-based architecture. Clients fund milestones in advance, but funds are only released to the freelancer's payable balance after the client reviews and approves the deliverable. Revisions can be requested directly in the milestone workspace.",
       },
       {
         q: "Is it completely free to post a project?",
-        a: "Yes. Posting a project on Workora is 100% free with zero upfront charges. Clients only pay the agreed contract budget when funding milestones.",
+        a: "Yes. Posting a project on WEYVORA is 100% free with zero upfront charges. Clients only pay the agreed contract budget when funding milestones.",
       },
       {
         q: "What is the platform commission rate?",
-        a: "Workora charges an industry-low 5% commission on successfully completed project transactions. For example, on a $1,000 project milestone, $50 is retained as platform commission, and $950 is credited to the freelancer.",
+        a: "WEYVORA charges an industry-low 5% commission on successfully completed project transactions. For example, on a $1,000 project milestone, $50 is retained as platform commission, and $950 is credited to the freelancer.",
       },
     ],
   },
@@ -47,11 +47,11 @@ const FAQS = [
     items: [
       {
         q: "How do withdrawals work?",
-        a: "Once a milestone is approved by your client, your earnings are credited to your Workora internal ledger. When payment gateway integrations are activated in your jurisdiction, you can request withdrawals directly to your verified bank or payment method.",
+        a: "Once a milestone is approved by your client, your earnings are credited to your WEYVORA internal ledger. When payment gateway integrations are activated in your jurisdiction, you can request withdrawals directly to your verified bank or payment method.",
       },
       {
         q: "Which currencies are supported?",
-        a: "Workora's multi-currency architecture supports USD, EUR, GBP, INR, AUD, CAD, SGD, AED, and JPY for project budgeting, proposals, and milestone accounting.",
+        a: "WEYVORA's multi-currency architecture supports USD, EUR, GBP, INR, AUD, CAD, SGD, AED, and JPY for project budgeting, proposals, and milestone accounting.",
       },
     ],
   },
@@ -62,7 +62,7 @@ export default function FAQPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
               Knowledge Base
@@ -77,7 +77,7 @@ export default function FAQPage() {
         </div>
       </div>
 
-      <div className="container-workora py-12 max-w-3xl">
+      <div className="container-weyvora py-12 max-w-3xl">
         <div className="space-y-10">
           {FAQS.map((section) => (
             <div key={section.category} className="space-y-4">

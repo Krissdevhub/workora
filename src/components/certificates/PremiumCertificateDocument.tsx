@@ -60,7 +60,7 @@ export function PremiumCertificateDocument({
   const isRevoked = certificate.status === "revoked";
 
   // Official Achievement Description for LinkedIn
-  const shareText = `Excited to share that I have successfully earned my Workora Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}).\n\nCredential independently verifiable through Workora's Public Credential Registry: ${certificate.verificationUrl}`;
+  const shareText = `Excited to share that I have successfully earned my WEYVORA Verified Skill Certificate in ${certificate.skillName} with a score of ${certificate.score}% (${certificate.grade}).\n\nCredential independently verifiable through WEYVORA's Public Credential Registry: ${certificate.verificationUrl}`;
 
   // Server-Authoritative PDF Download
   async function handleDownloadPdf() {
@@ -78,7 +78,7 @@ export function PremiumCertificateDocument({
       const downloadUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = downloadUrl;
-      a.download = `Workora-Certificate-${certificate.certificateId}.pdf`;
+      a.download = `WEYVORA-Certificate-${certificate.certificateId}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(downloadUrl);
@@ -118,15 +118,15 @@ export function PremiumCertificateDocument({
   const issueYear = issueDateObj.getFullYear();
   const issueMonth = issueDateObj.getMonth() + 1;
   const linkedInAddCertUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
-    `Workora Certified — ${certificate.skillName}`
-  )}&organizationName=Workora&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(
+    `WEYVORA Certified — ${certificate.skillName}`
+  )}&organizationName=WEYVORA&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(
     certificate.verificationUrl
   )}&certId=${encodeURIComponent(certificate.certificateId)}`;
 
   const primarySig = certificate.signatures?.primary || {
     name: "Krishna Pandey",
-    title: "Founder, KrissDevHub Technologies / Workora",
-    organization: "Workora Credential Directorate",
+    title: "Founder, KrissDevHub Technologies / WEYVORA",
+    organization: "WEYVORA Credential Directorate",
     imageUrl: null,
     isConfigured: true,
   };
@@ -154,7 +154,7 @@ export function PremiumCertificateDocument({
               {certificate.revokedAt
                 ? new Date(certificate.revokedAt).toLocaleDateString()
                 : "record"}{" "}
-              by the Workora Credential Registry.
+              by the WEYVORA Credential Registry.
               {certificate.revokedReason && ` Reason: ${certificate.revokedReason}`}
             </p>
           </div>
@@ -163,7 +163,7 @@ export function PremiumCertificateDocument({
 
       {/* Main Institution-Grade Certificate Canvas */}
       <div
-        id="workora-official-certificate"
+        id="weyvora-official-certificate"
         className="w-full bg-[#FAF9F5] rounded-2xl shadow-xl border-8 border-[#0D1B3E] p-6 sm:p-10 md:p-14 relative overflow-hidden select-none transition-all print:border-8 print:p-8 print:shadow-none print:w-full print:rounded-none"
         style={{
           boxShadow: "0 20px 40px -15px rgba(13, 27, 62, 0.15)",
@@ -190,18 +190,18 @@ export function PremiumCertificateDocument({
         <div className="relative z-10 space-y-6 sm:space-y-8 text-center">
           {/* Header Brand Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-[#0D1B3E]/15">
-            {/* Workora Brand with Actual Project Logo Asset */}
+            {/* WEYVORA Brand with Actual Project Logo Asset */}
             <div className="flex items-center gap-3 text-left">
               <div className="relative h-11 w-11 rounded-xl bg-white border border-[#E5E3DC] p-1.5 shadow-2xs flex items-center justify-center shrink-0">
                 <img
                   src="/images/logo-icon.png"
-                  alt="Workora Logo"
+                  alt="WEYVORA Logo"
                   className="h-full w-auto object-contain"
                 />
               </div>
               <div>
                 <span className="text-xl font-black text-[#0D1B3E] tracking-tight block leading-tight font-sans">
-                  WORKORA
+                  WEYVORA
                 </span>
                 <span className="text-[10px] uppercase font-bold tracking-widest text-[#7A7670] block">
                   Global Credential Registry
@@ -249,7 +249,7 @@ export function PremiumCertificateDocument({
               Certificate of Verified Skill Proficiency
             </h1>
             <p className="text-xs sm:text-sm text-[#7A7670] font-medium tracking-wide">
-              Official accreditation issued under the Workora Proctored Examination Standard
+              Official accreditation issued under the WEYVORA Proctored Examination Standard
             </p>
           </div>
 
@@ -338,7 +338,7 @@ export function PremiumCertificateDocument({
                   Public Ledger Audit
                 </span>
                 <p className="text-[11px] text-[#7A7670] leading-tight">
-                  Scan QR to verify authentic cryptographic status on Workora Registry.
+                  Scan QR to verify authentic cryptographic status on WEYVORA Registry.
                 </p>
                 <span className="font-mono text-[10px] text-[#1B3A6B] font-bold block truncate max-w-[170px]">
                   {certificate.certificateId}
@@ -348,7 +348,7 @@ export function PremiumCertificateDocument({
 
             {/* Right: Authoritative Signatures */}
             <div className="sm:col-span-7 flex flex-wrap items-end justify-end gap-6 sm:gap-10">
-              {/* Primary Signature: Krishna Pandey, Founder, KrissDevHub Technologies / Workora */}
+              {/* Primary Signature: Krishna Pandey, Founder, KrissDevHub Technologies / WEYVORA */}
               <div className="text-center min-w-[180px] max-w-[220px]">
                 <div className="h-12 flex items-center justify-center">
                   {primarySig.imageUrl ? (
@@ -571,11 +571,11 @@ export function PremiumCertificateDocument({
           body * {
             visibility: hidden !important;
           }
-          #workora-official-certificate,
-          #workora-official-certificate * {
+          #weyvora-official-certificate,
+          #weyvora-official-certificate * {
             visibility: visible !important;
           }
-          #workora-official-certificate {
+          #weyvora-official-certificate {
             position: fixed !important;
             left: 0 !important;
             top: 0 !important;

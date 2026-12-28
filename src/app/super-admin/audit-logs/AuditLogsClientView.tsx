@@ -53,7 +53,7 @@ export function AuditLogsClientView({ initialData }: AuditLogsClientViewProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `workora_admin_audit_logs_${Date.now()}.csv`);
+    link.setAttribute("download", `weyvora_admin_audit_logs_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -39,9 +39,9 @@ function getAppBaseUrl(): string {
 
 function resolveFromAddress(): string {
   const raw = (process.env.EMAIL_FROM || "").trim();
-  if (!raw) return "Workora <onboarding@resend.dev>";
+  if (!raw) return "WEYVORA <onboarding@resend.dev>";
   if (raw.includes("<") && raw.includes(">")) return raw;
-  return `Workora <${raw}>`;
+  return `WEYVORA <${raw}>`;
 }
 
 /**
@@ -60,7 +60,7 @@ export async function sendAccountVerificationDecisionEmail(
   const apiKey = (process.env.RESEND_API_KEY || "").trim();
   if (!apiKey) {
     console.warn(
-      `[Workora Email] Skipping verification ${params.decision} email to ${toEmail}: RESEND_API_KEY is not configured.`
+      `[WEYVORA Email] Skipping verification ${params.decision} email to ${toEmail}: RESEND_API_KEY is not configured.`
     );
     return {
       sent: false,
@@ -68,7 +68,7 @@ export async function sendAccountVerificationDecisionEmail(
     };
   }
 
-  const appName = (process.env.NEXT_PUBLIC_APP_NAME || "Workora").trim();
+  const appName = (process.env.NEXT_PUBLIC_APP_NAME || "WEYVORA").trim();
   const baseUrl = getAppBaseUrl();
   const roleLabel = params.role === "client" ? "Client" : "Freelancer";
   const targetPath =
@@ -99,7 +99,7 @@ export async function sendAccountVerificationDecisionEmail(
           </div>
           <div style="padding: 28px; line-height: 1.6; font-size: 14px;">
             <p style="margin: 0 0 14px;">Hi <strong>${safeName}</strong>,</p>
-            <p style="margin: 0 0 14px;">Great news! Our Workora Trust &amp; Quality team has reviewed and <strong>approved</strong> your ${safeRole} profile.</p>
+            <p style="margin: 0 0 14px;">Great news! Our WEYVORA Trust &amp; Quality team has reviewed and <strong>approved</strong> your ${safeRole} profile.</p>
             <p style="margin: 0 0 20px;">Your workspace is now fully unlocked — you can sign in anytime to manage your projects, proposals, contracts, and wallet.</p>
             ${
               safeNotes
@@ -126,13 +126,13 @@ export async function sendAccountVerificationDecisionEmail(
           </div>
           <div style="padding: 28px; line-height: 1.6; font-size: 14px;">
             <p style="margin: 0 0 14px;">Hi <strong>${safeName}</strong>,</p>
-            <p style="margin: 0 0 14px;">Our Workora Trust &amp; Quality team could not approve your ${safeRole} verification request at this time.</p>
+            <p style="margin: 0 0 14px;">Our WEYVORA Trust &amp; Quality team could not approve your ${safeRole} verification request at this time.</p>
             ${
               safeNotes
                 ? `<div style="background-color: #FEF2F2; border-left: 3px solid #DC2626; padding: 12px 14px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: #7F1D1D;"><strong>Reason / Reviewer Note:</strong> ${safeNotes}</div>`
                 : ""
             }
-            <p style="margin: 0; font-size: 13px; color: #4A4740;">Please reply or contact <strong>compliance@workora.com</strong> for clarification or next steps.</p>
+            <p style="margin: 0; font-size: 13px; color: #4A4740;">Please reply or contact <strong>compliance@weyvora.com</strong> for clarification or next steps.</p>
           </div>
         </div>
       </div>
@@ -140,7 +140,7 @@ export async function sendAccountVerificationDecisionEmail(
 
   const text = isApproved
     ? `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} profile has been reviewed and approved. Your workspace is now active.\n\nOpen your dashboard: ${actionUrl}${params.notes ? `\n\nReviewer Note: ${params.notes}` : ""}`
-    : `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} verification request was not approved.${params.notes ? `\n\nReason: ${params.notes}` : ""}\n\nPlease contact compliance@workora.com for assistance.`;
+    : `Hi ${params.recipientName || "Member"},\n\nYour ${appName} ${roleLabel} verification request was not approved.${params.notes ? `\n\nReason: ${params.notes}` : ""}\n\nPlease contact compliance@weyvora.com for assistance.`;
 
   try {
     const resend = new Resend(apiKey);
@@ -153,13 +153,13 @@ export async function sendAccountVerificationDecisionEmail(
     });
 
     if (error) {
-      console.error("[Workora Email] Resend API returned error:", error);
+      console.error("[WEYVORA Email] Resend API returned error:", error);
       return { sent: false, error: error.message || "Resend delivery failed" };
     }
 
     return { sent: true, messageId: data?.id };
   } catch (err: any) {
-    console.error("[Workora Email] Exception sending verification email:", err);
+    console.error("[WEYVORA Email] Exception sending verification email:", err);
     return { sent: false, error: err?.message || "Unexpected email error" };
   }
 }

@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
           const geoRes = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`,
             {
-              headers: { "User-Agent": "WorkoraTimezoneDetection/1.0" },
+              headers: { "User-Agent": "WEYVORATimezoneDetection/1.0" },
               signal: controller.signal,
             }
           );

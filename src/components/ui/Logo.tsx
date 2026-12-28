@@ -34,7 +34,7 @@ export function Logo({
       <div className="relative shrink-0 flex items-center justify-center">
         <Image
           src="/images/logo-icon.png"
-          alt="Workora Logo"
+          alt="WEYVORA Logo"
           width={iconHeights[size] * 1.5}
           height={iconHeights[size]}
           className="object-contain w-auto transition-transform duration-200 group-hover:scale-105"
@@ -50,7 +50,7 @@ export function Logo({
             light ? "text-white" : "text-[#0D1B3E]"
           )}
         >
-          Workora
+          WEYVORA
         </span>
         {showTagline && (
           <span

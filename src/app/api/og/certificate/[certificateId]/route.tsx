@@ -94,7 +94,7 @@ export async function GET(
                   letterSpacing: "2px",
                 }}
               >
-                WORKORA
+                WEYVORA
               </span>
               <span
                 style={{
@@ -236,7 +236,7 @@ export async function GET(
               Credential ID: {certId}
             </span>
             <span style={{ fontSize: "10px", color: "#C8A261", marginTop: "4px" }}>
-              https://workora.com/verify/certificate/{certId}
+              https://weyvora.com/verify/certificate/{certId}
             </span>
           </div>
         </div>

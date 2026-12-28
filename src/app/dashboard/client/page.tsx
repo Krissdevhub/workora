@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Client Workspace Overview | Workora",
+  title: "Client Workspace Overview | WEYVORA",
   description: "Executive client portal dashboard for projects, proposals, contracts, milestones, and billing.",
 };
 
@@ -313,7 +313,7 @@ export default async function ClientDashboardOverview() {
           </span>
           <span className="text-2xl font-black text-emerald-600">5.0%</span>
           <span className="text-[11px] text-emerald-700 block mt-1">
-            Workora Escrow Rate
+            WEYVORA Escrow Rate
           </span>
         </div>
       </div>

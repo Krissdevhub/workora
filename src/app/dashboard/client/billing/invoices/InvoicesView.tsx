@@ -78,7 +78,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `workora_client_invoices_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `weyvora_client_invoices_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -258,7 +258,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
             {/* Modal Controls */}
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 print:hidden">
               <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-                Official Workora Transaction Receipt
+                Official WEYVORA Transaction Receipt
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -283,7 +283,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-2xl font-black text-[#1B3A6B] tracking-tight">
-                  WORKORA
+                  WEYVORA
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Operated by KrissDevHub Technologies
@@ -326,7 +326,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
                 <p className="font-bold text-gray-900 text-sm">
                   {selectedInvoice.freelancer_name || "Verified Specialist"}
                 </p>
-                <p className="text-gray-600">Workora Escrow Clearing</p>
+                <p className="text-gray-600">WEYVORA Escrow Clearing</p>
                 <p className="font-mono text-[11px] text-[#1B3A6B]">
                   Tx: {selectedInvoice.transaction_ref}
                 </p>
@@ -360,7 +360,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
                   </tr>
                   <tr>
                     <td className="py-3 text-gray-500">
-                      Workora Platform Escrow & Protection Fee (5% Included)
+                      WEYVORA Platform Escrow & Protection Fee (5% Included)
                     </td>
                     <td className="py-3 text-right text-gray-500">5.0%</td>
                     <td className="py-3 text-right text-gray-600 font-medium">
@@ -388,7 +388,7 @@ export default function InvoicesView({ invoices }: InvoicesViewProps) {
             {/* Footer Trust Note */}
             <div className="pt-4 border-t border-gray-100 text-center text-[11px] text-gray-400">
               <p>
-                This statement confirms electronic settlement under the Workora Platform Agreement.
+                This statement confirms electronic settlement under the WEYVORA Platform Agreement.
               </p>
               <p className="mt-0.5">KrissDevHub Technologies • All rights reserved.</p>
             </div>

@@ -42,7 +42,7 @@ export async function generateMetadata({
 
   if (!profile) {
     return {
-      title: "Freelancer Profile | Workora",
+      title: "Freelancer Profile | WEYVORA",
     };
   }
 
@@ -50,8 +50,8 @@ export async function generateMetadata({
   const headline = profile.professional_headline || "Independent Technical Specialist";
 
   return {
-    title: `${name} — ${headline} | Workora Verified Talent`,
-    description: `View verified skill credentials, portfolio, and background for ${name} on Workora.`,
+    title: `${name} — ${headline} | WEYVORA Verified Talent`,
+    description: `View verified skill credentials, portfolio, and background for ${name} on WEYVORA.`,
   };
 }
 
@@ -116,7 +116,7 @@ export default async function PublicFreelancerProfilePage({
 
   return (
     <div className="bg-[#F8F7F4] min-h-screen py-8 sm:py-12">
-      <div className="container-workora max-w-4xl space-y-6">
+      <div className="container-weyvora max-w-4xl space-y-6">
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
           <Link
@@ -126,7 +126,7 @@ export default async function PublicFreelancerProfilePage({
             <ChevronLeft className="h-4 w-4" /> Back to Freelancers Directory
           </Link>
           <span className="text-[11px] font-semibold text-[#7A7670]">
-            Workora Verified Talent Profile
+            WEYVORA Verified Talent Profile
           </span>
         </div>
 
@@ -239,10 +239,10 @@ export default async function PublicFreelancerProfilePage({
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-[#1A1915]">
-                  Workora Verified Credentials ({verifiedCertificates.length})
+                  WEYVORA Verified Credentials ({verifiedCertificates.length})
                 </h2>
                 <p className="text-xs text-[#7A7670]">
-                  Standardized, proctored competency credentials permanently verified on the Workora Ledger.
+                  Standardized, proctored competency credentials permanently verified on the WEYVORA Ledger.
                 </p>
               </div>
             </div>

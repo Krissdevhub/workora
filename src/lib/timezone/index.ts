@@ -1,5 +1,5 @@
 /**
- * Workora IANA Timezone & Geolocation Resolution Service
+ * WEYVORA IANA Timezone & Geolocation Resolution Service
  * 
  * Provides canonical IANA timezones, search indexing, offset calculations,
  * and mapping between geographical locations (coordinates / location names) and IANA timezones.
@@ -538,7 +538,7 @@ export function normalizeToIanaTimezone(input?: string | null): string {
 
   const lower = trimmed.toLowerCase();
 
-  // Legacy Workora strings
+  // Legacy WEYVORA strings
   if (lower.includes("new delhi") || lower.includes("ist") || lower.includes("kolkata") || lower.includes("+5:30")) {
     return "Asia/Kolkata";
   }

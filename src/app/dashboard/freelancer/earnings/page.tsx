@@ -295,7 +295,7 @@ export default function FreelancerEarningsPage() {
               )}
 
               <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 text-[11px] text-blue-900 leading-relaxed">
-                Workora processes payouts daily at 00:00 UTC. Bank transfer arrival time is usually within 1–2 business days. Flat 5% platform take-rate with 0% extra wire fees.
+                WEYVORA processes payouts daily at 00:00 UTC. Bank transfer arrival time is usually within 1–2 business days. Flat 5% platform take-rate with 0% extra wire fees.
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -457,7 +457,7 @@ export default function FreelancerEarningsPage() {
           <span className="text-[11px] text-[#1A7A4A] block mt-1 font-semibold">
             {savingsVsOtherPlatforms > 0
               ? `Saved vs. 20% platforms: ${currencySym}${savingsVsOtherPlatforms.toFixed(2)}`
-              : "Standard 5% Workora commission rate"}
+              : "Standard 5% WEYVORA commission rate"}
           </span>
         </div>
       </div>
@@ -474,7 +474,7 @@ export default function FreelancerEarningsPage() {
                 Verified Payout Bank Accounts
               </h3>
               <p className="text-xs text-[#7A7670]">
-                Beneficiary bank accounts linked to your Workora profile for withdrawal processing
+                Beneficiary bank accounts linked to your WEYVORA profile for withdrawal processing
               </p>
             </div>
           </div>
@@ -539,7 +539,7 @@ export default function FreelancerEarningsPage() {
             <Badge variant="blue">Automated Disbursal</Badge>
           </div>
           <div className="overflow-x-auto">
-            <table className="table-workora">
+            <table className="table-weyvora">
               <thead>
                 <tr>
                   <th>Request ID</th>
@@ -637,7 +637,7 @@ export default function FreelancerEarningsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="table-workora">
+            <table className="table-weyvora">
               <thead>
                 <tr>
                   <th>Reference ID</th>

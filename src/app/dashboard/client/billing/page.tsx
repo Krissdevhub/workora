@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Billing & Escrow | Workora Client Portal",
+  title: "Billing & Escrow | WEYVORA Client Portal",
   description: "View financial summaries, active escrow deposits, payment transactions, and invoices.",
 };
 
@@ -164,7 +164,7 @@ export default async function ClientBillingPage() {
             <ShieldCheck className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-[11px] text-emerald-700 font-medium mt-1">
-            Protected by Workora Escrow
+            Protected by WEYVORA Escrow
           </p>
         </div>
 

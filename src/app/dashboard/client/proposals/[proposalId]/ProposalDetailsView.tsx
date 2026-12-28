@@ -400,7 +400,7 @@ export default function ProposalDetailsView({
           <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-500 space-y-2 leading-relaxed">
             <h4 className="font-bold text-gray-900 text-xs">Standard Milestone Escrow</h4>
             <p>
-              To protect both you and the freelancer from fraud or future disputes, Workora requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables.
+              To protect both you and the freelancer from fraud or future disputes, WEYVORA requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables.
             </p>
           </div>
         </div>
@@ -448,10 +448,10 @@ export default function ProposalDetailsView({
 
             <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-2 leading-relaxed">
               <p className="font-bold text-amber-900">
-                Why Workora keeps at least 30% of the project amount in your wallet:
+                Why WEYVORA keeps at least 30% of the project amount in your wallet:
               </p>
               <p>
-                To protect both you and the freelancer from potential fraud, sudden cancellations, or financial disputes later in the project, Workora requires at least <strong>30% of the total project value</strong> to be held in your Client Wallet before you approve a candidate.
+                To protect both you and the freelancer from potential fraud, sudden cancellations, or financial disputes later in the project, WEYVORA requires at least <strong>30% of the total project value</strong> to be held in your Client Wallet before you approve a candidate.
               </p>
               <p>
                 Keeping this 30% reserve in your wallet safeguards your project continuity and ensures no payment dispute arises for either you or the freelancer.

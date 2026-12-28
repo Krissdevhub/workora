@@ -452,7 +452,7 @@ export default function ClientSettingsForm({
         </div>
 
         <div className="p-4 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-          <strong>Enterprise Retention Guarantee:</strong> Workora complies with standard corporate governance and tax regulations. Deactivating your client portal disables hiring and unpublishes projects, but historical contracts, invoices, and completed milestone records are permanently preserved and accessible for accounting audits.
+          <strong>Enterprise Retention Guarantee:</strong> WEYVORA complies with standard corporate governance and tax regulations. Deactivating your client portal disables hiring and unpublishes projects, but historical contracts, invoices, and completed milestone records are permanently preserved and accessible for accounting audits.
         </div>
 
         <div className="flex items-center justify-between pt-2">

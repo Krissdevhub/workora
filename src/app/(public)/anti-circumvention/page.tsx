@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Anti-Circumvention & Safe Communication Policy | Workora",
+  title: "Anti-Circumvention & Safe Communication Policy | WEYVORA",
   description:
-    "Learn about Workora's strict on-platform communication policy, contact masking rules, escrow safety protections, and non-circumvention terms.",
+    "Learn about WEYVORA's strict on-platform communication policy, contact masking rules, escrow safety protections, and non-circumvention terms.",
 };
 
 export default function AntiCircumventionPage() {
@@ -28,10 +28,10 @@ export default function AntiCircumventionPage() {
             <ShieldAlert className="h-4 w-4 text-[#1B3A6B]" /> Platform Integrity &amp; Safety Standard
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-            Workora Anti-Circumvention Policy
+            WEYVORA Anti-Circumvention Policy
           </h1>
           <p className="text-sm text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Protecting honest freelancers and clients by ensuring all communications, contract formations, and financial settlements remain transparently secured through Workora Escrow.
+            Protecting honest freelancers and clients by ensuring all communications, contract formations, and financial settlements remain transparently secured through WEYVORA Escrow.
           </p>
           <div className="text-xs text-gray-400">
             Last Updated: November 5, 2026 • Policy Version 3.2
@@ -45,10 +45,10 @@ export default function AntiCircumventionPage() {
             1. Core Principle &amp; 24-Month Non-Circumvention Rule
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            For 24 months from the date of first contact, interview, or interaction on Workora, all clients and freelancers agree to conduct all professional communications, contract negotiations, deliverable exchanges, and payment settlements exclusively through the Workora platform.
+            For 24 months from the date of first contact, interview, or interaction on WEYVORA, all clients and freelancers agree to conduct all professional communications, contract negotiations, deliverable exchanges, and payment settlements exclusively through the WEYVORA platform.
           </p>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Circumventing the Workora platform by soliciting off-platform payments or redirecting clients or freelancers to external contact rails (direct bank transfers, cryptocurrency addresses, PayPal, WhatsApp, Telegram, or personal emails) violates the Workora Terms of Service and voids all escrow payment guarantees.
+            Circumventing the WEYVORA platform by soliciting off-platform payments or redirecting clients or freelancers to external contact rails (direct bank transfers, cryptocurrency addresses, PayPal, WhatsApp, Telegram, or personal emails) violates the WEYVORA Terms of Service and voids all escrow payment guarantees.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function AntiCircumventionPage() {
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Workora Messaging Workspace:</strong> End-to-end audit-logged discussions between clients and talent.
+                  <strong>WEYVORA Messaging Workspace:</strong> End-to-end audit-logged discussions between clients and talent.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -82,7 +82,7 @@ export default function AntiCircumventionPage() {
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Escrow Milestone Releases:</strong> Funding and approving deliverables through Workora&apos;s secured financial ledger.
+                  <strong>Escrow Milestone Releases:</strong> Funding and approving deliverables through WEYVORA&apos;s secured financial ledger.
                 </span>
               </li>
             </ul>
@@ -110,7 +110,7 @@ export default function AntiCircumventionPage() {
               <li className="flex items-start gap-2">
                 <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Off-Platform Invoicing &amp; Cash:</strong> Paying through Wire, Zelle, Wise, PayPal, Crypto, or cash outside Workora escrow.
+                  <strong>Off-Platform Invoicing &amp; Cash:</strong> Paying through Wire, Zelle, Wise, PayPal, Crypto, or cash outside WEYVORA escrow.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -130,7 +130,7 @@ export default function AntiCircumventionPage() {
             2. Real-Time Contact Masking &amp; Algorithmic Compliance
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            Workora employs real-time server-side content inspection on all messages, project descriptions, and proposal submissions. Any detected phone numbers, email addresses, WhatsApp handles, Telegram usernames, or external video call booking links are automatically redacted with <code>***</code> before broadcast to the recipient.
+            WEYVORA employs real-time server-side content inspection on all messages, project descriptions, and proposal submissions. Any detected phone numbers, email addresses, WhatsApp handles, Telegram usernames, or external video call booking links are automatically redacted with <code>***</code> before broadcast to the recipient.
           </p>
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
@@ -178,7 +178,7 @@ export default function AntiCircumventionPage() {
             4. Enterprise Conversion &amp; Direct Engagement Fee
           </h2>
           <p className="text-xs text-gray-600 leading-relaxed">
-            If a client and freelancer wish to transition to a direct, off-platform working relationship within the 24-month period, they may do so legitimately through the <strong>Workora Enterprise Conversion Program</strong> by paying a one-time transition fee equal to 12% of estimated first-year compensation or $2,500 (whichever is greater), thereby releasing both parties from non-circumvention restrictions.
+            If a client and freelancer wish to transition to a direct, off-platform working relationship within the 24-month period, they may do so legitimately through the <strong>WEYVORA Enterprise Conversion Program</strong> by paying a one-time transition fee equal to 12% of estimated first-year compensation or $2,500 (whichever is greater), thereby releasing both parties from non-circumvention restrictions.
           </p>
         </div>
 

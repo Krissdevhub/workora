@@ -192,7 +192,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
           : "border-b border-gray-100"
       )}
     >
-      <div className="container-workora flex h-16 items-center justify-between">
+      <div className="container-weyvora flex h-16 items-center justify-between">
         {/* Brand Logo */}
         <Logo size="md" />
 
@@ -282,7 +282,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       className="group block p-2 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                       <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
-                        How Workora Works
+                        How WEYVORA Works
                       </div>
                       <p className="text-[11px] text-gray-500">5% flat take-rate &amp; escrow model</p>
                     </Link>
@@ -698,7 +698,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                     href="/how-it-works"
                     className="block py-1.5 text-gray-700 hover:text-blue-700"
                   >
-                    How Workora Works
+                    How WEYVORA Works
                   </Link>
                 </div>
 

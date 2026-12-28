@@ -309,7 +309,7 @@ export default async function AdminContractDetailPage({
             </h2>
           </div>
           <span className="text-[11px] font-mono text-slate-400">
-            Escrow custody governed by Workora Escrow Protection
+            Escrow custody governed by WEYVORA Escrow Protection
           </span>
         </div>
 

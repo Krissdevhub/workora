@@ -7,7 +7,7 @@ import { getProposalWalletCoverage } from "@/app/actions/client";
 import ProposalDetailsView from "./ProposalDetailsView";
 
 export const metadata: Metadata = {
-  title: "Candidate Proposal Details | Client Portal | Workora",
+  title: "Candidate Proposal Details | Client Portal | WEYVORA",
   description: "Evaluate applicant technical approach, milestone pricing, verified score percentiles, and initiate contracts.",
 };
 

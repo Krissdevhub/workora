@@ -1,5 +1,5 @@
 /**
- * Workora Payment Order Service
+ * WEYVORA Payment Order Service
  * Orchestrates payment order creation, verification, and ledger settlement
  * Supports both Manual UPI and Razorpay providers with 5% deposit platform fee deduction
  */
@@ -106,7 +106,7 @@ export class PaymentOrderService {
     let upiIntentUrl: string | undefined;
     if (upiConfig) {
       const encodedName = encodeURIComponent(upiConfig.recipientName);
-      const encodedNote = encodeURIComponent(`Workora Wallet Deposit ${orderRef}`);
+      const encodedNote = encodeURIComponent(`WEYVORA Wallet Deposit ${orderRef}`);
       upiIntentUrl = `upi://pay?pa=${upiConfig.upiId}&pn=${encodedName}&am=${amount.toFixed(2)}&cu=${currency}&tr=${orderRef}&tn=${encodedNote}`;
     }
 
@@ -244,7 +244,7 @@ export class PaymentOrderService {
             amount: feeAmount,
             amountMinor: feeMinor,
             currency,
-            description: `Workora platform deposit fee (5%)`,
+            description: `WEYVORA platform deposit fee (5%)`,
           },
         ],
       });

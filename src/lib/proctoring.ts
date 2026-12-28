@@ -1,5 +1,5 @@
 /**
- * Workora AI-Powered Skill Assessment Engine - Proctoring & Anti-Cheating Architecture
+ * WEYVORA AI-Powered Skill Assessment Engine - Proctoring & Anti-Cheating Architecture
  * Strict, certificate-only proctoring for verified credential evaluations.
  */
 

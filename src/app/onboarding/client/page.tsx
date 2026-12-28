@@ -852,7 +852,7 @@ export default function ClientOnboardingWizard() {
                 </div>
                 <ul className="space-y-1.5 text-[11px] text-blue-800 leading-relaxed list-disc list-inside">
                   <li>
-                    <strong>Where it goes:</strong> Documents are securely reviewed by the Workora Trust &amp; Quality team.
+                    <strong>Where it goes:</strong> Documents are securely reviewed by the WEYVORA Trust &amp; Quality team.
                   </li>
                   <li>
                     <strong>Quality &amp; Fairness:</strong> We review every profile before activation so clients and freelancers receive equal opportunity and high marketplace quality.

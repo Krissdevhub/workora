@@ -1,5 +1,5 @@
 /**
- * Workora Financial Currency & Minor Units Engine
+ * WEYVORA Financial Currency & Minor Units Engine
  * Handles precise integer minor unit conversions (paise/cents) to prevent floating-point inaccuracies
  */
 

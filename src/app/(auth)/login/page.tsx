@@ -43,7 +43,7 @@ export default function LoginPage() {
           Welcome back
         </h1>
         <p className="text-xs text-gray-500">
-          Sign in to your Workora workspace
+          Sign in to your WEYVORA workspace
         </p>
       </div>
 

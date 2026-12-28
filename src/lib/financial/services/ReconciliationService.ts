@@ -1,5 +1,5 @@
 /**
- * Workora Financial Reconciliation Service
+ * WEYVORA Financial Reconciliation Service
  * Verifies mathematical double-entry balance and detects ledger discrepancies
  */
 

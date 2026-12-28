@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Pricing & Fees | Workora",
+  title: "Pricing & Fees | WEYVORA",
   description:
     "Free registration, free project posting, zero bidding fees, and an industry-low 5% platform fee on completed milestones. Keep 95% of your earnings.",
 };
@@ -20,7 +20,7 @@ export default function PricingPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora">
+        <div className="container-weyvora">
           <div className="max-w-2xl mx-auto text-center space-y-3">
             <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
               Transparent Model
@@ -29,13 +29,13 @@ export default function PricingPage() {
               Honest 5% Pricing. No Gimmicks.
             </h1>
             <p className="text-sm sm:text-base text-gray-500 leading-relaxed">
-              No subscription traps, no connect tokens, and no 20% platform cuts. Workora only charges 5% upon approved milestone delivery.
+              No subscription traps, no connect tokens, and no 20% platform cuts. WEYVORA only charges 5% upon approved milestone delivery.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="container-workora py-12">
+      <div className="container-weyvora py-12">
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16 max-w-4xl mx-auto">
           {/* For Freelancers */}
@@ -195,10 +195,10 @@ export default function PricingPage() {
 
           <div className="rounded-xl border border-gray-200 p-5 bg-white">
             <h4 className="text-sm font-bold text-gray-900 mb-1">
-              How does Workora calculate the 5% commission?
+              How does WEYVORA calculate the 5% commission?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              When a client approves a milestone of $500, Workora retains $25 (5%) to cover assessment proctoring, infrastructure, and credential registry. The freelancer receives $475 in their ledger balance.
+              When a client approves a milestone of $500, WEYVORA retains $25 (5%) to cover assessment proctoring, infrastructure, and credential registry. The freelancer receives $475 in their ledger balance.
             </p>
           </div>
 
@@ -207,7 +207,7 @@ export default function PricingPage() {
               Are there any hidden withdrawal charges or foreign exchange markups?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              No. Workora does not mark up conversion rates. Any bank transfer or intermediary network fees from regulated processors are passed through transparently without markup.
+              No. WEYVORA does not mark up conversion rates. Any bank transfer or intermediary network fees from regulated processors are passed through transparently without markup.
             </p>
           </div>
 

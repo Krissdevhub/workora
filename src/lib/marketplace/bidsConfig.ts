@@ -14,14 +14,14 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
     name: "Free (Early Access)",
     monthlyAllowance: 6,
     priceUsd: 0,
-    description: "Standard starter allowance for new freelancers on Workora.",
+    description: "Standard starter allowance for new freelancers on WEYVORA.",
     badge: "Active Launch Tier",
     features: [
       "6 Monthly Standard Bids",
       "14 Extra Early Access Launch Bids (20 Total)",
       "Standard Proposal Visibility",
       "Escrow Milestone Protection",
-      "Workora Verified Profile",
+      "WEYVORA Verified Profile",
     ],
   },
   {

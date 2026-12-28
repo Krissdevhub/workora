@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import ClientInvitationsList from "./ClientInvitationsList";
 
 export const metadata: Metadata = {
-  title: "Freelancer Invitations | Client Portal | Workora",
+  title: "Freelancer Invitations | Client Portal | WEYVORA",
   description: "Track outgoing project invitations, direct hire requests, and specialist responses.",
 };
 

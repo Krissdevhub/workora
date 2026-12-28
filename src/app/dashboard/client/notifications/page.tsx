@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import ClientNotificationsList from "./ClientNotificationsList";
 
 export const metadata: Metadata = {
-  title: "Notification Center | Client Portal | Workora",
+  title: "Notification Center | Client Portal | WEYVORA",
   description: "Review proposals, milestone submissions, invitations, and contractual alerts.",
 };
 

@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Cookie Policy | Workora",
-  description: "Explanation of essential, functional, and analytical cookies utilized across the Workora platform.",
+  title: "Cookie Policy | WEYVORA",
+  description: "Explanation of essential, functional, and analytical cookies utilized across the WEYVORA platform.",
 };
 
 export default function CookiePolicyPage() {
@@ -8,7 +8,7 @@ export default function CookiePolicyPage() {
     <div className="bg-white min-h-screen">
       {/* Header Banner */}
       <div className="border-b border-gray-200 bg-gray-50 py-12 md:py-16">
-        <div className="container-workora max-w-3xl">
+        <div className="container-weyvora max-w-3xl">
           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
             Browser Storage
           </span>
@@ -19,7 +19,7 @@ export default function CookiePolicyPage() {
         </div>
       </div>
 
-      <div className="container-workora max-w-3xl py-12">
+      <div className="container-weyvora max-w-3xl py-12">
         <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-10 space-y-6 text-xs sm:text-sm text-gray-600 leading-relaxed shadow-xs">
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">1. What are Cookies?</h2>

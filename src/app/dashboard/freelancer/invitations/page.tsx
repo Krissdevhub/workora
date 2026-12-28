@@ -3,8 +3,8 @@ import { getFreelancerInvitations } from "@/app/actions/freelancer";
 import InvitationsView from "./InvitationsView";
 
 export const metadata: Metadata = {
-  title: "Client Invitations | Workora",
-  description: "View and respond to direct client interview and hiring invitations on Workora.",
+  title: "Client Invitations | WEYVORA",
+  description: "View and respond to direct client interview and hiring invitations on WEYVORA.",
 };
 
 export default async function FreelancerInvitationsPage() {

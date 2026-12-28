@@ -6,7 +6,7 @@ import { getBulkFreelancerCredentials } from "@/app/actions/assessments";
 import SavedTalentView from "./SavedTalentView";
 
 export const metadata: Metadata = {
-  title: "Saved Talent Bookmarks | Client Portal | Workora",
+  title: "Saved Talent Bookmarks | Client Portal | WEYVORA",
   description: "Manage bookmarked engineers, compare rates, and dispatch direct project invitations.",
 };
 

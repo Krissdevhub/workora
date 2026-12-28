@@ -276,7 +276,7 @@ export default function DashboardLayout({
         {/* Top Header */}
         <header className="hidden md:flex h-14 items-center justify-between px-8 bg-white border-b border-gray-200 print:hidden">
           <div className="flex items-center gap-2 text-xs text-gray-400">
-            <Link href="/" className="hover:text-gray-900">Workora</Link>
+            <Link href="/" className="hover:text-gray-900">WEYVORA</Link>
             <span>/</span>
             <span className="text-gray-800 font-semibold capitalize">
               {currentRole} Workspace

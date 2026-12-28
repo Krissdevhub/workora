@@ -20,7 +20,7 @@ export interface GeneratePdfCertificateOptions {
 
 /**
  * Server-side high-resolution landscape A4 PDF Certificate Generator
- * Produces crisp, standardized, tamper-evident PDF documents with Workora branding,
+ * Produces crisp, standardized, tamper-evident PDF documents with WEYVORA branding,
  * embedded QR code, and authoritative signatures.
  */
 export async function generateCertificatePdfBuffer(
@@ -70,7 +70,7 @@ export async function generateCertificatePdfBuffer(
   doc.line(pageWidth - 22, pageHeight - 22, pageWidth - 16, pageHeight - 22);
   doc.line(pageWidth - 22, pageHeight - 22, pageWidth - 22, pageHeight - 16);
 
-  // 6. Embed Workora Logo from project assets
+  // 6. Embed WEYVORA Logo from project assets
   try {
     const logoPath = path.join(process.cwd(), "public", "images", "logo-icon.png");
     if (fs.existsSync(logoPath)) {
@@ -85,7 +85,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(15);
   doc.setTextColor(13, 27, 62);
-  doc.text("WORKORA", 37, 26);
+  doc.text("WEYVORA", 37, 26);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.5);
@@ -250,7 +250,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.5);
   doc.setTextColor(100, 100, 100);
-  doc.text("Scan QR to verify authentic cryptographic status on Workora Registry.", 54, bottomY + 12);
+  doc.text("Scan QR to verify authentic cryptographic status on WEYVORA Registry.", 54, bottomY + 12);
 
   doc.setFont("courier", "bold");
   doc.setFontSize(7.5);
@@ -265,8 +265,8 @@ export async function generateCertificatePdfBuffer(
   // Primary Authoritative Signature: Krishna Pandey
   const primarySig = options.signatures?.primary || {
     name: "Krishna Pandey",
-    title: "Founder, KrissDevHub Technologies / Workora",
-    organization: "Workora Credential Directorate",
+    title: "Founder, KrissDevHub Technologies / WEYVORA",
+    organization: "WEYVORA Credential Directorate",
     imageUrl: null,
     isConfigured: true,
   };
@@ -303,7 +303,7 @@ export async function generateCertificatePdfBuffer(
   doc.setFontSize(6.5);
   doc.setTextColor(122, 118, 112);
   doc.text(primarySig.title, sigX + 30, bottomY + 22, { align: "center" });
-  doc.text("Workora Credential Directorate", sigX + 30, bottomY + 25.5, { align: "center" });
+  doc.text("WEYVORA Credential Directorate", sigX + 30, bottomY + 25.5, { align: "center" });
 
   return Buffer.from(doc.output("arraybuffer"));
 }

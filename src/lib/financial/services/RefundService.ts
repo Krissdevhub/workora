@@ -1,5 +1,5 @@
 /**
- * Workora Refund Service
+ * WEYVORA Refund Service
  * Authorized Refunds, Milestone Cancellation & Double-Entry Fund Restoration
  */
 

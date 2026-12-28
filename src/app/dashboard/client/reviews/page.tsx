@@ -5,7 +5,7 @@ import ClientReviewsView, { ReviewItem, PendingReviewContract } from "./ClientRe
 import { Star } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Client Reviews & Ratings | Workora Client Portal",
+  title: "Client Reviews & Ratings | WEYVORA Client Portal",
   description: "Manage feedback submitted for completed contracts and rate verified talent.",
 };
 

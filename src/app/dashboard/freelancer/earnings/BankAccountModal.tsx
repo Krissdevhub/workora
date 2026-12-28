@@ -194,7 +194,7 @@ export function BankAccountModal({
           <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-900 flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p className="text-[11px] leading-relaxed">
-              Your banking credentials are protected by Workora 256-bit bank-grade encryption. Account numbers are stored masked for maximum security.
+              Your banking credentials are protected by WEYVORA 256-bit bank-grade encryption. Account numbers are stored masked for maximum security.
             </p>
           </div>
 
