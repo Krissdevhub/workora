@@ -142,7 +142,7 @@ export function AddFundsModal({
       }
 
       setVerificationSubmitted(true);
-      toast.success("Payment details submitted! Queued for Super Admin bank audit.");
+      toast.success("Payment details submitted! Our verification team will review your receipt shortly.");
       if (onSuccess) onSuccess();
     } catch (err: any) {
       toast.error(err.message || "Failed to submit verification details.");
@@ -454,7 +454,7 @@ export function AddFundsModal({
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    <strong>Audit Verification Notice:</strong> Super Admin verifies actual payment receipt against authorized bank records before approving. Wallets are never credited solely on uploaded screenshots.
+                    <strong>Audit Verification Notice:</strong> Our team verifies the actual payment receipt against authorized bank records before approving. Wallets are never credited solely on uploaded screenshots.
                   </p>
                 </div>
 
@@ -534,7 +534,7 @@ export function AddFundsModal({
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 text-left flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed">
-                  Your payment has been logged in the audit queue. An administrator will verify actual credit in the bank statement and release ₹{Number(createdOrder.netAmount || (createdOrder.amount * 0.95)).toFixed(2)} to your available balance.
+                  Your payment has been logged in our verification queue. Our team will verify the actual credit against our bank records and release ₹{Number(createdOrder.netAmount || (createdOrder.amount * 0.95)).toFixed(2)} to your available balance.
                 </p>
               </div>
 

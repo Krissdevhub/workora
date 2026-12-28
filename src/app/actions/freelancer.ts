@@ -30,7 +30,7 @@ export async function getAuthenticatedFreelancer() {
       userRecord.profile_status !== "active" ||
       userRecord.is_active === false)
   ) {
-    throw new Error("Pending Review: Your freelancer account awaits Super Admin verification.");
+    throw new Error("Pending Review: Your freelancer profile is currently being reviewed by our team.");
   }
 
   const { data: flProfile } = await adminClient

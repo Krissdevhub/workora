@@ -159,7 +159,7 @@ export async function getAuthenticatedClient() {
       userRecord?.profile_status !== "active" ||
       userRecord?.is_active === false)
   ) {
-    throw new Error("Pending Review: Your client account awaits Super Admin verification.");
+    throw new Error("Pending Review: Your client profile is currently being reviewed by our team.");
   }
 
   // Get client profile

@@ -120,7 +120,7 @@ export class PaymentVerificationService {
       orderReference: input.orderReference,
       utrNumber: cleanUtr,
       status: "pending_verification",
-      message: "Payment receipt submitted successfully. Queued for Super Admin audit against bank records.",
+      message: "Payment receipt submitted successfully. Our team will review and verify it against bank records shortly.",
     };
   }
 
