@@ -64,6 +64,7 @@ export default async function ClientProjectsListPage() {
       deadline
     `)
     .eq("client_id", clientId)
+    .neq("status", "cancelled")
     .order("created_at", { ascending: false });
 
   const projectsList = projects || [];
@@ -113,7 +114,7 @@ export default async function ClientProjectsListPage() {
             No projects posted yet
           </h2>
           <p className="text-xs text-[#7A7670] max-w-sm mx-auto">
-            You have not published any projects under this account yet. Click below to draft and publish your first project requirement.
+            Post your first project — we will personally review it, match vetted freelancers, and contact you within 2 business days.
           </p>
           <div className="pt-2">
             <Link href="/dashboard/client/projects/new">

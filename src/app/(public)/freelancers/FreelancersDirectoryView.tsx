@@ -380,8 +380,8 @@ export default function FreelancersDirectoryView({
             </h3>
             <p className="text-xs text-gray-500 max-w-md mx-auto">
               {hasActiveFilter
-                ? "No profiles matched your current filters. You can reset filters or post your project requirements for incoming applicants."
-                : "New specialist profiles go live here after onboarding review and skill test completion."}
+                ? "No profiles matched your current filters. You can reset filters or post a project — our team will review it and match freelancers within 2 business days."
+                : "Early access is free. Post a project and our team will personally review it, match vetted freelancers, and contact you within 2 business days."}
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
               {hasActiveFilter && (
@@ -394,9 +394,15 @@ export default function FreelancersDirectoryView({
                 </button>
               )}
               <Link
-                href="/signup?role=freelancer"
+                href="/signup?role=client"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white transition-colors"
                 style={{ backgroundColor: "#1B3A6B" }}
+              >
+                Post a Project Free
+              </Link>
+              <Link
+                href="/signup?role=freelancer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors"
               >
                 Apply as a Specialist
               </Link>

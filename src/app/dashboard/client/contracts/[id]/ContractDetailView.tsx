@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -128,6 +128,7 @@ export default function ContractDetailView({
   const [needsDepositPrompt, setNeedsDepositPrompt] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const actionLockRef = React.useRef(false);
 
   const handleFundMilestone = async (milestoneId: string) => {
     setFundingMilestoneId(milestoneId);
@@ -155,13 +156,15 @@ export default function ContractDetailView({
   };
 
   const handleApproveMilestone = async (milestoneId: string) => {
+    if (actionLockRef.current || approvingMilestoneId) return;
     const confirmText = walletEnabled
       ? "Are you sure you want to approve this milestone? This will release the funds from escrow to the freelancer."
-      : "Work approved, payment handled outside WEYVORA.\n\nConfirm marking this deliverable as approved? No balance, ledger, transaction, or commission changes will occur.";
+      : "Confirm marking this deliverable as approved?\n\nDuring early access, payment is made directly to the freelancer outside WEYVORA.";
     if (!confirm(confirmText)) {
       return;
     }
 
+    actionLockRef.current = true;
     setApprovingMilestoneId(milestoneId);
     setErrorMsg("");
     setSuccessMsg("");
@@ -176,14 +179,20 @@ export default function ContractDetailView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to approve milestone.");
     } finally {
+      actionLockRef.current = false;
       setApprovingMilestoneId(null);
     }
   };
 
   const handleSendRevision = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeRevisionMilestone || !revisionNotes.trim()) return;
+    if (actionLockRef.current || isSubmittingRevision) return;
+    if (!activeRevisionMilestone || !revisionNotes.trim()) {
+      setErrorMsg("Please enter revision notes.");
+      return;
+    }
 
+    actionLockRef.current = true;
     setIsSubmittingRevision(true);
     setErrorMsg("");
     try {
@@ -198,17 +207,20 @@ export default function ContractDetailView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to request revision.");
     } finally {
+      actionLockRef.current = false;
       setIsSubmittingRevision(false);
     }
   };
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (actionLockRef.current || isSubmittingReview) return;
     if (!reviewTitle.trim() || !reviewComment.trim()) {
       setErrorMsg("Please enter a review headline and comment.");
       return;
     }
 
+    actionLockRef.current = true;
     setIsSubmittingReview(true);
     setErrorMsg("");
     try {
@@ -224,6 +236,7 @@ export default function ContractDetailView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to submit review.");
     } finally {
+      actionLockRef.current = false;
       setIsSubmittingReview(false);
     }
   };
@@ -337,15 +350,17 @@ export default function ContractDetailView({
 
           <div>
             <p className="text-xs font-medium text-gray-500 uppercase">
-              Platform Fee (5%)
+              Platform Fee
             </p>
-            <p className="text-xl sm:text-2xl font-black text-gray-600 mt-1">
-              {formatCurrency(contract.platform_commission_amount || 0, {
-                fromCurrency: contract.currency || "USD",
-              })}
+            <p className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">
+              {walletEnabled
+                ? formatCurrency(contract.platform_commission_amount || 0, {
+                    fromCurrency: contract.currency || "USD",
+                  })
+                : "Free"}
             </p>
-            <span className="text-[11px] text-amber-700 font-medium">
-              {walletEnabled ? "WEYVORA Escrow Protected" : "Escrow Coming soon ($0 early access fee)"}
+            <span className="text-[11px] text-gray-500 font-medium">
+              {walletEnabled ? "WEYVORA platform fee" : "Early access — pay freelancer directly outside WEYVORA"}
             </span>
           </div>
 
@@ -632,7 +647,7 @@ export default function ContractDetailView({
 
               <div className="pt-2">
                 <Link
-                  href="/freelancers"
+                  href={contract.freelancer?.id ? `/freelancers/${contract.freelancer.id}` : "/freelancers"}
                   className="w-full py-2 px-3 border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   View Public Profile
@@ -671,18 +686,18 @@ export default function ContractDetailView({
             </div>
           )}
 
-          {/* WEYVORA Escrow Trust Badge */}
+          {/* Early Access Payment Notice */}
           <div className="bg-gradient-to-br from-[#1B3A6B] to-[#0A2540] rounded-2xl p-6 text-white shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
               <ShieldCheck className="w-6 h-6 text-emerald-400" />
             </div>
             <h4 className="text-base font-bold">
-              {walletEnabled ? "WEYVORA Escrow Guarantee" : "Escrow & Payment Protection (Coming soon)"}
+              {walletEnabled ? "WEYVORA Escrow" : "Direct Payment During Early Access"}
             </h4>
             <p className="text-xs text-blue-100 leading-relaxed">
               {walletEnabled
-                ? "Your deposited funds are held in secure escrow. Milestones are only released when you inspect and explicitly sign off on deliverables."
-                : "Automated escrow funding and payment protection are Coming soon. During early access, milestone approvals are status-only and payments are settled outside WEYVORA."}
+                ? "Your deposited funds are released only when you inspect and approve completed deliverables."
+                : "Early access is free. Matching is supported by our team, and payment is made directly to the freelancer outside WEYVORA after you approve work."}
             </p>
           </div>
         </div>

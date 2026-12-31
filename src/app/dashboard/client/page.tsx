@@ -37,7 +37,7 @@ export default async function ClientDashboardOverview() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client");
   }
 
   const { clientProfile, user, adminClient } = clientData;
@@ -63,6 +63,7 @@ export default async function ClientDashboardOverview() {
       deadline
     `)
     .eq("client_id", clientId)
+    .neq("status", "cancelled")
     .order("created_at", { ascending: false });
 
   const projectsList = clientProjects || [];
@@ -133,6 +134,7 @@ export default async function ClientDashboardOverview() {
       )
     `)
     .eq("client_id", clientId)
+    .neq("status", "cancelled")
     .order("created_at", { ascending: false });
 
   const contractsList = clientContracts || [];
@@ -243,7 +245,7 @@ export default async function ClientDashboardOverview() {
                 {pendingMilestones.length === 1 ? "" : "s"} Awaiting Your Sign-off
               </h3>
               <p className="text-xs text-gray-600">
-                Talent has submitted deliverables. Inspect code and releases to release escrow funds.
+                Freelancer deliverables are ready for inspection. Approve completed work here; payment is made directly outside WEYVORA.
               </p>
             </div>
           </div>
@@ -297,23 +299,23 @@ export default async function ClientDashboardOverview() {
 
         <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
           <span className="text-xs font-medium text-gray-500 block mb-1">
-            Total Disbursed
+            Awaiting Review
           </span>
           <span className="text-2xl font-black text-gray-900">
-            {formatCurrency(totalSpent, preferredCurrency, { fromCurrency: "USD" })}
+            {pendingMilestones.length}
           </span>
           <span className="text-[11px] text-gray-400 block mt-1">
-            {preferredCurrency} lifetime spend
+            Submitted deliverables
           </span>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm col-span-2 sm:col-span-1">
           <span className="text-xs font-medium text-gray-500 block mb-1">
-            Protection Fee
+            Early Access
           </span>
-          <span className="text-2xl font-black text-emerald-600">5.0%</span>
+          <span className="text-2xl font-black text-emerald-600">Free</span>
           <span className="text-[11px] text-emerald-700 block mt-1">
-            WEYVORA Escrow Rate
+            Direct pay outside WEYVORA
           </span>
         </div>
       </div>
@@ -347,7 +349,7 @@ export default async function ClientDashboardOverview() {
               No projects posted yet
             </h3>
             <p className="text-xs text-gray-500 max-w-sm mx-auto">
-              Publish your first technical project to start receiving bids from proctored, verified talent.
+              Post your first project and we will personally review it, match vetted freelancers, and contact you within 2 business days.
             </p>
             <div className="pt-2">
               <Link
@@ -486,7 +488,7 @@ export default async function ClientDashboardOverview() {
                 No proposals received yet
               </h3>
               <p className="text-[11px] text-gray-400 max-w-sm mx-auto">
-                Candidate proposals from verified talent will appear here as soon as freelancers submit bids on your active listings.
+                After you post a project, our team reviews your brief and connects matching freelancers. Proposals you receive will appear here.
               </p>
             </div>
           ) : (
@@ -593,12 +595,12 @@ export default async function ClientDashboardOverview() {
               </Link>
 
               <Link
-                href="/dashboard/client/billing/invoices"
+                href="/dashboard/client/milestones"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100"
               >
                 <div className="flex items-center gap-2.5 font-bold text-gray-800">
-                  <Receipt className="w-4 h-4 text-emerald-600" />
-                  <span>Statements & Invoices</span>
+                  <ListTodo className="w-4 h-4 text-emerald-600" />
+                  <span>Milestones &amp; Work Approval</span>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
               </Link>
@@ -615,12 +617,12 @@ export default async function ClientDashboardOverview() {
               </Link>
 
               <Link
-                href="/dashboard/client/activity"
+                href="/dashboard/client/reviews"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-gray-50 transition-colors border border-gray-100"
               >
                 <div className="flex items-center gap-2.5 font-bold text-gray-800">
-                  <Clock className="w-4 h-4 text-amber-600" />
-                  <span>Activity Audit Log</span>
+                  <Star className="w-4 h-4 text-amber-600" />
+                  <span>Reviews &amp; Ratings</span>
                 </div>
                 <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
               </Link>

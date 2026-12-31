@@ -68,6 +68,7 @@ export default function ClientOnboardingWizard() {
   });
 
   const [saving, setSaving] = React.useState(false);
+  const submitLockRef = React.useRef(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const avatarInputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -173,6 +174,7 @@ export default function ClientOnboardingWizard() {
       return;
     }
 
+    submitLockRef.current = true;
     setSaving(true);
     try {
       const fd = new FormData();
@@ -192,6 +194,7 @@ export default function ClientOnboardingWizard() {
     } catch (err: any) {
       toast.error(err?.message || "Failed to upload business document.");
     } finally {
+      submitLockRef.current = false;
       setSaving(false);
     }
   }
@@ -212,6 +215,8 @@ export default function ClientOnboardingWizard() {
 
 
   async function handleNext() {
+    if (submitLockRef.current || saving) return;
+
     // Validation per step
     if (step === 1 && !formData.fullName.trim()) {
       toast.error("Please enter your legal name");
@@ -236,6 +241,7 @@ export default function ClientOnboardingWizard() {
       return;
     }
 
+    submitLockRef.current = true;
     setSaving(true);
     try {
       const profilePayload: Record<string, unknown> = {
@@ -273,6 +279,7 @@ export default function ClientOnboardingWizard() {
       toast.error(err?.message || "Failed to save your onboarding progress. Please try again.");
       return;
     } finally {
+      submitLockRef.current = false;
       setSaving(false);
     }
 
@@ -280,6 +287,7 @@ export default function ClientOnboardingWizard() {
       setStep((prev) => prev + 1);
     } else {
       // Final step: Complete onboarding
+      submitLockRef.current = true;
       setSaving(true);
       try {
         const res = await completeOnboarding("client");
@@ -293,6 +301,7 @@ export default function ClientOnboardingWizard() {
       } catch (err: any) {
         toast.error(err?.message || "Failed to submit profile for review.");
       } finally {
+        submitLockRef.current = false;
         setSaving(false);
       }
     }
@@ -919,7 +928,7 @@ export default function ClientOnboardingWizard() {
                         <CheckCircle2 className="h-3 w-3 inline" /> {formData.uploadedDocName || "Document Attached"}
                       </>
                     ) : (
-                      "Standard (Unverified — can verify later)"
+                      "Document required before submission"
                     )}
                   </span>
                 </div>

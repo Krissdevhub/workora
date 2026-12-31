@@ -290,18 +290,40 @@ export async function createProject(formData: {
   const supabase = (await createClient()) as any;
   const adminClient = (await createAdminClient()) as any;
 
+  try {
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required to create a project.", data: null };
+    return { error: "Your session expired. Please sign in again to publish your project.", data: null };
+  }
+
+  const trimmedTitle = (formData.title || "").trim();
+  const trimmedDescription = (formData.description || "").trim();
+  if (trimmedTitle.length < 10) {
+    return { error: "Project title must be at least 10 characters.", data: null };
+  }
+  if (trimmedDescription.length < 50) {
+    return { error: "Project description must be at least 50 characters.", data: null };
+  }
+  const safeBudgetMin =
+    formData.budget_min !== undefined && Number.isFinite(Number(formData.budget_min))
+      ? Number(formData.budget_min)
+      : null;
+  const safeBudgetMax =
+    formData.budget_max !== undefined && Number.isFinite(Number(formData.budget_max))
+      ? Number(formData.budget_max)
+      : null;
+
+  if (safeBudgetMin !== null && safeBudgetMax !== null && safeBudgetMin > safeBudgetMax) {
+    return { error: "Minimum budget cannot exceed maximum budget.", data: null };
   }
 
   // Fetch client profile for the authenticated user
   let { data: clientProfile } = await adminClient
     .from("client_profiles")
-    .select("id")
+    .select("id, full_name, company_name")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -328,7 +350,7 @@ export async function createProject(formData: {
         full_name:
           user.user_metadata?.full_name || user.email?.split("@")[0] || "Client",
       })
-      .select("id")
+      .select("id, full_name, company_name")
       .single();
 
     if (profileErr || !newProfile) {
@@ -374,12 +396,12 @@ export async function createProject(formData: {
     .from("projects")
     .insert({
       client_id: clientId,
-      title: formData.title,
-      description: formData.description,
+      title: trimmedTitle,
+      description: trimmedDescription,
       category_id: categoryId,
       project_type: formData.project_type,
-      budget_min: formData.budget_min,
-      budget_max: formData.budget_max,
+      budget_min: safeBudgetMin,
+      budget_max: safeBudgetMax,
       currency: formData.currency || "USD",
       experience_level: formData.experience_level,
       deadline: formData.deadline || null,
@@ -398,43 +420,55 @@ export async function createProject(formData: {
     return { error: error.message, data: null };
   }
 
-  // Handle skills insertion into project_skills
+  // Handle skills insertion into project_skills (non-blocking)
   if (project?.id && Array.isArray(formData.skills) && formData.skills.length > 0) {
-    for (const skillName of formData.skills) {
-      const cleanName = skillName.trim();
-      if (!cleanName) continue;
-      const skillSlug = generateSlug(cleanName);
+    try {
+      const normalizedSkills = Array.from(
+        new Set(
+          formData.skills
+            .flatMap((s) => String(s || "").split(","))
+            .map((s) => s.trim())
+            .filter(Boolean)
+        )
+      ).slice(0, 25);
 
-      let skillId: string | null = null;
-      const { data: existingSkill } = await adminClient
-        .from("skills")
-        .select("id")
-        .eq("slug", skillSlug)
-        .maybeSingle();
+      for (const cleanName of normalizedSkills) {
+        const skillSlug = generateSlug(cleanName);
+        if (!skillSlug) continue;
 
-      if (existingSkill?.id) {
-        skillId = existingSkill.id;
-      } else {
-        const { data: newSkill } = await adminClient
+        let skillId: string | null = null;
+        const { data: existingSkill } = await adminClient
           .from("skills")
-          .insert({
-            name: cleanName,
-            slug: skillSlug,
-            category: "General",
-          })
           .select("id")
+          .eq("slug", skillSlug)
           .maybeSingle();
-        skillId = newSkill?.id || null;
-      }
 
-      if (skillId) {
-        await adminClient
-          .from("project_skills")
-          .upsert(
-            { project_id: project.id, skill_id: skillId },
-            { onConflict: "project_id,skill_id" }
-          );
+        if (existingSkill?.id) {
+          skillId = existingSkill.id;
+        } else {
+          const { data: newSkill } = await adminClient
+            .from("skills")
+            .insert({
+              name: cleanName,
+              slug: skillSlug,
+              category: "General",
+            })
+            .select("id")
+            .maybeSingle();
+          skillId = newSkill?.id || null;
+        }
+
+        if (skillId) {
+          await adminClient
+            .from("project_skills")
+            .upsert(
+              { project_id: project.id, skill_id: skillId },
+              { onConflict: "project_id,skill_id" }
+            );
+        }
       }
+    } catch (skillErr) {
+      console.error("Warning: Failed to attach skills to project:", skillErr);
     }
   }
 
@@ -471,12 +505,13 @@ export async function createProject(formData: {
         await adminClient.from("notifications").insert({
           user_id: targetFreelancer.user_id,
           type: "invitation",
-          title: `Direct Hiring Invitation: ${formData.title}`,
-          body: `You received an invitation from a verified client to review and apply for "${formData.title}".`,
-          data: {
+          title: `Direct Hiring Invitation: ${trimmedTitle}`,
+          message: `You received a direct project invitation for "${trimmedTitle}".`,
+          action_url: `/dashboard/freelancer/projects/${project.id}`,
+          metadata: {
             project_id: project.id,
             client_id: clientId,
-            project_title: formData.title,
+            project_title: trimmedTitle,
           },
           is_read: false,
         });
@@ -527,22 +562,80 @@ export async function createProject(formData: {
   }
 
   // Update total_projects_posted in client_profiles
-  const { data: countData } = await adminClient
-    .from("projects")
-    .select("id", { count: "exact", head: true })
-    .eq("client_id", clientId);
+  try {
+    const { count: projectCount } = await adminClient
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .eq("client_id", clientId)
+      .neq("status", "cancelled");
 
-  if (countData !== null) {
-    await adminClient
-      .from("client_profiles")
-      .update({ total_projects_posted: countData })
-      .eq("id", clientId);
+    if (typeof projectCount === "number") {
+      await adminClient
+        .from("client_profiles")
+        .update({ total_projects_posted: projectCount })
+        .eq("id", clientId);
+    }
+  } catch (countErr) {
+    console.error("Warning: Failed to update client total_projects_posted:", countErr);
   }
 
-  revalidatePath("/dashboard/client");
-  revalidatePath("/dashboard/client/projects");
-  revalidatePath("/browse-projects");
+  // Send admin notification email for every newly created project
+  try {
+    const { data: adminUsers } = await adminClient
+      .from("users")
+      .select("email")
+      .eq("role", "admin")
+      .neq("is_active", false);
+
+    const adminEmails: string[] = (adminUsers || [])
+      .map((u: any) => u.email)
+      .filter(Boolean);
+
+    if (process.env.ADMIN_NOTIFICATION_EMAIL) {
+      adminEmails.push(process.env.ADMIN_NOTIFICATION_EMAIL);
+    }
+
+    if (adminEmails.length > 0 && project?.id) {
+      const { sendNewProjectAdminNotificationEmail } = await import("@/lib/email/resend");
+      await sendNewProjectAdminNotificationEmail({
+        adminEmails,
+        projectId: project.id,
+        projectTitle: trimmedTitle,
+        projectType: formData.project_type,
+        budgetMin: safeBudgetMin ?? formData.budget_min,
+        budgetMax: safeBudgetMax ?? formData.budget_max,
+        currency: formData.currency || "USD",
+        clientName:
+          clientProfile?.full_name ||
+          user.user_metadata?.full_name ||
+          user.email?.split("@")[0] ||
+          "Client",
+        clientCompany: clientProfile?.company_name || null,
+        clientEmail: user.email || null,
+        description: trimmedDescription,
+      });
+    }
+  } catch (emailErr) {
+    console.error("Warning: Failed to dispatch admin email for new project:", emailErr);
+  }
+
+  try {
+    revalidatePath("/dashboard/client");
+    revalidatePath("/dashboard/client/projects");
+    revalidatePath("/browse-projects");
+    revalidatePath("/super-admin/projects");
+  } catch (revalErr) {
+    console.error("Warning: Failed to revalidate paths after project creation:", revalErr);
+  }
+
   return { error: null, data: project };
+  } catch (err: any) {
+    console.error("Unexpected error in createProject:", err);
+    return {
+      error: err?.message || "Unexpected error while publishing project. Please try again.",
+      data: null,
+    };
+  }
 }
 
 export async function publishProject(projectId: string) {

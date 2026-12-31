@@ -240,7 +240,7 @@ export default function ClientContractsList({
           <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
             {searchQuery || statusFilter !== "all"
               ? "No contracts match your current filters. Try resetting search."
-              : "When you accept proposals or directly hire talent, active contracts and payment milestones will appear here."}
+              : "When you accept a proposal on one of your projects, your active contract and milestones will appear here."}
           </p>
           <div className="flex items-center justify-center gap-3">
             <Link

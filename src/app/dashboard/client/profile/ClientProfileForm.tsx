@@ -139,6 +139,7 @@ export default function ClientProfileForm({
   const [uploadingAvatar, setUploadingAvatar] = React.useState(false);
   const [uploadingLogo, setUploadingLogo] = React.useState(false);
   const [message, setMessage] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
+  const saveLockRef = React.useRef(false);
 
   // Calculate completion percentage using centralized single source of truth
   const completionScore = React.useMemo(() => {
@@ -205,13 +206,25 @@ export default function ClientProfileForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saveLockRef.current || saving) return;
+
+    if (!fullName.trim()) {
+      setMessage({ type: "error", text: "Please enter your full name." });
+      return;
+    }
+    if (!companyName.trim()) {
+      setMessage({ type: "error", text: "Please enter your company legal name." });
+      return;
+    }
+
+    saveLockRef.current = true;
     setSaving(true);
     setMessage(null);
 
     try {
       await updateClientProfile({
-        fullName,
-        companyName,
+        fullName: fullName.trim(),
+        companyName: companyName.trim(),
         companyWebsite,
         companyDescription,
         industry,
@@ -231,6 +244,7 @@ export default function ClientProfileForm({
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Failed to update profile." });
     } finally {
+      saveLockRef.current = false;
       setSaving(false);
     }
   }

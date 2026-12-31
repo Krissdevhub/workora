@@ -105,7 +105,9 @@ export default function SavedTalentView({
             {freelancers.length === 0 ? "No saved talent yet" : "No engineers match your search"}
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto">
-            Browse our directory of pre-screened technical talent and bookmark top specialists for fast dispatch.
+            {freelancers.length === 0
+              ? "When you bookmark vetted freelancers from Find Talent or received proposals, they will be saved here for easy project invitations."
+              : "No saved freelancers matched your search filter. Try clearing the search box."}
           </p>
           <div className="pt-2">
             <Link

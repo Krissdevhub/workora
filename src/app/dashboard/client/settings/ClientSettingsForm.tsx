@@ -95,13 +95,21 @@ export default function ClientSettingsForm({
     return score;
   }, [newPassword]);
 
+  const actionLockRef = React.useRef(false);
+
   async function handleSaveGeneral(e: React.FormEvent) {
     e.preventDefault();
+    if (actionLockRef.current || generalLoading) return;
+    if (!fullName.trim()) {
+      setGeneralMsg("Please enter your full name.");
+      return;
+    }
+    actionLockRef.current = true;
     setGeneralLoading(true);
     setGeneralMsg(null);
     try {
       await updateGeneralSettings({
-        fullName,
+        fullName: fullName.trim(),
         language,
         timezone,
         dateFormat,
@@ -113,12 +121,14 @@ export default function ClientSettingsForm({
     } catch (err: any) {
       setGeneralMsg(err.message || "Failed to save settings.");
     } finally {
+      actionLockRef.current = false;
       setGeneralLoading(false);
     }
   }
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
+    if (actionLockRef.current || passwordLoading) return;
     setPasswordMsg(null);
 
     if (newPassword !== confirmPassword) {
@@ -130,6 +140,7 @@ export default function ClientSettingsForm({
       return;
     }
 
+    actionLockRef.current = true;
     setPasswordLoading(true);
     try {
       await updatePassword(newPassword);
@@ -139,12 +150,14 @@ export default function ClientSettingsForm({
     } catch (err: any) {
       setPasswordMsg({ type: "error", text: err.message || "Failed to update password." });
     } finally {
+      actionLockRef.current = false;
       setPasswordLoading(false);
     }
   }
 
   async function handleRequestEmail(e: React.FormEvent) {
     e.preventDefault();
+    if (actionLockRef.current || emailLoading) return;
     setEmailMsg(null);
 
     if (!newEmail || !newEmail.includes("@")) {
@@ -152,14 +165,16 @@ export default function ClientSettingsForm({
       return;
     }
 
+    actionLockRef.current = true;
     setEmailLoading(true);
     try {
       const res = await requestEmailChange(newEmail);
       setEmailMsg({ type: "success", text: res.message || "Verification request dispatched to new email address." });
       setNewEmail("");
     } catch (err: any) {
-      setEmailMsg({ type: "error", text: err.message || "Failed to update email." });
+      setEmailMsg({ type: "error", text: err.message || "Failed to request email change." });
     } finally {
+      actionLockRef.current = false;
       setEmailLoading(false);
     }
   }
@@ -376,7 +391,7 @@ export default function ClientSettingsForm({
           </div>
         </form>
 
-        <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
+        <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-xs font-bold text-gray-900">Active Authentication Sessions</h3>
             <p className="text-[11px] text-gray-500 mt-0.5">
@@ -386,9 +401,9 @@ export default function ClientSettingsForm({
           <form action={signOut}>
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-3.5 py-2 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer"
             >
-              Logout From All Sessions
+              Sign Out
             </button>
           </form>
         </div>
@@ -455,7 +470,7 @@ export default function ClientSettingsForm({
           <strong>Enterprise Retention Guarantee:</strong> WEYVORA complies with standard corporate governance and tax regulations. Deactivating your client portal disables hiring and unpublishes projects, but historical contracts, invoices, and completed milestone records are permanently preserved and accessible for accounting audits.
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <div>
             <h3 className="text-xs font-bold text-gray-900">Deactivate Client Account</h3>
             <p className="text-[11px] text-gray-500">
@@ -465,7 +480,7 @@ export default function ClientSettingsForm({
           <button
             type="button"
             onClick={() => setDeactivateModalOpen(true)}
-            className="px-4 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer"
           >
             Deactivate Account
           </button>

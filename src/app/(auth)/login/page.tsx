@@ -12,10 +12,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const submitLockRef = React.useRef(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitLockRef.current || loading) return;
     setErrorMessage(null);
+    submitLockRef.current = true;
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
@@ -32,6 +35,7 @@ export default function LoginPage() {
       setErrorMessage("Unable to sign in. Please check your credentials.");
       toast.error("Sign in failed");
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
   }

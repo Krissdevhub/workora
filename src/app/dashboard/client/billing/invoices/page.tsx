@@ -18,7 +18,7 @@ export default async function ClientInvoicesPage() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/billing/invoices");
   }
 
   const { clientProfile, user, adminClient } = clientData;

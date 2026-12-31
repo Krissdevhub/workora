@@ -17,7 +17,7 @@ export default async function BillingHistoryPage() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/billing/history");
   }
 
   const { user, adminClient } = clientData;

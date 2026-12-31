@@ -16,7 +16,7 @@ export default async function ClientReviewsPage() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/reviews");
   }
 
   const { clientProfile, user, adminClient } = clientData;

@@ -136,11 +136,11 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Escrow &amp; payment protection <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Coming soon</span></span>
+                  <span>Direct matching &amp; introductions by our team</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-                  <span>Multi-currency wallet &amp; invoicing <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Coming soon</span></span>
+                  <span>Pay freelancers directly outside WEYVORA</span>
                 </li>
               </ul>
             </div>
@@ -194,10 +194,10 @@ export default function PricingPage() {
 
           <div className="rounded-xl border border-gray-200 p-5 bg-white">
             <h4 className="text-sm font-bold text-gray-900 mb-1">
-              When will escrow, payment protection, and multi-currency payouts launch?
+              How do matching and payments work during early access?
             </h4>
             <p className="text-xs text-gray-600 leading-relaxed">
-              Escrow, multi-currency settlements, wallet funding, withdrawals, and payment protection are currently <strong>Coming soon</strong> and are disabled during early access. Contracts started during early access handle payments outside WEYVORA.
+              Early access is free. When you post a project, our team reviews it within 2 business days and connects you with matching freelancers. Payment is made directly to the freelancer outside WEYVORA.
             </p>
           </div>
 

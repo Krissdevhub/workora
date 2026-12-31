@@ -103,7 +103,7 @@ export default async function HomePage() {
 
               {/* Subtitle */}
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-                A merit-based talent exchange for builders. Standardized technical assessments, lookupable score certificates, and free early-access collaboration. Escrow and payment protection are Coming soon.
+                Early access is free. Post your project, let our team match you with vetted freelancers, and pay your freelancer directly outside WEYVORA.
               </p>
 
               {/* Developer Search Bar */}
@@ -166,15 +166,15 @@ export default async function HomePage() {
               <div className="pt-4 border-t border-gray-200/80 flex flex-wrap items-center gap-6 text-xs text-gray-500">
                 <div className="flex items-center gap-1.5 font-medium">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Early Access: Free to Use</span>
+                  <span>Early access is free</span>
                 </div>
                 <div className="flex items-center gap-1.5 font-medium">
                   <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                  <span>Proctored Coding Tests</span>
+                  <span>Matching by our team</span>
                 </div>
                 <div className="flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="h-4 w-4 text-amber-600" />
-                  <span>Escrow &amp; Wallet (Coming soon)</span>
+                  <CheckCircle2 className="h-4 w-4 text-gray-600" />
+                  <span>Direct payment outside WEYVORA</span>
                 </div>
               </div>
             </div>
@@ -271,19 +271,14 @@ export default async function HomePage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {/* Feature 1 */}
             <div className="p-6 rounded-xl bg-white border border-gray-200 shadow-xs hover:border-gray-300 transition-all">
-              <div className="h-10 w-10 rounded-lg bg-amber-50 flex items-center justify-center mb-4 text-amber-700">
-                <Shield className="h-5 w-5" />
+              <div className="h-10 w-10 rounded-lg bg-blue-50 flex items-center justify-center mb-4 text-[#1B3A6B]">
+                <Users className="h-5 w-5" />
               </div>
-              <div className="flex items-center gap-2 mb-2">
-                <h3 className="text-base font-bold text-gray-900">
-                  Escrow &amp; Payment Protection
-                </h3>
-                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">
-                  Coming soon
-                </span>
-              </div>
+              <h3 className="text-base font-bold text-gray-900 mb-2">
+                Team-Assisted Matching
+              </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Automated milestone escrow, wallet settlement, and multi-currency payouts are Coming soon and unavailable during early access.
+                We personally review every project brief and help connect you with vetted freelancers within 2 business days.
               </p>
             </div>
 
@@ -306,10 +301,10 @@ export default async function HomePage() {
                 <Scale className="h-5 w-5" />
               </div>
               <h3 className="text-base font-bold text-gray-900 mb-2">
-                Transparent Early Access Fees
+                Free During Early Access
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Registration, project posting, and proposals are free during early access. Any future platform fees will be announced before they apply.
+                Early access is free for clients and freelancers. Payment is made directly to the freelancer outside WEYVORA.
               </p>
             </div>
 
@@ -422,9 +417,9 @@ export default async function HomePage() {
               </div>
               <ol className="space-y-5">
                 {[
-                  { step: "01", title: "Post technical scope", desc: "List deliverables, required framework proficiency, and budget range — completely free." },
-                  { step: "02", title: "Review assessment scores", desc: "Evaluate candidates by their actual proctored test scores and Skill test passed status." },
-                  { step: "03", title: "Approve milestones cleanly", desc: "Track deliverable approvals in your workspace. Automated escrow is Coming soon." },
+                  { step: "01", title: "Post your project free", desc: "Share your project goals, timeline, and budget in minutes. Early access is free." },
+                  { step: "02", title: "We review & match your team", desc: "Our team personally reviews your project within 2 business days and connects matching freelancers." },
+                  { step: "03", title: "Approve work & pay directly", desc: "Review deliverables in your workspace and pay the freelancer directly outside WEYVORA." },
                 ].map(({ step, title, desc }) => (
                   <li key={step} className="flex gap-4">
                     <span className="h-7 w-7 rounded-md bg-gray-100 text-xs font-mono font-bold text-gray-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -451,7 +446,7 @@ export default async function HomePage() {
                 {[
                   { step: "01", title: "Pass timed assessment", desc: "Take assessments in React, Next.js, Python, or SQL and earn public score certificates." },
                   { step: "02", title: "Submit free proposals", desc: "Apply freely during early access to open client projects without posting or proposal fees." },
-                  { step: "03", title: "Keep full early-access terms", desc: "Escrow, multi-currency wallet, and payment protection are Coming soon; early-access contracts settle outside WEYVORA." },
+                  { step: "03", title: "Work directly with clients", desc: "Early access is free. Agree terms with clients and receive payment directly outside WEYVORA." },
                 ].map(({ step, title, desc }) => (
                   <li key={step} className="flex gap-4">
                     <span
@@ -494,11 +489,9 @@ export default async function HomePage() {
               </div>
               {[
                 ["Project posting & proposals", "Active (Free during early access)"],
-                ["Timed skill assessments", "Active (Actual score & Skill test passed)"],
-                ["Public certificate lookup URL & QR", "Active"],
-                ["Milestone deliverable tracking", "Active (Status-only approval)"],
-                ["Escrow & payment protection", "Coming soon"],
-                ["Multi-currency wallet & payouts", "Coming soon"],
+                ["Team-assisted candidate matching", "Active (Reviewed within 2 business days)"],
+                ["Timed skill assessments & certificates", "Active"],
+                ["Contract & work approval tracking", "Active (Direct payment outside WEYVORA)"],
               ].map(([feature, status], i) => (
                 <div
                   key={feature}
@@ -508,8 +501,8 @@ export default async function HomePage() {
                     {feature}
                   </div>
                   <div className="p-3.5 text-xs sm:text-sm font-semibold text-gray-800 flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className={`h-3.5 w-3.5 ${status === "Coming soon" ? "text-amber-600" : "text-green-600"}`} />
-                    <span className={status === "Coming soon" ? "text-amber-700" : "text-green-700"}>{status}</span>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                    <span className="text-green-700">{status}</span>
                   </div>
                 </div>
               ))}

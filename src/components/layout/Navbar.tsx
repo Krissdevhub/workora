@@ -271,11 +271,10 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       href="/pricing"
                       className="group block p-2 rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                      <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700 flex items-center justify-between">
-                        <span>Membership &amp; Bids</span>
-                        <span className="text-[10px] bg-green-100 text-green-800 px-1.5 py-0.2 rounded font-bold">20 Launch Bids</span>
+                      <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
+                        <span>Early Access Pricing</span>
                       </div>
-                      <p className="text-[11px] text-gray-500">Tier limits &amp; Early Access bonus</p>
+                      <p className="text-[11px] text-gray-500">Free during early access</p>
                     </Link>
                     <Link
                       href="/how-it-works"
@@ -284,7 +283,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
                         How WEYVORA Works
                       </div>
-                      <p className="text-[11px] text-gray-500">5% flat take-rate &amp; escrow model</p>
+                      <p className="text-[11px] text-gray-500">Team matching &amp; direct payments</p>
                     </Link>
                   </div>
                 </div>
@@ -312,7 +311,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
                         Post a Project
                       </div>
-                      <p className="text-[11px] text-gray-500">Zero posting fees, fast verified bids</p>
+                      <p className="text-[11px] text-gray-500">Free posting, matched by our team</p>
                     </Link>
                     <Link
                       href="/freelancers"
@@ -321,7 +320,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
                         Find Talent
                       </div>
-                      <p className="text-[11px] text-gray-500">Search top rated engineers</p>
+                      <p className="text-[11px] text-gray-500">Browse vetted freelancers</p>
                     </Link>
                     <Link
                       href="/how-it-works"
@@ -330,7 +329,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                       <div className="text-xs font-bold text-gray-900 group-hover:text-blue-700">
                         How Hiring Works
                       </div>
-                      <p className="text-[11px] text-gray-500">Milestone vault payment guarantee</p>
+                      <p className="text-[11px] text-gray-500">Free early access &amp; direct pay</p>
                     </Link>
                   </div>
                 </div>
@@ -692,7 +691,7 @@ export function Navbar({ currentUser: initialUser }: NavbarProps) {
                     href="/pricing"
                     className="block py-1.5 text-gray-700 hover:text-blue-700"
                   >
-                    Membership &amp; Bids (20 Free Launch Bids)
+                    Early Access Pricing
                   </Link>
                   <Link
                     href="/how-it-works"

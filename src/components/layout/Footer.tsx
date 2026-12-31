@@ -50,16 +50,16 @@ export function Footer() {
       <div className="border-b border-gray-200 bg-white py-4">
         <div className="container-weyvora flex flex-wrap items-center justify-center gap-8 text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-amber-600" />
-            <span>Escrow &amp; Payment Protection (Coming soon)</span>
+            <Shield className="h-4 w-4 text-emerald-600" />
+            <span>Free During Early Access</span>
           </div>
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-blue-600" />
-            <span>Proctored Skill Assessments</span>
+            <span>Team-Assisted Matching</span>
           </div>
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4 text-gray-500" />
-            <span>Early Access Marketplace</span>
+            <span>Direct Freelancer Payment</span>
           </div>
         </div>
       </div>

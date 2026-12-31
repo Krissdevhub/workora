@@ -163,3 +163,111 @@ export async function sendAccountVerificationDecisionEmail(
     return { sent: false, error: err?.message || "Unexpected email error" };
   }
 }
+
+export interface NewProjectAdminEmailParams {
+  adminEmails: string[];
+  projectId: string;
+  projectTitle: string;
+  projectType: string;
+  budgetMin: number | null | undefined;
+  budgetMax: number | null | undefined;
+  currency: string;
+  clientName: string;
+  clientCompany?: string | null;
+  clientEmail?: string | null;
+  description: string;
+}
+
+/**
+ * Sends a notification email to platform administrators whenever a client submits a new project.
+ */
+export async function sendNewProjectAdminNotificationEmail(
+  params: NewProjectAdminEmailParams
+): Promise<EmailSendResult> {
+  const recipients = Array.from(
+    new Set(
+      (params.adminEmails || [])
+        .map((e) => (e || "").trim().toLowerCase())
+        .filter((e) => e.includes("@"))
+    )
+  );
+
+  if (recipients.length === 0) {
+    return { sent: false, skippedReason: "No valid admin recipient emails found" };
+  }
+
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey) {
+    console.warn(
+      `[WEYVORA Email] Skipping new project admin email for ${params.projectId}: RESEND_API_KEY is not configured.`
+    );
+    return {
+      sent: false,
+      skippedReason: "RESEND_API_KEY is not configured in environment variables",
+    };
+  }
+
+  const appName = (process.env.NEXT_PUBLIC_APP_NAME || "WEYVORA").trim();
+  const baseUrl = getAppBaseUrl();
+  const adminProjectsUrl = `${baseUrl}/super-admin/projects`;
+  const safeTitle = escapeHtml(params.projectTitle);
+  const safeClient = escapeHtml(params.clientName || "Client");
+  const safeCompany = escapeHtml(params.clientCompany || "Independent Client");
+  const safeEmail = escapeHtml(params.clientEmail || "Not specified");
+  const safeCurrency = escapeHtml(params.currency || "USD");
+  const safeType = escapeHtml(params.projectType === "hourly" ? "Hourly" : "Fixed Price");
+  const safeSnippet = escapeHtml((params.description || "").slice(0, 400));
+
+  const budgetText =
+    params.budgetMin && params.budgetMax
+      ? `${safeCurrency} ${Number(params.budgetMin).toLocaleString()} – ${Number(params.budgetMax).toLocaleString()}`
+      : `${safeCurrency} ${Number(params.budgetMin || params.budgetMax || 0).toLocaleString()}`;
+
+  const subject = `[${appName}] New Client Project: ${params.projectTitle}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8F7F4; padding: 32px 16px; color: #1A1915;">
+      <div style="max-width: 580px; margin: 0 auto; background-color: #FFFFFF; border: 1px solid #E5E3DC; border-radius: 14px; overflow: hidden;">
+        <div style="background-color: #1B3A6B; padding: 22px 26px; color: #FFFFFF;">
+          <div style="font-size: 16px; font-weight: 700;">${escapeHtml(appName)} — New Client Project Submitted</div>
+          <div style="font-size: 12px; opacity: 0.85; margin-top: 4px;">Action needed: review &amp; match within 2 business days</div>
+        </div>
+        <div style="padding: 24px 26px; font-size: 14px; line-height: 1.6;">
+          <p style="margin: 0 0 12px;">A client has submitted a new project on ${escapeHtml(appName)}:</p>
+          <div style="background-color: #F8F7F4; border: 1px solid #E5E3DC; border-radius: 10px; padding: 14px; font-size: 13px; margin-bottom: 16px;">
+            <div><strong>Project:</strong> ${safeTitle}</div>
+            <div><strong>Client:</strong> ${safeClient} (${safeCompany})</div>
+            <div><strong>Client Email:</strong> ${safeEmail}</div>
+            <div><strong>Type / Budget:</strong> ${safeType} &bull; ${budgetText}</div>
+            <div><strong>Project ID:</strong> ${escapeHtml(params.projectId)}</div>
+          </div>
+          <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #4A4740; text-transform: uppercase;">Scope Summary</p>
+          <p style="margin: 0 0 20px; font-size: 13px; color: #4A4740; white-space: pre-wrap;">${safeSnippet}${(params.description || "").length > 400 ? "..." : ""}</p>
+          <a href="${escapeHtml(adminProjectsUrl)}" style="display: inline-block; background-color: #1B3A6B; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 13px; padding: 11px 20px; border-radius: 8px;">Review in Super Admin</a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const text = `New Client Project on ${appName}\n\nProject: ${params.projectTitle}\nClient: ${params.clientName} (${params.clientCompany || "Independent"})\nEmail: ${params.clientEmail || "N/A"}\nType: ${params.projectType}\nBudget: ${params.currency} ${params.budgetMin || ""} - ${params.budgetMax || ""}\nID: ${params.projectId}\n\nReview: ${adminProjectsUrl}`;
+
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: resolveFromAddress(),
+      to: recipients,
+      subject,
+      html,
+      text,
+    });
+
+    if (error) {
+      console.error("[WEYVORA Email] Resend admin project notification error:", error);
+      return { sent: false, error: error.message || "Resend delivery failed" };
+    }
+
+    return { sent: true, messageId: data?.id };
+  } catch (err: any) {
+    console.error("[WEYVORA Email] Exception sending admin project email:", err);
+    return { sent: false, error: err?.message || "Unexpected email error" };
+  }
+}

@@ -60,12 +60,15 @@ export default function ProposalDetailsView({
   const [isSaved, setIsSaved] = React.useState(false);
   const [walletModalCoverage, setWalletModalCoverage] =
     React.useState<ClientWalletCoverageResult | null>(null);
+  const actionLockRef = React.useRef(false);
 
   const isShortlisted = status === "shortlisted";
   const isAwarded = status === "awarded";
   const isRejected = status === "rejected";
 
   async function handleShortlist() {
+    if (actionLockRef.current || loadingAction) return;
+    actionLockRef.current = true;
     setLoadingAction("shortlist");
     setErrorMsg(null);
     try {
@@ -74,11 +77,14 @@ export default function ProposalDetailsView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to update shortlist status.");
     } finally {
+      actionLockRef.current = false;
       setLoadingAction(null);
     }
   }
 
   async function handleReject() {
+    if (actionLockRef.current || loadingAction) return;
+    actionLockRef.current = true;
     setLoadingAction("reject");
     setErrorMsg(null);
     try {
@@ -87,35 +93,46 @@ export default function ProposalDetailsView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to reject proposal.");
     } finally {
+      actionLockRef.current = false;
       setLoadingAction(null);
     }
   }
 
   async function handleAccept() {
+    if (actionLockRef.current || loadingAction) return;
+    actionLockRef.current = true;
     setLoadingAction("accept");
     setErrorMsg(null);
     try {
       const res = await acceptProposalAndCreateContract(proposal.id);
       if (res.requiresMinimumDeposit && res.walletCoverage) {
         setWalletModalCoverage(res.walletCoverage);
+        actionLockRef.current = false;
         setLoadingAction(null);
         return;
       }
       if (!res.success) {
         setErrorMsg(res.error || "Unable to approve proposal.");
+        actionLockRef.current = false;
         setLoadingAction(null);
         return;
       }
       if (res.contractId) {
         router.push(`/dashboard/client/contracts/${res.contractId}`);
+      } else {
+        actionLockRef.current = false;
+        setLoadingAction(null);
       }
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to accept proposal.");
+      actionLockRef.current = false;
       setLoadingAction(null);
     }
   }
 
   async function handleSaveTalent() {
+    if (actionLockRef.current || loadingAction) return;
+    actionLockRef.current = true;
     setLoadingAction("save");
     try {
       const res = await toggleSaveFreelancer(freelancer.id);
@@ -123,6 +140,7 @@ export default function ProposalDetailsView({
     } catch (err: any) {
       setErrorMsg(err.message);
     } finally {
+      actionLockRef.current = false;
       setLoadingAction(null);
     }
   }
@@ -401,12 +419,12 @@ export default function ProposalDetailsView({
 
           <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-500 space-y-2 leading-relaxed">
             <h4 className="font-bold text-gray-900 text-xs">
-              {walletEnabled ? "Standard Milestone Escrow" : "Milestone Escrow & Payment Protection (Coming soon)"}
+              {walletEnabled ? "Standard Milestone Escrow" : "Early Access Terms"}
             </h4>
             <p>
               {walletEnabled
                 ? "To protect both you and the freelancer from fraud or future disputes, WEYVORA requires at least 30% of the contract value in your Client Wallet before hiring. Funds remain in escrow until you approve completed deliverables."
-                : "Escrow, multi-currency wallet settlement, and payment protection are currently unavailable during early access (Coming soon). You can accept proposals now without a wallet deposit and handle payments directly outside WEYVORA."}
+                : "Early access is free. Matching is done by our team, and payment is made directly to the freelancer outside WEYVORA once you accept a proposal and approve work."}
             </p>
           </div>
         </div>

@@ -61,16 +61,39 @@ export default function EditProjectForm({
   const [message, setMessage] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const [confirmClose, setConfirmClose] = React.useState(false);
+  const actionLockRef = React.useRef(false);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (actionLockRef.current || saving) return;
+
+    const trimmedTitle = title.trim();
+    const trimmedDesc = description.trim();
+    if (trimmedTitle.length < 10) {
+      setMessage({ type: "error", text: "Project title must be at least 10 characters." });
+      return;
+    }
+    if (trimmedDesc.length < 50) {
+      setMessage({ type: "error", text: "Project description must be at least 50 characters." });
+      return;
+    }
+    if (Number(budgetMin) <= 0 || Number(budgetMax) <= 0) {
+      setMessage({ type: "error", text: "Budget values must be greater than zero." });
+      return;
+    }
+    if (Number(budgetMin) > Number(budgetMax)) {
+      setMessage({ type: "error", text: "Minimum budget cannot exceed maximum budget." });
+      return;
+    }
+
+    actionLockRef.current = true;
     setSaving(true);
     setMessage(null);
 
     try {
       await updateClientProject(project.id, {
-        title,
-        description,
+        title: trimmedTitle,
+        description: trimmedDesc,
         categoryId: categoryId || undefined,
         projectType,
         budgetMin: Number(budgetMin),
@@ -84,11 +107,14 @@ export default function EditProjectForm({
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Failed to update project." });
     } finally {
+      actionLockRef.current = false;
       setSaving(false);
     }
   }
 
   async function handleStatusChange(newStatus: string) {
+    if (actionLockRef.current || statusLoading) return;
+    actionLockRef.current = true;
     setStatusLoading(true);
     setMessage(null);
 
@@ -100,11 +126,14 @@ export default function EditProjectForm({
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Failed to update status." });
     } finally {
+      actionLockRef.current = false;
       setStatusLoading(false);
     }
   }
 
   async function handleCloseProject() {
+    if (actionLockRef.current || closeLoading) return;
+    actionLockRef.current = true;
     setCloseLoading(true);
     setMessage(null);
 
@@ -124,17 +153,22 @@ export default function EditProjectForm({
       });
       setConfirmClose(false);
     } finally {
+      actionLockRef.current = false;
       setCloseLoading(false);
     }
   }
 
   async function handleDelete() {
+    if (actionLockRef.current || deleteLoading) return;
+    actionLockRef.current = true;
     setDeleteLoading(true);
     try {
       await deleteClientProject(project.id);
       router.push("/dashboard/client/projects");
+      router.refresh();
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Failed to delete project." });
+      actionLockRef.current = false;
       setDeleteLoading(false);
       setConfirmDelete(false);
     }
@@ -253,7 +287,7 @@ export default function EditProjectForm({
       </div>
 
       {/* Main Edit Form */}
-      <form onSubmit={handleSave} className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-5">
+      <form noValidate onSubmit={handleSave} className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-5">
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">
             Project Title *
@@ -296,7 +330,7 @@ export default function EditProjectForm({
               onChange={(e) => setProjectType(e.target.value as any)}
               className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:border-blue-500 disabled:bg-gray-100"
             >
-              <option value="fixed">Fixed Price (Milestone Escrow)</option>
+              <option value="fixed">Fixed Price</option>
               <option value="hourly">Hourly Rate</option>
             </select>
           </div>

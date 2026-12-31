@@ -143,7 +143,7 @@ export default async function ProposalsReviewPage({
             No proposals submitted yet
           </h2>
           <p className="text-xs text-[#7A7670] max-w-sm mx-auto">
-            This project has not received any candidate bids yet. Once verified freelancers submit their proposals, you will be able to review their bids, timelines, and assessment scores here.
+            We are reviewing your project and matching freelancers. Any submitted proposals will appear here for you to review and accept.
           </p>
         </div>
       ) : (

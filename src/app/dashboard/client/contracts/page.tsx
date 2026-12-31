@@ -16,7 +16,7 @@ export default async function ClientContractsPage() {
   try {
     clientData = await getAuthenticatedClient();
   } catch {
-    redirect("/auth/login?role=client");
+    redirect("/login?redirectTo=/dashboard/client/contracts");
   }
 
   const { clientProfile, adminClient } = clientData;
@@ -88,7 +88,7 @@ export default async function ClientContractsPage() {
           Contracts & Engagements
         </h1>
         <p className="text-sm text-gray-600 mt-1">
-          Track deliverables, manage active freelancer agreements, and audit platform escrow terms.
+          Track deliverables, approve completed work, and manage active freelancer contracts.
         </p>
       </div>
 

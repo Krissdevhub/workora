@@ -111,7 +111,7 @@ export default function ClientInvitationsList({
           </div>
           <h3 className="text-base font-bold text-gray-900">No invitations found</h3>
           <p className="text-xs sm:text-sm text-gray-500 max-w-sm mx-auto">
-            You can directly invite verified engineers to your projects while posting or by browsing our talent directory.
+            Invite vetted freelancers directly to your open projects from Find Talent, and track their acceptance status here.
           </p>
           <div className="pt-2">
             <Link

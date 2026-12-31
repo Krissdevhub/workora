@@ -67,6 +67,12 @@ function PostNewProjectForm() {
 
   const [loading, setLoading] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [submittedProject, setSubmittedProject] = React.useState<{
+    id: string;
+    title: string;
+    invitedName?: string;
+  } | null>(null);
+  const submitLockRef = React.useRef(false);
 
   const [freelancerLoading, setFreelancerLoading] = React.useState(false);
   const [selectedFreelancer, setSelectedFreelancer] =
@@ -180,8 +186,15 @@ function PostNewProjectForm() {
 
   function addSkill() {
     if (!newSkill.trim()) return;
-    if (formData.skills.includes(newSkill.trim())) return;
-    setFormData((prev) => ({ ...prev, skills: [...prev.skills, newSkill.trim()] }));
+    const incoming = newSkill
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
+    setFormData((prev) => ({
+      ...prev,
+      skills: Array.from(new Set([...prev.skills, ...incoming])),
+    }));
     setNewSkill("");
   }
 
@@ -202,6 +215,7 @@ function PostNewProjectForm() {
   // Handle invitation to an existing project
   async function handleInviteExisting(e: React.FormEvent) {
     e.preventDefault();
+    if (submitLockRef.current || invitingExisting) return;
     if (!selectedProjectId) {
       toast.error("Please select a project to invite the freelancer to.");
       return;
@@ -211,6 +225,7 @@ function PostNewProjectForm() {
       return;
     }
 
+    submitLockRef.current = true;
     setInvitingExisting(true);
     try {
       const res = await inviteFreelancerToExistingProject({
@@ -233,6 +248,7 @@ function PostNewProjectForm() {
     } catch {
       toast.error("Network error while sending invitation.");
     } finally {
+      submitLockRef.current = false;
       setInvitingExisting(false);
     }
   }
@@ -272,35 +288,62 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitLockRef.current || loading) return;
     setErrorMessage(null);
 
-    if (formData.title.length < 10) {
-      toast.error("Title must be at least 10 characters");
+    const trimmedTitle = formData.title.trim();
+    const trimmedDesc = formData.description.trim();
+
+    if (trimmedTitle.length < 10) {
+      const msg = "Title must be at least 10 characters.";
+      setErrorMessage(msg);
+      toast.error(msg);
       return;
     }
-    if (formData.description.length < 50) {
-      toast.error("Please provide a detailed project description (min 50 characters)");
+    if (trimmedDesc.length < 50) {
+      const msg = "Please provide a detailed project description (min 50 characters).";
+      setErrorMessage(msg);
+      toast.error(msg);
+      return;
+    }
+    if (Number(formData.budget_min) < 10 || Number(formData.budget_max) < 10) {
+      const msg = "Budget must be at least 10.";
+      setErrorMessage(msg);
+      toast.error(msg);
+      return;
+    }
+    if (Number(formData.budget_min) > Number(formData.budget_max)) {
+      const msg = "Minimum budget cannot exceed maximum budget.";
+      setErrorMessage(msg);
+      toast.error(msg);
       return;
     }
 
+    const pendingSkills = newSkill
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const mergedSkills = Array.from(new Set([...formData.skills, ...pendingSkills]));
+
+    submitLockRef.current = true;
     setLoading(true);
     try {
       const res = await createProject({
-        title: formData.title,
-        description: formData.description,
+        title: trimmedTitle,
+        description: trimmedDesc,
         category_id: formData.category_id,
         project_type: formData.project_type,
-        budget_min: formData.budget_min,
-        budget_max: formData.budget_max,
+        budget_min: Number(formData.budget_min),
+        budget_max: Number(formData.budget_max),
         currency: formData.currency,
         experience_level: formData.experience_level,
         deadline: formData.deadline,
         visibility: formData.visibility,
         freelancers_required: formData.freelancers_required,
-        skills: formData.skills,
+        skills: mergedSkills,
         invited_freelancer_id: selectedFreelancer?.id || null,
         invitation_message: selectedFreelancer
-          ? `Direct hiring invitation from client for project: "${formData.title}"`
+          ? `Direct hiring invitation from client for project: "${trimmedTitle}"`
           : undefined,
       });
 
@@ -308,20 +351,23 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
         setErrorMessage(res.error);
         toast.error(res.error);
       } else {
-        if (selectedFreelancer) {
-          toast.success(
-            `Project published and direct invitation sent to ${selectedFreelancer.name}!`
-          );
-        } else {
-          toast.success("Project created and published to marketplace!");
-        }
-        router.push("/dashboard/client/projects");
+        toast.success("Project submitted! We will contact you within 2 business days.");
+        setSubmittedProject({
+          id: res?.data?.id || "",
+          title: trimmedTitle,
+          invitedName: selectedFreelancer?.name,
+        });
         router.refresh();
       }
-    } catch {
-      setErrorMessage("Network error occurred while publishing project.");
-      toast.error("Failed to publish project. Please try again.");
+    } catch (err: any) {
+      const rawMsg =
+        err && typeof err.message === "string" && err.message.trim().length > 0
+          ? err.message
+          : "Connection error while publishing project. Please refresh the page and try again.";
+      setErrorMessage(rawMsg);
+      toast.error(rawMsg);
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
   }
@@ -329,6 +375,63 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
   const currentlySelectedProject = existingProjects.find(
     (p) => p.id === selectedProjectId
   );
+
+  if (submittedProject) {
+    return (
+      <div className="max-w-2xl mx-auto py-8">
+        <div className="card p-8 sm:p-10 bg-white border border-[#E5E3DC] rounded-2xl shadow-xs space-y-6 text-center">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+            <CheckCircle2 className="h-7 w-7" />
+          </div>
+
+          <div className="space-y-2">
+            <Badge variant="green" size="sm">
+              Project Received
+            </Badge>
+            <h1 className="text-2xl font-bold text-[#1A1915]">
+              {submittedProject.title}
+            </h1>
+            <p className="text-sm font-semibold text-[#1B3A6B]">
+              We will personally review your project and contact you within 2 business days.
+            </p>
+            <p className="text-xs text-[#7A7670] max-w-md mx-auto leading-relaxed">
+              Early access is free. Matching is done by our team, and payment is made directly to the freelancer outside WEYVORA.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {submittedProject.id && (
+              <Link href={`/dashboard/client/projects/${submittedProject.id}`}>
+                <Button variant="primary" size="md">
+                  View Project Details
+                </Button>
+              </Link>
+            )}
+            <Link href="/dashboard/client/projects">
+              <Button variant="secondary" size="md">
+                Go to My Projects
+              </Button>
+            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              onClick={() => {
+                setSubmittedProject(null);
+                setFormData((prev) => ({
+                  ...prev,
+                  title: "",
+                  description: "",
+                }));
+              }}
+            >
+              Post Another Project
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -348,8 +451,8 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
           </h1>
           <p className="text-xs text-[#7A7670] mt-1">
             {selectedFreelancer
-              ? "Invite this verified specialist to an existing active project, or post a new customized listing."
-              : "Free project posting. Standard 5% platform commission applies only upon successful milestone completion."}
+              ? "Invite this freelancer to an existing project, or post a new project."
+              : "Early access is free. Matching is done by our team, and payment is made directly to the freelancer outside WEYVORA."}
           </p>
         </div>
       </div>
@@ -657,6 +760,7 @@ We are seeking a verified specialist to deliver ${formData.title}. The solution 
 
           {/* Main Form */}
           <form
+            noValidate
             onSubmit={handleSubmit}
             className="card p-8 bg-white border border-[#E5E3DC] shadow-xs space-y-6"
           >

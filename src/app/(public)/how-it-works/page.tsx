@@ -49,9 +49,9 @@ export default function HowItWorksPage() {
                 <Percent className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">Early Access Mode</h3>
+                <h3 className="text-base font-bold text-gray-900">Early Access</h3>
                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  Project posting and proposals are free during early access. Escrow, multi-currency wallet settlement, and payment protection are Coming soon; any future platform fees will be announced before they apply.
+                  Early access is free. Matching is done by our team, and payment is made directly to the freelancer outside WEYVORA.
                 </p>
               </div>
             </div>
@@ -94,12 +94,12 @@ export default function HowItWorksPage() {
 
             <div className="rounded-xl border border-gray-200 bg-white p-6 relative">
               <span className="text-2xl font-black text-gray-200 absolute top-4 right-4">03</span>
-              <h3 className="text-sm font-bold text-gray-900 mb-2">Track Milestones Cleanly</h3>
+              <h3 className="text-sm font-bold text-gray-900 mb-2">Approve Work &amp; Pay Directly</h3>
               <p className="text-xs text-gray-500 leading-relaxed mb-4">
-                Approve milestone deliverables once work meets agreed criteria. Automated escrow and payment protection are Coming soon (handled outside WEYVORA during early access).
+                Approve deliverables once work meets agreed criteria, and pay your freelancer directly outside WEYVORA.
               </p>
-              <div className="text-xs text-amber-700 font-medium flex items-center gap-1">
-                <FileCheck2 className="h-3.5 w-3.5 text-amber-600" /> Escrow Protection (Coming soon)
+              <div className="text-xs text-emerald-700 font-medium flex items-center gap-1">
+                <FileCheck2 className="h-3.5 w-3.5 text-emerald-600" /> Direct Settlement Outside WEYVORA
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -68,6 +68,7 @@ export default function ClientReviewsView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const submitLockRef = React.useRef(false);
 
   const filteredReviews = reviews.filter((r) => {
     return (
@@ -82,11 +83,13 @@ export default function ClientReviewsView({
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitLockRef.current || isSubmitting) return;
     if (!selectedContract || !title.trim() || !comment.trim()) {
       setErrorMsg("Please enter a review headline and comment.");
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
     setErrorMsg("");
     setSuccessMsg("");
@@ -106,6 +109,7 @@ export default function ClientReviewsView({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to submit review.");
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -255,7 +259,7 @@ export default function ClientReviewsView({
             No reviews submitted yet
           </h3>
           <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
-            When contracts conclude or milestones are completed, you can rate and review your hired talent right here.
+            After you approve a contract&apos;s deliverables, you can rate your freelancer and submit a public review here.
           </p>
           <Link
             href="/dashboard/client/contracts"

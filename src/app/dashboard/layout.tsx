@@ -115,14 +115,6 @@ export default function DashboardLayout({
         { label: "Contracts", href: "/dashboard/client/contracts", icon: FileCheck2 },
         { label: "Milestones", href: "/dashboard/client/milestones", icon: ListTodo },
         { label: "Reviews", href: "/dashboard/client/reviews", icon: Star },
-        { label: "Activity", href: "/dashboard/client/activity", icon: Activity },
-      ],
-    },
-    {
-      title: "Finance",
-      items: [
-        { label: "Billing & Escrow", href: "/dashboard/client/billing", icon: CreditCard },
-        { label: "Invoices", href: "/dashboard/client/billing/invoices", icon: Receipt },
       ],
     },
     {

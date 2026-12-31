@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { signOut } from "@/app/actions/auth";
 import { toast } from "sonner";
 
-// 3 minutes = 180,000 milliseconds
-const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000;
+// 30 minutes = 1,800,000 milliseconds (avoids logging out users while drafting project scopes)
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
 
 export function InactivityGuard() {
   const router = useRouter();

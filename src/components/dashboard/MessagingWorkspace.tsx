@@ -97,6 +97,7 @@ export function MessagingWorkspace({
 
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const sendingLockRef = React.useRef(false);
 
   // Dispute / Report Modal State
   const [reportModalOpen, setReportModalOpen] = React.useState(false);
@@ -240,12 +241,13 @@ export function MessagingWorkspace({
   // Handle Send Message
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
-    if (!activeConvId) return;
+    if (!activeConvId || sendingLockRef.current || sending) return;
 
     const textToSend = inputMessage.trim();
     const currentAttachment = attachedFile;
     if (!textToSend && !currentAttachment) return;
 
+    sendingLockRef.current = true;
     setSending(true);
     try {
       const isDraft = Boolean(
@@ -343,6 +345,7 @@ export function MessagingWorkspace({
     } catch {
       toast.error("Failed to send message. Please retry.");
     } finally {
+      sendingLockRef.current = false;
       setSending(false);
     }
   }
@@ -390,7 +393,7 @@ export function MessagingWorkspace({
             className="text-[11px] bg-[#F0F7FF] text-[#1B3A6B] border-[#B8D5F5] flex items-center gap-1.5 py-1 px-2.5"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[#1B3A6B]" />
-            Escrow Protected
+            Direct Workspace Chat
           </Badge>
 
           <Button
@@ -552,7 +555,7 @@ export function MessagingWorkspace({
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#1B3A6B] shrink-0" />
                   <span>
-                    <strong>Anti-Circumvention Policy:</strong> All communication must stay on WEYVORA. Direct emails, phone numbers, and external meeting links are automatically masked (***) for your escrow protection.
+                    <strong>Workspace Messaging:</strong> Keep pre-contract scope and deliverables in this thread. Contact details and external links may be masked prior to hiring.
                   </span>
                 </div>
                 <button

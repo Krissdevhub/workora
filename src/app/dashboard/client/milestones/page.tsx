@@ -113,7 +113,7 @@ export default async function ClientMilestonesPage({
           Milestone Management
         </h1>
         <p className="text-sm text-gray-600 mt-1">
-          Review work deliverables submitted by talent, request technical revisions, and sign off on escrow payments.
+          Review submitted work, request revisions, and mark approved deliverables complete.
         </p>
       </div>
 

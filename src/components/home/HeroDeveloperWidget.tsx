@@ -58,7 +58,8 @@ export function HeroDeveloperWidget() {
               )}
             >
               <Terminal className="h-3 w-3 text-green-600" />
-              <span>escrow-ledger.json</span>
+              <span className="hidden sm:inline">contract-milestone.json</span>
+              <span className="sm:hidden">milestone.json</span>
             </button>
           </div>
 
@@ -134,11 +135,11 @@ export function HeroDeveloperWidget() {
               <div>&#125;;</div>
             </div>
 
-            {/* Escrow Coming Soon Pill */}
+            {/* Early Access Note */}
             <div className="flex items-center justify-between pt-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
-                <Lock className="h-3.5 w-3.5 text-amber-700" />
-                <span>Example Milestone 1 • Escrow Coming soon</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-[11px] text-blue-900 font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5 text-blue-700" />
+                <span>Example Profile • Free early access</span>
               </div>
 
               <Link
@@ -154,8 +155,8 @@ export function HeroDeveloperWidget() {
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-gray-700">Example Contract Milestone View</span>
-              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px] uppercase">
-                Example • Escrow Coming soon
+              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-semibold text-[10px] uppercase">
+                Example • Free Early Access
               </span>
             </div>
             <div className="rounded-xl bg-[#0F172A] text-slate-200 p-4 font-mono text-[11px] leading-relaxed overflow-x-auto shadow-inner">
@@ -170,12 +171,12 @@ export function HeroDeveloperWidget() {
                 <span className="text-[#34D399]">&quot;Phase 1 Architecture Delivery&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;escrowAndPayments&quot;:</span>{" "}
-                <span className="text-[#FBBF24]">&quot;COMING_SOON&quot;</span>,
+                <span className="text-[#94A3B8]">&quot;matching&quot;:</span>{" "}
+                <span className="text-[#34D399]">&quot;WEYVORA Team Assisted&quot;</span>,
               </div>
               <div className="pl-4">
-                <span className="text-[#94A3B8]">&quot;multiCurrency&quot;:</span>{" "}
-                <span className="text-[#FBBF24]">&quot;COMING_SOON&quot;</span>,
+                <span className="text-[#94A3B8]">&quot;payment&quot;:</span>{" "}
+                <span className="text-[#38BDF8]">&quot;Direct to freelancer outside WEYVORA&quot;</span>,
               </div>
               <div className="pl-4">
                 <span className="text-[#94A3B8]">&quot;approvalCondition&quot;:</span>{" "}
@@ -186,10 +187,10 @@ export function HeroDeveloperWidget() {
 
             <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
-                <span className="text-gray-700 font-medium">Payment Protection &amp; Escrow</span>
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <span className="text-gray-700 font-medium">Early Access Fee</span>
               </div>
-              <span className="font-semibold text-amber-700">Coming soon</span>
+              <span className="font-semibold text-emerald-700">Free</span>
             </div>
           </div>
         )}

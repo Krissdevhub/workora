@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -87,6 +87,7 @@ export default function ClientMilestonesList({
   const [needsDepositPrompt, setNeedsDepositPrompt] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const actionLockRef = React.useRef(false);
 
   const handleFundFromWallet = async (milestoneId: string) => {
     setFundingId(milestoneId);
@@ -129,13 +130,15 @@ export default function ClientMilestonesList({
   });
 
   const handleApprove = async (milestoneId: string) => {
+    if (actionLockRef.current || approvingId) return;
     const confirmText = walletEnabled
       ? "Are you sure you want to approve this milestone? Escrow funds will be released to the freelancer."
-      : "Work approved, payment handled outside WEYVORA.\n\nConfirm marking this deliverable as approved? No balance, ledger, transaction, or commission changes will occur.";
+      : "Confirm marking this deliverable as approved?\n\nDuring early access, payment is made directly to the freelancer outside WEYVORA.";
     if (!confirm(confirmText)) {
       return;
     }
 
+    actionLockRef.current = true;
     setApprovingId(milestoneId);
     setErrorMsg("");
     setSuccessMsg("");
@@ -150,14 +153,20 @@ export default function ClientMilestonesList({
     } catch (err: any) {
       setErrorMsg(err.message || "Approval failed.");
     } finally {
+      actionLockRef.current = false;
       setApprovingId(null);
     }
   };
 
   const handleRevisionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeRevisionMilestone || !revisionNotes.trim()) return;
+    if (actionLockRef.current || isSubmittingRevision) return;
+    if (!activeRevisionMilestone || !revisionNotes.trim()) {
+      setErrorMsg("Please enter revision notes.");
+      return;
+    }
 
+    actionLockRef.current = true;
     setIsSubmittingRevision(true);
     setErrorMsg("");
     try {
@@ -172,6 +181,7 @@ export default function ClientMilestonesList({
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to submit revision.");
     } finally {
+      actionLockRef.current = false;
       setIsSubmittingRevision(false);
     }
   };
@@ -196,7 +206,7 @@ export default function ClientMilestonesList({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            Approved & Released
+            {walletEnabled ? "Approved & Released" : "Work Approved"}
           </span>
         );
       case "submitted":
@@ -275,9 +285,9 @@ export default function ClientMilestonesList({
           </Link>
         </div>
       ) : (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+        <div className="bg-blue-50/70 border border-blue-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-blue-950">
           <span>
-            <strong>Early Access Mode:</strong> Escrow &amp; payment protection are Coming soon. Milestone approvals mark work complete with payment handled outside WEYVORA.
+            <strong>Early Access:</strong> Free to use. Approving work marks the milestone complete, and payment is made directly to the freelancer outside WEYVORA.
           </span>
         </div>
       )}
@@ -332,7 +342,7 @@ export default function ClientMilestonesList({
 
         <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-            Total Released
+            Approved Milestone Value
           </p>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold text-emerald-600">
@@ -393,7 +403,7 @@ export default function ClientMilestonesList({
           <p className="text-sm text-gray-500 max-w-md mx-auto mb-6">
             {searchQuery || statusFilter !== "all"
               ? "No milestones match your current filter. Try resetting search criteria."
-              : "Payment milestones appear once contracts are created for awarded projects."}
+              : "Milestones appear once you accept a freelancer proposal. You will be able to review deliverables and mark work approved here."}
           </p>
           <Link
             href="/dashboard/client/contracts"

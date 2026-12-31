@@ -478,11 +478,26 @@ export async function updateClientProject(
     throw new Error("Cannot alter core budget/contract fields for an active contract.");
   }
 
+  const trimmedTitle = (data.title || "").trim();
+  const trimmedDescription = (data.description || "").trim();
+  if (trimmedTitle.length < 10) {
+    throw new Error("Project title must be at least 10 characters.");
+  }
+  if (trimmedDescription.length < 50) {
+    throw new Error("Project description must be at least 50 characters.");
+  }
+  if (Number(data.budgetMin) <= 0 || Number(data.budgetMax) <= 0) {
+    throw new Error("Budget must be greater than zero.");
+  }
+  if (Number(data.budgetMin) > Number(data.budgetMax)) {
+    throw new Error("Minimum budget cannot exceed maximum budget.");
+  }
+
   const { error } = await adminClient
     .from("projects")
     .update({
-      title: data.title,
-      description: data.description,
+      title: trimmedTitle,
+      description: trimmedDescription,
       category_id: data.categoryId || null,
       project_type: data.projectType,
       budget_min: data.budgetMin,
@@ -627,7 +642,10 @@ export async function deleteClientProject(projectId: string) {
       .eq("id", projectId);
   }
 
+  revalidatePath("/dashboard/client");
   revalidatePath("/dashboard/client/projects");
+  revalidatePath(`/dashboard/client/projects/${projectId}`);
+  revalidatePath("/browse-projects");
   return { success: true };
 }
 
@@ -1315,8 +1333,8 @@ export async function deactivateClientAccount() {
     await adminClient.from("admin_audit_logs").insert({
       admin_id: user.id,
       action: "client_self_deactivation",
-      entity_type: "user",
-      entity_id: user.id,
+      resource_type: "user",
+      resource_id: user.id,
       notes: "Client requested account deactivation via settings portal.",
     });
 

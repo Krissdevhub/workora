@@ -20,6 +20,13 @@ export function useTimezoneDetector({
   const [detectionMethod, setDetectionMethod] = React.useState<"geolocation" | "ip" | "ip_fallback" | null>(null);
   const [permissionDenied, setPermissionDenied] = React.useState(false);
   const [hasUserModified, setHasUserModified] = React.useState(false);
+  const onDetectRef = React.useRef(onDetect);
+  const hasUserModifiedRef = React.useRef(false);
+  const hasAutoDetectedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    onDetectRef.current = onDetect;
+  }, [onDetect]);
 
   // Preserve existing preference if user already has an explicit timezone
   const existingPreference = React.useMemo(() => {
@@ -56,20 +63,20 @@ export function useTimezoneDetector({
             setDetectedTimezone(resolvedTz);
             setDetectedLocation(data.approxLocation || "Approximate Location");
             setDetectionMethod(data.method || "ip_fallback");
-            if (!hasUserModified && onDetect) {
-              onDetect(resolvedTz);
+            if (!hasUserModifiedRef.current && onDetectRef.current) {
+              onDetectRef.current(resolvedTz);
             }
           } else {
             // Absolute client-side fallback
             const fallbackTz = normalizeToIanaTimezone(clientTz);
             setDetectedTimezone(fallbackTz);
             setDetectedLocation("Detected Network Location");
-            if (!hasUserModified && onDetect) onDetect(fallbackTz);
+            if (!hasUserModifiedRef.current && onDetectRef.current) onDetectRef.current(fallbackTz);
           }
         } catch {
           const fallbackTz = normalizeToIanaTimezone(clientTz);
           setDetectedTimezone(fallbackTz);
-          if (!hasUserModified && onDetect) onDetect(fallbackTz);
+          if (!hasUserModifiedRef.current && onDetectRef.current) onDetectRef.current(fallbackTz);
         } finally {
           setDetecting(false);
         }
@@ -90,8 +97,8 @@ export function useTimezoneDetector({
                 setDetectedTimezone(resolvedTz);
                 setDetectedLocation(data.approxLocation || "Approximate Location");
                 setDetectionMethod("geolocation");
-                if (!hasUserModified && onDetect) {
-                  onDetect(resolvedTz);
+                if (!hasUserModifiedRef.current && onDetectRef.current) {
+                  onDetectRef.current(resolvedTz);
                 }
               } else {
                 await fallbackToIp(false);
@@ -120,12 +127,15 @@ export function useTimezoneDetector({
         await fallbackToIp(false);
       }
     },
-    [existingPreference, hasUserModified, onDetect]
+    [existingPreference]
   );
 
   React.useEffect(() => {
     if (autoDetectIfEmpty && !existingPreference) {
-      detectLocationAndTimezone();
+      if (!hasAutoDetectedRef.current) {
+        hasAutoDetectedRef.current = true;
+        detectLocationAndTimezone();
+      }
     } else if (existingPreference) {
       setDetectedTimezone(existingPreference);
     }
@@ -139,7 +149,10 @@ export function useTimezoneDetector({
     permissionDenied,
     hasExistingPreference: Boolean(existingPreference),
     hasUserModified,
-    markUserModified: () => setHasUserModified(true),
+    markUserModified: () => {
+      hasUserModifiedRef.current = true;
+      setHasUserModified(true);
+    },
     reDetect: () => detectLocationAndTimezone(true),
   };
 }

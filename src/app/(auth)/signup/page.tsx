@@ -15,29 +15,54 @@ export default function SignUpPage() {
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
   const [password, setPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const submitLockRef = React.useRef(false);
   const hasMinLength = password.length >= 8;
   const hasUppercase = /[A-Z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitLockRef.current || loading) return;
     setErrorMessage(null);
-    setLoading(true);
 
     const formData = new FormData(event.currentTarget);
+    const fullNameVal = String(formData.get("full_name") || "").trim();
+    const emailVal = String(formData.get("email") || "").trim();
+
+    if (fullNameVal.length < 2) {
+      setErrorMessage("Please enter your full name.");
+      return;
+    }
+    if (!emailVal || !emailVal.includes("@")) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+    if (!hasMinLength || !hasUppercase || !hasNumber) {
+      setErrorMessage("Password must be at least 8 characters and include 1 uppercase letter and 1 number.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMessage("Password and confirmation do not match.");
+      return;
+    }
+
+    submitLockRef.current = true;
+    setLoading(true);
     try {
       const res = await signUp(formData);
       if (res?.error) {
         setErrorMessage(res.error);
         toast.error(res.error);
       } else {
-        toast.success("Account created! Please choose your role.");
+        toast.success("Account created! Choose your role to continue.");
         window.location.href = "/onboarding";
       }
     } catch {
       setErrorMessage("Could not complete registration. Please check your network connection.");
       toast.error("Registration failed");
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
   }
@@ -49,7 +74,7 @@ export default function SignUpPage() {
           Create your account
         </h1>
         <p className="text-xs text-gray-500">
-          Join the verified talent marketplace with a fair 5% platform fee
+          Early access is free. Our team helps match your project, and you pay freelancers directly outside WEYVORA.
         </p>
       </div>
 
@@ -152,6 +177,8 @@ export default function SignUpPage() {
               name="confirm_password"
               type="password"
               required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter your password"
               className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors"
             />

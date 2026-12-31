@@ -15,13 +15,16 @@ function OnboardingContent() {
     initialIntent === "client" ? "client" : initialIntent === "freelancer" ? "freelancer" : null
   );
   const [loading, setLoading] = React.useState(false);
+  const submitLockRef = React.useRef(false);
 
   async function handleContinue() {
+    if (submitLockRef.current || loading) return;
     if (!selectedRole) {
       toast.error("Please choose a primary role to continue");
       return;
     }
 
+    submitLockRef.current = true;
     setLoading(true);
     try {
       const res = await selectRole(selectedRole);
@@ -29,12 +32,13 @@ function OnboardingContent() {
         toast.error(res.error);
         window.location.href = `/onboarding/${selectedRole}`;
       } else {
-        toast.success(`Role selected: ${selectedRole === "client" ? "Hiring Client" : "Verified Freelancer"}`);
+        toast.success(`Role selected: ${selectedRole === "client" ? "Client" : "Freelancer"}`);
         window.location.href = `/onboarding/${selectedRole}`;
       }
     } catch {
       window.location.href = `/onboarding/${selectedRole}`;
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
   }
@@ -85,7 +89,7 @@ function OnboardingContent() {
                 I want to hire talent
               </h2>
               <p className="text-xs text-gray-500 leading-relaxed mb-4">
-                Post projects, browse verified specialists, examine assessment scores, and manage contracts.
+                Post projects for free, get team-assisted matching with vetted freelancers, and pay directly outside WEYVORA.
               </p>
             </div>
             <div className="pt-3 border-t border-gray-100 text-[11px] font-semibold text-blue-700">
@@ -115,7 +119,7 @@ function OnboardingContent() {
                 I want to freelance
               </h2>
               <p className="text-xs text-gray-500 leading-relaxed mb-4">
-                Prove technical skills via assessments, earn verified certificates, bid on projects, and keep 95%.
+                Complete skill tests, share verified scores, submit free early-access proposals, and settle directly with clients.
               </p>
             </div>
             <div className="pt-3 border-t border-gray-100 text-[11px] font-semibold text-green-700">
